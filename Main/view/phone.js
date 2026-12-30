@@ -8,7 +8,7 @@ let phoneGroups=[],phoneGroupItems=[],phoneTopics=[],expandedUnits=new Set()
 const bridge=window.webkit?.messageHandlers?.leafTabs
 function phoneBuild(){
  const handlers=window.webkit?.messageHandlers
- return handlers?.leafInstant?'iPhone 0.8.0':handlers?.leafEdge?'iPhone 0.7.0':handlers?.leafDevice?'iPhone 0.6.0':bridge?'iPhone 0.5.x':'Mobile web'
+ return handlers?.leafDashboard?'iPhone 0.8.1':handlers?.leafInstant?'iPhone 0.8.0':handlers?.leafEdge?'iPhone 0.7.0':handlers?.leafDevice?'iPhone 0.6.0':bridge?'iPhone 0.5.x':'Mobile web'
 }
 const notifyPhone=value=>{if(bridge)bridge.postMessage(value)}
 function nativeState(){
@@ -45,6 +45,7 @@ function goTop(){
  enterView(...Array.from(page.children).slice(0,6))
 }
 function phoneTab(index){
+ if(!box.open||miniActive())window.leaveStudyPage?.()
  if(index!==screenIndex)deviceStore.notify('tap')
  if(finderOpen){notifyPhone('sheet');return}
  if(miniActive()&&index===2){leaveMini(()=>phoneTab(2));return}
@@ -240,18 +241,18 @@ function phoneExpand(){
  phoneGroups.forEach(k=>all?opened.delete(k):opened.add(k));phoneResults()
 }
 let skipUpgrade=false
-try{skipUpgrade=localStorage.getItem('leaf-skip-ipa')==='0.8.0'}catch{}
+try{skipUpgrade=localStorage.getItem('leaf-skip-ipa')==='0.8.1'}catch{}
 function dismissUpgrade(){
  skipUpgrade=true
  $('nativeUpgrade').hidden=true
- try{localStorage.setItem('leaf-skip-ipa','0.8.0')}catch{}
+ try{localStorage.setItem('leaf-skip-ipa','0.8.1')}catch{}
 }
 function phoneRender(){
  if(!mobileReady)return
  const root=$('leafPhone05')
  root.hidden=false;revealLibrary()
  phoneBar()
- if($('nativeUpgrade'))$('nativeUpgrade').hidden=skipUpgrade||demo||offlinePhone||!(bridge||deviceStore.backed())||!!window.webkit?.messageHandlers?.leafInstant
+ if($('nativeUpgrade'))$('nativeUpgrade').hidden=skipUpgrade||demo||offlinePhone||!(bridge||deviceStore.backed())||!!window.webkit?.messageHandlers?.leafDashboard
  $('phonePage').innerHTML=(demo?'<div class=previewNote>Sample library · Changes reset. <a href="/phone">My library</a></div>':'')+(screenIndex===0?phoneHome():phoneLibrary())
  if(screenIndex!==0){
   $('find').oninput=e=>{query=e.target.value;prepared=false;phoneResults()}

@@ -59,11 +59,11 @@ const deviceStore=(()=>{
   if(saved?.version===1&&saved.scope===scope&&active()===scope&&!blocked()&&Array.isArray(saved.rows))return saved
  }
  let last=''
- async function save(scope,rows,theme,si,style={}){
+ async function save(scope,rows,theme,si,style={},home={}){
   if(!scope||blocked()||revoked||(active()!==scope&&(!backed()||active()||nativeScope!==scope)))return false
-  const content=JSON.stringify({version:1,scope,theme,si,style,rows})
+  const content=JSON.stringify({version:1,scope,theme,si,style,home,rows})
   if(last===content)return true
-  const snapshot={version:1,scope,theme,si,style,rows,at:Date.now()}
+  const snapshot={version:1,scope,theme,si,style,home,rows,at:Date.now()}
   if(backed()){
    const data=JSON.stringify(snapshot)
    if(data.length>16777216)return false

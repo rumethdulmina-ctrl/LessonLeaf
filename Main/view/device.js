@@ -32,15 +32,49 @@ function clearPrivateView(){
  if(deviceStore.active()&&deviceStore.active()!==libraryScope)return Promise.resolve()
  return deviceStore.clear()
 }
+// Keep only the account's personal summary, never board rows, nicknames or invitation links.
+let ownScore=null,scoreRequestedAt=0
+function savePersonalScore(me){
+ if(!deviceStarted||deviceRevoked||demo||!ready||deviceStore.blocked()||!me)return
+ scoreRequestedAt=Date.now()
+ ownScore={at:scoreRequestedAt,seconds:Number(me.seconds)||0,place:Number(me.place)||0,shared:!!(me.alias&&me.totalShared)}
+ cacheLibrary()
+}
+async function refreshPersonalScore(){
+ if(!deviceStarted||deviceRevoked||demo||!ready||deviceStore.blocked()||Date.now()-scoreRequestedAt<300000)return
+ const at=scoreRequestedAt=Date.now()
+ try{
+  const {me}=await request(null,'/api/study?period=today&metric=study&summary=1')
+  if(at===scoreRequestedAt)savePersonalScore(me)
+ }catch{}
+}
 function cacheLibrary(){
  if(!deviceStarted||deviceRevoked||demo||!ready||deviceStore.blocked())return
  const rows=db.map(r=>({
-  subject:lessonLabel(branches[r.s]),unit:lessonLabel(r.unit),lesson:lessonLabel(r.lesson),
+  s:r.s,subject:lessonLabel(branches[r.s]),unit:lessonLabel(r.unit),lesson:lessonLabel(r.lesson),
   title:recordingLabel(r.title),note:r.note,t:r.t,d:r.d,at:r.at,done:r.done,mark:r.mark
  }))
- const {theme,typeface,corners,text}=saved.current
- return deviceStore.save(libraryScope,rows,theme,sinhala,{typeface,corners,text}).then(ok=>{deviceSaved=ok;updateCopyStatus();return ok})
+ const {theme,typeface,corners,text,surface,motion}=saved.current
+ const tint=typeof accentColor==='function'?accentColor(saved.current):null
+ const home={
+  subjects:subjectOrder().map(s=>({s,name:lessonLabel(subjects[s]),label:lessonLabel(branches[s])})),
+  days:currentReport().days.slice(0,7),day:currentReport().index,goal:studyPlan.goal,score:ownScore
+ }
+ return deviceStore.save(libraryScope,rows,theme,sinhala,{typeface,corners,text,surface,motion,tint},home).then(ok=>{deviceSaved=ok;updateCopyStatus();return ok})
 }
+// Navigation only. Nothing here submits an edit or starts playback.
+function followSavedTab(key){
+ if(!deviceLive||deviceRevoked||!ready||demo||box.open||writing||finderOpen)return
+ if(['focus','ranking','video','chat'].includes(key)){
+  if(typeof window.leafStudy==='function')window.leafStudy(key)
+  else{openAfterDownload=key;if(!fetchingTools)downloadTools(false)}
+ }else if(key==='add')edit()
+ else if(key==='lessons')browse()
+ else if(key==='notes'||key==='saved')navigate(key==='notes'?2:3)
+ else if(key==='week')openWeek()
+ else if(key==='resume')openQueue()
+}
+window.leafContinue=followSavedTab
 function restoredConnection(){
  if(!deviceStarted||deviceRevoked||deviceLive)return
  clearTimeout(launchTimer)
@@ -53,6 +87,11 @@ function restoredConnection(){
  if(deviceView){deviceView.dispose();deviceView=null}
  if(phoneClient)deviceStore.notify(prefs.theme==='light'?'light':'dark')
  deviceLive=true
+ if(!deviceStore.backed())try{
+  const pending=JSON.parse(sessionStorage.getItem('leafView')||'null')
+  sessionStorage.removeItem('leafView')
+  if(pending?.scope===libraryScope&&Date.now()-pending.at<120000)setTimeout(()=>followSavedTab(pending.key),0)
+ }catch{}
 }
 async function showDeviceView(early=false){
  if(!deviceStarted||deviceRevoked||deviceLive||deviceStore.backed()||box.open)return
@@ -64,6 +103,7 @@ async function showDeviceView(early=false){
  revealLibrary()
 }
 function deviceLost(){
+ if(document.getElementById?.('leafPhone05')?.classList.contains('studying'))return
  if(!deviceStarted||deviceRevoked||box.open||writing||finderOpen)return
  deviceLive=false
  if(deviceStore.backed())deviceStore.notify('lost')

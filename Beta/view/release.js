@@ -65,7 +65,7 @@ function downloadTools(announce){
   if(openAfterDownload){
    const action=openAfterDownload
    openAfterDownload=''
-   if(!box.open&&!finderOpen)window.leafStudy(action)
+   if((!box.open||typeof miniActive==='function'&&miniActive())&&!finderOpen)window.leafStudy(action)
    return
   }
   if(demo&&new URLSearchParams(location.search).get('panel')==='rankings'&&!box.open)window.leafStudy('ranking')

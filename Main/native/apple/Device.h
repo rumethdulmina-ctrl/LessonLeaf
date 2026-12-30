@@ -14,7 +14,7 @@ static BOOL LLOrigin(WKScriptMessage *m,WKWebView *web) {
 @interface LLDevice : NSObject <WKScriptMessageHandler>
 @property(nonatomic,weak) WKWebView *web;
 @property(nonatomic,strong) WKWebView *cover;
-@property(nonatomic,copy) NSString *home,*scope,*file,*legacy;
+@property(nonatomic,copy) NSString *home,*scope,*file,*legacy,*resumeView;
 @property(nonatomic) BOOL connected,loaded;
 @end
 
@@ -23,6 +23,7 @@ static BOOL LLOrigin(WKScriptMessage *m,WKWebView *web) {
     [self.cover.configuration.userContentController removeScriptMessageHandlerForName:@"leafStartup"];
     [self.cover removeFromSuperview];
     self.cover=nil;
+    self.resumeView=nil;
 }
 - (void)clear {
     self.scope=nil;
@@ -90,6 +91,22 @@ static BOOL LLOrigin(WKScriptMessage *m,WKWebView *web) {
             return;
         }
         if(self.connected)return;
+#ifdef PHONE
+        if([value hasPrefix:@"tab:"]){
+            self.resumeView=nil;
+            if([value isEqualToString:@"tab:focus"])self.resumeView=@"window.leafContinue?.('focus')";
+            if([value isEqualToString:@"tab:ranking"])self.resumeView=@"window.leafContinue?.('ranking')";
+            if([value isEqualToString:@"tab:video"])self.resumeView=@"window.leafContinue?.('video')";
+            if([value isEqualToString:@"tab:chat"])self.resumeView=@"window.leafContinue?.('chat')";
+            if([value isEqualToString:@"tab:add"])self.resumeView=@"window.leafContinue?.('add')";
+            if([value isEqualToString:@"tab:lessons"])self.resumeView=@"window.leafContinue?.('lessons')";
+            if([value isEqualToString:@"tab:notes"])self.resumeView=@"window.leafContinue?.('notes')";
+            if([value isEqualToString:@"tab:saved"])self.resumeView=@"window.leafContinue?.('saved')";
+            if([value isEqualToString:@"tab:week"])self.resumeView=@"window.leafContinue?.('week')";
+            if([value isEqualToString:@"tab:resume"])self.resumeView=@"window.leafContinue?.('resume')";
+            return;
+        }
+#endif
         if(!self.loaded && !self.web.loading && [value isEqualToString:@"poll"]){
             [self.web loadRequest:[NSURLRequest requestWithURL:[NSURL URLWithString:self.home]]];
         }
@@ -131,6 +148,9 @@ static BOOL LLOrigin(WKScriptMessage *m,WKWebView *web) {
 #endif
     }else if([value isEqualToString:@"ready"]){
         self.connected=YES;
+#ifdef PHONE
+        if(self.resumeView&&self.scope)[self.web evaluateJavaScript:self.resumeView completionHandler:nil];
+#endif
         [self dismiss];
     }else if([value isEqualToString:@"lost"]){
         self.connected=NO;

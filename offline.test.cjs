@@ -29,6 +29,11 @@ let owner='test-device',slow=0
   page.on('console',c=>{if(c.type()==='error'&&!/ERR_|Failed to load resource/.test(c.text()))console.log('error:',c.text().slice(0,135))})
  }
  try{
+ const day=Math.floor((Date.now()/1000+19800)/86400)
+ for(const [account,nickname,seconds] of [['test-device','Test one',4320],['other-learner','Another learner',6400]]){
+  db.prepare('INSERT INTO study_clock(owner,alias,share_total) VALUES(?,?,1)').run(account,nickname)
+  db.prepare('INSERT INTO study_days(owner,day,seconds) VALUES(?,?,?)').run(account,day,seconds)
+ }
  const titles=['Vectors · Day 03','Thermal physics','Atomic structure','Differentiation']
  for(const [i,title] of titles.entries()){
   const x={s:[3,1,0,2][i],title,unit:'Unit '+(i+1),lesson:'',t:2340,d:4680,mark:i===0,y:'M7lc1UVf-VE',at:1000,done:i===3,note:i===0?'Resume here <script>throw 1</script>':'',rev:0,id:crypto.randomUUID()}
@@ -55,7 +60,9 @@ let owner='test-device',slow=0
   await page.waitForFunction(()=>navigator.serviceWorker.controller)
   const urls=await page.evaluate(async()=>{const keys=await caches.keys();return (await Promise.all(keys.map(async k=>(await(await caches.open(k)).keys()).map(r=>new URL(r.url).pathname)))).flat()})
   assert.deepEqual(urls,['/library-offline.html'])
+  await page.waitForFunction(async()=>(await window.eval('deviceStore.read()'))?.home?.score?.place===2)
   const store=await page.evaluate(async()=>JSON.stringify(await window.eval('deviceStore.read()')))
+  assert(!/Another learner|other-learner|Test one|inviteRef/.test(store))
   assert(!store.includes('M7lc1UVf-VE')&&!store.includes('test-device'))
   assert(!await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))
   if(width===393){
@@ -89,6 +96,14 @@ let owner='test-device',slow=0
   await screen('offline')
   assert.equal(await page.locator('details').count(),4)
   assert.equal(await page.locator('#recent details').count(),1)
+  assert.equal(await page.locator('#overview .tile').count(),4)
+  assert.equal(await page.locator('#overview .bars i').count(),7)
+  await page.getByRole('button',{name:'Rankings',exact:true}).click()
+  assert.match(await page.locator('.score').innerText(),/Your rank/)
+  assert.match(await page.locator('.score').innerText(),/#2/)
+  assert.match(await page.locator('.score').innerText(),/1h 12 min/)
+  if(width===393)await screen('cachedRank')
+  await page.getByRole('button',{name:'Back to dashboard'}).click()
   assert.equal(await page.getByRole('button',{name:/Reconnect|Offline syllabus|Browser mode|Open library/}).count(),0)
   assert.equal(await page.getByText('Vectors · Day 03').count(),1)
   await page.getByRole('button',{name:'Notes',exact:true}).click()
@@ -98,12 +113,21 @@ let owner='test-device',slow=0
   assert.match(await page.locator('summary em').innerText(),/39:00/)
   await page.getByRole('button',{name:'Lessons',exact:true}).click()
   assert(await page.locator('details').count()>30)
-  await page.getByRole('button',{name:'Library',exact:true}).click()
+  await page.getByRole('button',{name:'Home',exact:true}).click()
   await page.getByRole('searchbox').fill('thermal')
   assert.equal(await page.locator('details').count(),1)
   if(width===393){await page.setViewportSize({width:852,height:393});await safe(0,21,59);await screen('offlineR')}
   assert(!await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))
+  if(width===393){
+   await page.getByRole('button',{name:'Home',exact:true}).click()
+   await page.getByRole('button',{name:'Rankings',exact:true}).click()
+  }
   await ctx.setOffline(false);await ready()
+  if(width===393){
+   await page.locator('#studio[open] .scoreStats').waitFor()
+   await page.getByRole('button',{name:'Minimize study tools'}).click()
+   console.log('PASS only own cached rank, live board resumes automatically')
+  }
   await page.waitForFunction(()=>!document.getElementById('deviceReader'))
   slow=1900;await page.reload();await page.locator('#deviceReader').waitFor();await ready();slow=0
   await page.waitForFunction(()=>!document.getElementById('deviceReader'))

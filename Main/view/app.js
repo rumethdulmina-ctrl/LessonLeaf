@@ -288,7 +288,7 @@ async function pull(){
   if(refresh){db=selectedItems;ready=true;render()}
   if(refresh||!deviceLive)cacheLibrary()
   restoredConnection()
-  setupRankings()
+  setupRankings().then(refreshPersonalScore)
   releasePrompt()
   showSync('Synced')
   prepareResume()

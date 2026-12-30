@@ -35,13 +35,18 @@ const left=()=>length()?Math.max(0,length()-spent()):0
 const face=()=>duration(length()?Math.ceil(left()/1000):Math.floor(spent()/1000))
 const controls=(names,selected,action)=>'<div class="studyModes">'+Object.entries(names).map(([id,title])=>`<button type="button" data-${action}="${id}" aria-pressed="${selected===id}">${title}</button>`).join('')+'</div>'
 const mainButton=(k,v)=>`<button type="button" class="studyAction" data-act="${k}">${v}</button>`
+const mobile=typeof mobileStudy==='function'&&by('leafPhone05')?mobileStudy(panel,(view,peer)=>{
+ tab=view;room=peer;render()
+},()=>{generation++;room=null;nativeState()}):null
 function close(){
+ if(mobile?.active){mobile.close();return}
  panel.close()
  if(typeof nativeState==='function')nativeState()
 }
 panel.oncancel=e=>{e.preventDefault();close()}
 function show(section){
  if(!Object.hasOwn(labels,section))return
+ if(mobile?.open(section))return
  if(!panel.open){
   if(typeof menu==='function')menu(false)
   panel.showModal()
@@ -57,12 +62,21 @@ function render(){
  panel.dataset.view=tab
  panel.setAttribute('aria-label','Study tools · '+labels[tab])
  panel.innerHTML=`<div class="studioTop"><div class="studioTabs">${Object.entries(labels).map(([k,v])=>`<button type="button" data-tab="${k}" aria-pressed="${tab===k}">${icon(iconsFor[k],18)}${v}</button>`).join('')}</div><button type="button" aria-label="Minimize study tools" data-act="close">${icon('x',20)}</button></div><section id="studioContent"></section>`
+ if(mobile?.active){
+  const thread=tab==='chat'&&room
+  const title=thread?room.nickname||'Student '+room.alias:labels[tab]
+  panel.querySelector('.studioTop').outerHTML=`<div class="studyHeading">
+   <button class="toolBack round" type="button" aria-label="${thread?'All chats':'Minimize study tools'}" data-act="back">${icon('chevron-left',23)}</button>
+   <h1>${esc(title)}</h1>${thread?'<button type="button" class="block" data-act="block">Block</button>':'<span class="leafLogo">'+logo+'</span>'}
+   </div>${thread?'':panel.querySelector('.studioTabs').outerHTML}`
+ }
  const node=by('studioContent')
  if(tab==='focus')drawFocus(node)
  if(tab==='ranking')drawRanks(node,seq)
  if(tab==='video')videoView(node)
  if(tab==='chat')openChat(node,seq)
  panel.scrollTop=0
+ mobile?.ready()
 }
 function attach(){
  if(typeof ready==='undefined'||!ready||typeof icon!=='function')return
@@ -335,7 +349,9 @@ async function updateBoard(node,seq){
    data=await request(null,'/api/study?period='+period)
   }
   if(seq!==generation)return
+  if(!demo&&period==='today'&&typeof savePersonalScore==='function')savePersonalScore(data.me,data.privateStudy)
   paintBoard(node,data,seq)
+  mobile?.restore()
  }catch{
   if(seq===generation)node.innerHTML='<p role="alert">Couldn’t load watch time. Check your connection and try again.</p>'+mainButton('refreshRanks','Retry')
  }finally{
@@ -353,14 +369,28 @@ const clientId=()=>document.querySelector('meta[name="leaf-google"]')?.content
 function videoView(node){
  const inForm=!!by('entry')
  node.innerHTML=`<h2>Watch in LessonLeaf</h2><p>Paste a link to look up its title, duration and suggested lesson. Review the details before saving.</p>
- ${typeof openFinder==='function'&&!editor?mainButton('discover','Search YouTube and Telegram'):''}
+ ${typeof openFinder==='function'&&(!editor||mobile?.active)?mainButton('discover','Search YouTube and Telegram'):''}
  <form id="pasteVideo"><label>Video link<input required inputmode="url" type="url" id="videoURL" placeholder="https://youtu.be/…" autocomplete="off"></label>
  ${mainButton('useVideo',inForm?'Use this video':'Find recording details')}</form>
  <div id="ytError" role="alert"></div>
  <h3>My YouTube playlists</h3>
  <div id="ytPicker"></div>
  <p>Only videos that allow embedded playback can play here. Some videos require YouTube’s own sign-in or player.</p>`
- by('pasteVideo').onsubmit=e=>{e.preventDefault();useVideo()}
+ by('pasteVideo').onsubmit=e=>{e.preventDefault();node.querySelector('[data-act=useVideo]').click()}
+ if(mobile?.active){
+  const link=by('pasteVideo')
+  const discover=node.querySelector('[data-act=discover]')
+  node.querySelector('h2').innerHTML=icon('video',21)+' Add a video'
+  node.querySelector('p').textContent='Paste a YouTube link to check the title, length and suggested lesson.'
+  node.prepend(node.querySelector('h2'),node.querySelector('p'),link,by('ytError'))
+  if(discover)discover.innerHTML=icon('search',19)+' Find recordings'
+  const details=document.createElement('details')
+  details.innerHTML='<summary>My YouTube playlists</summary>'
+  node.querySelector('h3').replaceWith(details)
+  details.append(by('ytPicker'),node.lastElementChild)
+  const next=typeof nextVideo==='function'&&nextVideo()
+  if(!editor&&next)node.insertAdjacentHTML('beforeend',`<h3>From your library</h3><button class="videoResume" data-act="studyNow">${icon('circle-play',25)}<span>${esc(recordingLabel(next.title))}<small>${next.t?'Resume at '+duration(next.t):'Start watching'}</small></span></button>`)
+ }
  if(!clientId()||demo)by('ytPicker').innerHTML='<p>Account linking is unavailable until Google sign-in is configured. You can use individual video links now.</p>'
  else if(token&&Date.now()<expires)listVideos()
  else{
@@ -435,6 +465,11 @@ async function openChat(node,seq){
    <form id="chatSend"><input aria-label="Message" id="draft" placeholder="Write a message" maxlength="1200" required autocomplete="off">
    <button class="studyAction">Send</button></form>`
    by('backChat').onclick=()=>{room=null;render()}
+   if(mobile?.active){
+    node.querySelector('.chatHead').hidden=true
+    by('draft').setAttribute('enterkeyhint','send')
+    by('chatSend').querySelector('button').setAttribute('type','submit')
+   }
    node.querySelector('.block').onclick=()=>block(who.id)
    const draft=by('draft')
    by('chatSend').onsubmit=async e=>{
@@ -444,8 +479,8 @@ async function openChat(node,seq){
     b.disabled=true
     try{
      await request({op:'send',id:who.id,clientId:crypto.randomUUID(),body},'/api/chat')
+     if(draft.value.trim()===body){draft.value='';mobile?.forget(who.id)}
      if(seq!==generation)return
-     if(draft.value.trim()===body)draft.value=''
      await refreshChat()
     }catch{if(seq===generation)by('chatStatus').textContent='Couldn’t send. Check the chat and try again in a moment.'}
     b.disabled=false
@@ -458,6 +493,12 @@ async function openChat(node,seq){
   if(seq!==generation)return
   if(!data.code){
    node.innerHTML='<h2>Study chat</h2><p>Create a private invite code and share it with a study partner. They can message you only after you accept their request.</p><p>Messages are stored on LessonLeaf. Avoid sharing passwords and personal information. Your study library stays separate.</p>'+mainButton('join','Create my code')+'<p id="chatStatus" role="status"></p>'
+   if(mobile?.active){
+    node.innerHTML=`<div class="chatIntro"><span>${icon('messages-square',27)}</span>
+     <h2>Study with a friend</h2><p>Share your invite code with someone you know. Chat starts once the request is accepted.</p>
+     ${mainButton('join','Create my code')}<p id="chatStatus" role="status"></p></div>
+     <p>Messages are stored on LessonLeaf. Your notes and recordings stay private.</p>`
+   }
    return
   }
   node.innerHTML=`<h3>My invite code</h3><div class="chatHead"><code>${data.code}</code><button id="copyCode">Copy</button></div>
@@ -465,6 +506,14 @@ async function openChat(node,seq){
   <form id="inviteForm"><input id="inviteCode" aria-label="Partner’s code" required maxlength="22" autocomplete="off" placeholder="Partner’s code"><button class="studyAction">Request</button></form>
   <p id="chatStatus" role="status"></p><div class="chatHead"><h3>Requests and chats</h3><button data-act="retry">Refresh</button></div>
   <div id="peers"></div>`
+  if(mobile?.active){
+   const details=document.createElement('details')
+   details.className='newFriend'
+   details.open=!data.contacts.length
+   details.innerHTML='<summary>'+icon('plus',18)+' Add a study friend</summary>'
+   while(node.firstElementChild!==by('chatStatus'))details.append(node.firstElementChild)
+   node.prepend(details)
+  }
   by('copyCode').onclick=async()=>{
    try{await navigator.clipboard.writeText(data.code);by('copyCode').textContent='Copied'}
    catch{by('chatStatus').textContent='Select and copy the code above.'}
@@ -475,17 +524,31 @@ async function openChat(node,seq){
   for(const person of data.contacts){
    const line=document.createElement('div')
    line.className='peer'
-   line.textContent='Student '+person.alias
+   const name='Student '+person.alias
+   if(mobile?.active){
+    const state=person.status==='accepted'?'Connected':person.outgoing?'Request sent':'Wants to connect'
+    line.innerHTML=`<span class="avatar" aria-hidden="true">${esc(Array.from(name)[0].toUpperCase())}</span><span class="friendName">${esc(name)}<small>${state}</small></span>`
+   }else line.textContent=name
    const add=(name,action)=>{const b=document.createElement('button');b.textContent=name;b.onclick=action;line.appendChild(b)}
-   if(person.status==='accepted')add('Open',()=>{room=person;render()})
-   else if(person.outgoing)line.append(' · Sent')
+   if(person.status==='accepted'){
+    add('Open',()=>{if(!mobile?.open('chat',person)){room=person;render()}})
+    if(mobile?.active){
+     const button=line.lastElementChild
+     button.className='friendOpen'
+     button.setAttribute('aria-label','Open chat with '+name)
+     button.prepend(line.firstElementChild,line.children[1])
+     button.lastChild.replaceWith(document.createRange().createContextualFragment(icon('chevron-right',19)))
+    }
+   }
+   else if(person.outgoing){if(!mobile?.active)line.append(' · Sent')}
    else{
     add('Accept',()=>chatAction({op:'accept',id:person.id}))
     add('Decline',()=>chatAction({op:'decline',id:person.id}))
    }
-   add('Block',()=>block(person.id))
+   if(!mobile?.active||person.status!=='accepted')add('Block',()=>block(person.id))
    list.appendChild(line)
   }
+  mobile?.restore()
  }catch{if(seq===generation)node.innerHTML='<p>Chat unavailable.</p>'+mainButton('retry','Retry')}
 }
 function block(id){
@@ -493,13 +556,16 @@ function block(id){
 }
 async function chatAction(p){
  const seq=generation
- try{await request(p,'/api/chat');if(seq===generation){room=null;render()}}
+ try{await request(p,'/api/chat');if(seq===generation){
+  if(mobile?.active&&room){mobile.forget(room.id);mobile.back()}
+  else{room=null;render()}
+ }}
  catch(e){if(by('chatStatus'))by('chatStatus').textContent=e.message}
 }
 async function refreshChat(){
- if(!room||!panel.open||tab!=='chat'||refreshing||document.hidden||!by('chatBody'))return
+ if(!room||!panel.open||tab!=='chat'||refreshing===generation||document.hidden||!by('chatBody'))return
  const seq=generation
- refreshing=true
+ refreshing=seq
  try{
   const suffix=chatSeen?'&seen='+chatSeen:''
   const {messages,unchanged}=await request(null,'/api/chat?id='+room.id+suffix)
@@ -508,9 +574,20 @@ async function refreshChat(){
   const log=by('chatBody'),last=String(messages.at(-1)?.n||0)
   by('chatStatus').textContent=''
   if(chatSeen===last)return
+  const follow=!chatSeen||log.scrollHeight-log.clientHeight-log.scrollTop<60||messages.at(-1)?.mine
+  const before=log.scrollTop
   chatSeen=last
   log.textContent=messages.length?'':'You’re connected. Say hello!'
+  let day=''
   for(const msg of messages){
+   const created=new Date(msg.created)
+   if(mobile?.active&&day!==created.toDateString()){
+    day=created.toDateString()
+    const date=document.createElement('time')
+    date.textContent=day===new Date().toDateString()?'Today':created.toLocaleDateString([],{day:'numeric',month:'short',year:'numeric'})
+    date.dateTime=created.toISOString()
+    log.append(date)
+   }
    const line=document.createElement('div')
    line.textContent=msg.body
    const t=document.createElement('small')
@@ -519,9 +596,10 @@ async function refreshChat(){
    if(msg.mine)line.className='mine'
    log.appendChild(line)
   }
-  log.scrollTop=log.scrollHeight
+  log.scrollTop=follow?log.scrollHeight:before
+  mobile?.restore()
  }catch{if(seq===generation&&by('chatBody')){by('chatBody').textContent='Chat unavailable.';chatSeen='';by('chatStatus').textContent='Return to All chats to check this connection.'}}
- finally{refreshing=false}
+ finally{if(refreshing===seq)refreshing=false}
 }
 setInterval(refreshChat,15000)
 
@@ -544,6 +622,11 @@ panel.onclick=e=>{
   updateBoard(by('board'),++generation)
   return
  }
+ if(mobile?.active&&act==='studyNow'&&typeof miniActive==='function'&&miniActive()){close();setMini(false);return}
+ if(mobile?.active&&typeof miniActive==='function'&&miniActive()&&['useVideo','discover'].includes(act)){
+  leaveMini(()=>{if(b.isConnected)b.click()})
+  return
+ }
  if(act==='studyNow'){
   close()
   if(by('box')?.open)return
@@ -557,6 +640,8 @@ panel.onclick=e=>{
   if(start||elapsed||onBreak){by('syncClock').textContent='End session to switch';return}
   mode=m;reset();return
  }
+ if(act==='back')mobile?.back()
+ if(act==='block'&&room)block(room.id)
  if(act==='close')close()
  if(act==='chooseApps'&&e.isTrusted)nativeFocus('choose')
  if(act==='forgetApps'){nativeFocus('forget');by('blockStatus').textContent='App blocking is off.'}

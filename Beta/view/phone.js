@@ -41,6 +41,7 @@ function goTop(){
  enterView(...Array.from(page.children).slice(0,6))
 }
 function phoneTab(index){
+ if(!box.open||miniActive())window.leaveStudyPage?.()
  if(index!==screenIndex)deviceStore.notify('tap')
  if(finderOpen){notifyPhone('sheet');return}
  if(miniActive()&&index===2){leaveMini(()=>phoneTab(2));return}

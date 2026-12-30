@@ -81,7 +81,7 @@ with zipfile.ZipFile(ref/'LessonLeaf-0.5.1-iPhone.ipa') as z:
  for name in z.namelist():
   if name.endswith('.png') and Path(name).name.startswith('Icon'):(ios/Path(name).name).write_bytes(z.read(name))
  info=plistlib.loads(z.read('Payload/LessonLeaf.app/Info.plist'))
-info.update({'CFBundleVersion': '10', 'CFBundleShortVersionString': '0.8.0', 'MinimumOSVersion': '16.0', 'UIStatusBarHidden': True, 'UIViewControllerBasedStatusBarAppearance': True, 'NSPhotoLibraryUsageDescription': 'Choose a screenshot for a private LessonLeaf report.'})
+info.update({'CFBundleVersion': '11', 'CFBundleShortVersionString': '0.8.1', 'MinimumOSVersion': '16.0', 'UIStatusBarHidden': True, 'UIViewControllerBasedStatusBarAppearance': True, 'NSPhotoLibraryUsageDescription': 'Choose a screenshot for a private LessonLeaf report.'})
 (ios/'Info.plist').write_bytes(plistlib.dumps(info))
 sign(ios,binary)
-makezip(ios.parent,'LessonLeaf-0.8.0-iPhone.ipa')
+makezip(ios.parent,'LessonLeaf-0.8.1-iPhone.ipa')

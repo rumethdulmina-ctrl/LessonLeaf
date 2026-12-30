@@ -70,7 +70,7 @@ export default {async fetch(req,env){
     const phone=path==='/phone.webmanifest'
     return new Response(JSON.stringify({name:'LessonLeaf',short_name:'LessonLeaf',start_url:phone?'/phone':'/',scope:'/',display:'standalone',theme_color:phone?'#0f201d':'#103f37',background_color:phone?'#0f201d':'#f6f8f8',icons:[{src:'/app-icon.png?v=152',sizes:'180x180',type:'image/png'}]}),{headers:{'Content-Type':'application/manifest+json'}})
   }
-  const downloadPath=url.pathname==='/iphone'?'/iphone-080':url.pathname
+  const downloadPath=url.pathname==='/iphone'?'/iphone-081':url.pathname
   if(Object.hasOwn(files,downloadPath)){
     const f=files[downloadPath]
     if(req.method!=='GET'&&req.method!=='HEAD')return new Response(null,{status:405})

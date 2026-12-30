@@ -71,3 +71,84 @@ nav button[aria-pressed=true]{background:transparent;color:var(--accent)}
 @media(max-width:359px){header,main{padding-inline:12px}.hero summary{padding:14px}.day small,.hero b{font-size:11px}}
 @media(max-height:480px){nav button{display:flex;justify-content:center;min-height:40px}header{position:static}.hero .day{margin-bottom:0}}
 @media(prefers-reduced-motion:no-preference){.brand svg{animation:unfold .25s ease-out}@keyframes unfold{from{transform:scale(.85) rotate(-10deg)}}}
+/* Keep the saved home in the same order as the connected dashboard. */
+#overview:empty,#quick:empty{display:none}
+#lookup{margin-block:13px}
+#lookup input::placeholder{color:var(--ink);font-weight:600}
+.shortcuts,.week,.tiles,.score{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.shortcuts,.week button,.tile,.score{background:var(--paper);border:1px solid var(--line);border-radius:17px}
+.shortcuts{padding:11px 3px;gap:0}
+.shortcuts button{display:grid;justify-items:center;gap:5px;font-size:13px;padding:0}
+.shortcuts span,.tile svg{display:grid;place-items:center;width:35px;height:35px;border-radius:12px;background:color-mix(in srgb,currentColor 10%,transparent);color:var(--accent)}
+.shortcuts button:nth-child(2) span{color:var(--gold,#b17208)}
+.shortcuts button:nth-child(3) span{color:var(--red,#c54b52)}
+.shortcuts button:nth-child(4) span{color:var(--blue,#3976bd)}
+:host(:not([data-skin=light])){--gold:#ecc276;--red:#ff9d9c;--blue:#93beff;--purple:#b3a3ff}
+.week{grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);margin-block:12px 18px}
+.week button,.tile,.score{padding:12px;text-align:left;font-weight:580;color:var(--accent)}
+.week button:first-child{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.week button:first-child>span:first-child{flex:none}
+.week b,.score b{display:block;font-weight:710;font-size:20px;line-height:1.42;color:var(--ink);letter-spacing:-.045em}
+.week small,.tile small{font-size:12px;font-weight:480}
+.week .bars{display:flex;justify-content:space-between;flex:1;gap:3px;max-width:275px}
+.bars span{display:grid;justify-items:center;gap:4px;font-size:10px;color:var(--sub);font-weight:600}
+.bars i{display:flex;align-items:end;height:39px;width:clamp(6px,2vw,15px);background:var(--line);border-radius:12px}
+.bars b{background:var(--accent);opacity:.65;width:100%;border-radius:12px}
+.bars .today b{opacity:1}
+.bars .today{color:var(--accent)}
+.subjectHead h1{margin-top:0}
+.subjectHead button{padding:0;display:flex;align-items:center;font-size:13px;gap:3px;color:var(--accent)}
+.tiles{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:5px}
+.tile{min-width:0;overflow-wrap:anywhere;--tone:var(--accent)}
+.tile span{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.tile b{display:block;color:var(--ink);font-weight:680;font-size:15px}
+.tile svg{padding:7px;color:var(--tone)}
+.tile em{font-style:normal;font-size:11px;color:var(--ink);font-weight:710;border-radius:50%;display:grid;place-items:center;width:44px;height:44px;background:radial-gradient(closest-side,var(--paper) 80%,transparent 84%),conic-gradient(var(--tone) var(--value),var(--line) 0)}
+.tint1{--tone:var(--purple,#7953ce)}.tint2{--tone:var(--gold,#c57423)}.tint3{--tone:var(--blue,#3279c6)}
+#tool h1{margin-block:12px}
+#tool p{margin:12px 0 18px}
+.score{grid-template-columns:1fr 1fr;padding:20px;font-size:14px;gap:20px}
+.score b{font-size:22px;margin-top:5px}
+.close{color:var(--accent);min-width:42px}
+#tool .close[aria-pressed=true]{border-radius:50%}
+nav button[data-tab=Add] svg{background:var(--soft);border-radius:12px;width:35px;padding:0 7px;color:var(--accent)}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+@media(min-width:750px){
+ .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .week button,.tile{padding:16px 20px}
+ .shortcuts button{display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px}
+ .hero summary{padding:22px 26px;background-position:center 56%}
+}
+@media(max-width:357px){
+ .week{gap:6px;grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+ .week button{padding:9px;font-size:12px}
+ .week b{font-size:16px}.week small{font-size:11px}
+ nav button,.shortcuts button{font-size:11px}
+}
+/* The phone launch surface follows the same contrast and spacing as live Home. */
+@media(max-width:900px){
+ :host([data-skin=oled]){--paper:#17191d;--nav:var(--paper);--ink:#f1f3f3;--line:#30353a;--sub:#bcc4ca}
+ header,main{padding-inline:calc(clamp(12px,4vw,21px) + var(--left)) calc(clamp(12px,4vw,21px) + var(--right))}
+ header{padding-top:calc(7px + var(--top));padding-bottom:8px;min-height:calc(55px + var(--top))}
+ .brand{font-size:24px}
+ .shortcuts,.tile,.week button,.score{border-radius:21px;box-shadow:inset 0 1px #ffffff14,0 5px 16px #05252309}
+ .shortcuts span{width:37px;height:37px}
+ nav{bottom:max(9px,var(--btm));left:max(12px,var(--left));right:max(12px,var(--right));padding:5px;gap:1px;border:1px solid var(--line);border-radius:30px;background:var(--paper);box-shadow:0 5px 22px #071c2421}
+ nav button{min-height:46px;font-size:11px;gap:2px;border-radius:23px}
+ nav button[aria-pressed=true]{background:var(--soft)}
+ :host([data-surface=plain]) :is(.shortcuts,.tile,.score,nav,.week button){box-shadow:none}
+ :host([data-corners=square]) :is(.shortcuts,.tile,.week button,.score){border-radius:9px}
+ :host([data-typeface=mono]){font-family:ui-monospace,monospace}
+ :host([data-surface=plain]) .hero summary{background:#183b39}
+ @media(prefers-reduced-transparency:no-preference) and (prefers-contrast:no-preference){
+  :host([data-surface=glass]) nav{background:color-mix(in srgb,var(--paper) 90%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+ }
+ @media(prefers-reduced-motion:no-preference){
+  :host(:not([data-motion=reduce])) nav button{transition:background-color .16s,color .16s}
+ }
+}
+@media(orientation:landscape) and (max-height:520px) and (min-width:560px){
+ nav{flex-direction:column;left:calc(8px + var(--left));top:calc(9px + var(--top));right:auto;width:65px;max-height:350px;margin-block:auto}
+ nav button{min-height:37px}
+ main,header{padding-left:calc(90px + var(--left))}
+}

@@ -1,5 +1,9 @@
 [
   {
+    "version": "0.17.0",
+    "summary": "See subjects and weekly progress on saved Home. Move between study tools without losing your timer or mini player. Personal libraries keep their existing privacy settings."
+  },
+  {
     "version": "0.16.0",
     "summary": "Open your last synced library offline. Search saved recordings, revisit your notes and check progress. Use Offline library in settings to remove this device’s copy."
   },

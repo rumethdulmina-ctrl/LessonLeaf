@@ -85,6 +85,7 @@ async function study(db,owner,url,input){
  ORDER BY seconds DESC,alias`).bind(owner,from,today,metric==='study'?1:0,friends?1:0,search,offset).all()
  const own=results.find(r=>r.selfRow)
  const me={alias:own?.alias||null,seconds:own?.seconds||0,place:own?.place||null,totalShared:!!own?.totalShared,openToRequests:!!own?.inviteRef}
+ if(!input&&url.searchParams.get('summary')==='1')return reply({me:{seconds:me.seconds,place:me.place,totalShared:me.totalShared,alias:!!me.alias}})
  const list=results.filter(r=>!r.selfRow)
  const rows=list.slice(0,50).map(({alias,seconds,place,mine,friend,inviteRef})=>({alias,seconds,place,mine,friend:!!friend,...(!mine&&inviteRef?{inviteRef}:{})}))
  return reply({period,metric,me,rows,privateStudy:own?.personal||0,more:list.length>50})

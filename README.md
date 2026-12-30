@@ -6,13 +6,19 @@ This repository contains the original application and its independent Netlify an
 
 | Folder | Contents |
 | --- | --- |
-| Main | Original Sites dashboard 0.19.0, Worker, D1 migrations, native apps and published downloads |
-| Beta | Independent Netlify and Firebase dashboard 0.16.0 build, server and functions, launchers 0.14.0 and migration rehearsals |
+| Main | Original Sites dashboard 0.20.0, Worker, D1 migrations, native apps and published downloads |
+| Beta | Independent Netlify and Firebase dashboard 0.17.0 build, server and functions, launchers 0.14.0 and migration rehearsals |
 | Netlify-package | Optional reduced dependency manifests for staging the public build. The full project uses the manifests inside Beta. |
+
+## Mobile study tools
+
+[Light preview](Main/downloads/home-light.webp) · [OLED preview](Main/downloads/home-oled.webp)
+
+On Home, choose Focus, Rankings, YouTube or Chat. Use the arrow to go back one view or a bottom tab to return to the library. Minimize a recording before switching tools to keep the same video open. In the separate beta, personal accounts see My time and have no Chat tab.
 
 ## Opening without signal
 
-Install iPhone 0.8.0 or Mac 0.4.0 from the original download site to replace the native startup screen. On Windows and Linux, use your usual launcher and browser profile. On Android, add the phone site to your Home Screen in Chrome. The original signed Android package is unchanged.
+Install iPhone 0.8.1 or Mac 0.4.0 from the original download site to replace the native startup screen. On Windows and Linux, use your usual launcher and browser profile. On Android, add the phone site to your Home Screen in Chrome. The original signed Android package is unchanged.
 
 Open online and sync once on each device. A local copy of titles, notes, bookmarks and watch positions can be read without a network connection. Playback, editing, chat and sync need connectivity. The reader closes automatically after the library reconnects. Files may be evicted if the device runs low on space. Sign out or disable Offline library before sharing an unlocked device. The cache is separate from your account backup and contains no credentials or downloaded video.
 
@@ -28,7 +34,7 @@ Choose a subject and unit to save a recording. Leave the optional lesson at **Un
 
 1. In the [existing Netlify project](https://app.netlify.com/projects/lessonleaf-google-beta/configuration/deploys#continuous-deployment), open **Continuous deployment → Link repository**. Select the GitHub repository `rumethdulmina-ctrl/LessonLeaf` and branch `main`. If the project is already linked, check the repository and branch.
 2. Use the root `netlify.toml`. Netlify builds from `Beta`, publishes only its `dist` directory and bundles `netlify/functions`. Keep the existing Firebase settings for builds and functions. See [Firebase access](Beta/README.md#firebase-access). Never publish the repository root or drag the source archive into a static site.
-3. Check the deploy log for a successful package and public file check. On [Downloads](https://lessonleaf-google-beta.netlify.app/downloads) verify **Dashboard 0.15.2** and all eight package links. Check that the [app](https://lessonleaf-google-beta.netlify.app/app) asks for Google sign-in and test the [Firebase connection](https://lessonleaf-google-beta.netlify.app/app?setup=1). Restore the previous successful Netlify deploy if any check fails.
+3. Check the deploy log for a successful package and public file check. On [Downloads](https://lessonleaf-google-beta.netlify.app/downloads) verify **Dashboard 0.17.0** and all eight package links. Check that the [app](https://lessonleaf-google-beta.netlify.app/app) asks for Google sign-in and test the [Firebase connection](https://lessonleaf-google-beta.netlify.app/app?setup=1). Restore the previous successful Netlify deploy if any check fails.
 4. Once deployed, follow the [personal copy instructions](Beta/README.md#copy-a-personal-library). Each user chooses whether to import a file. The original service remains independent. No deployment transfers live data or changes the original login.
 
 The original application includes a signed-in export page added after the initial 0.15.0 snapshot. A GitHub ZIP contains source and installers. It does not contain a live database, signing identities or project secrets. Keep encrypted recovery files and their keys in separate secure storage.
@@ -58,6 +64,8 @@ npm run check
 ```
 
 For an end-to-end test, start the local emulators with `npm run emulators` in Beta after the above checks. In a second terminal at the repository root run `FIRESTORE_EMULATOR_HOST=127.0.0.1:8798 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9198 GCLOUD_PROJECT=demo-lessonleaf node --test transfer.test.mjs`. This uses synthetic accounts and an in-memory database.
+
+The optional phone checks use Playwright and Chromium. After building Main, install Playwright in the test environment and set `CHROMIUM_PATH` to the Chromium executable. Run `node mobile.test.cjs`, `node offline.test.cjs` and `node reporting.test.cjs` from the repository root. Set `LEAF_SCREENSHOTS` to an existing directory to retain the synthetic phone previews.
 
 The root tests simulate YouTube in a DOM and exercise installation, landscape transitions, seeking, mini player and note retention with a synthetic database. Real devices and live video providers require separate validation.
 

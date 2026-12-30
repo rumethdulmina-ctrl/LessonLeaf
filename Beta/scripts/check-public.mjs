@@ -11,7 +11,7 @@ const allowed=new Set([
  'assets/classes.json','assets/study.ttf','assets/landscape.webp',
  'assets/phone.html','assets/desktop.html','assets/phone.js','assets/desktop.js',
  'files/SHA256SUMS.txt',...files.map(([,name])=>'files/'+name),
- ...[version,'0.15.2','0.15.1','0.15.0','0.14.1','0.14.0'].map(v=>'release/'+v+'.js')
+ ...[version,'0.16.0','0.15.2','0.15.1','0.15.0','0.14.1','0.14.0'].map(v=>'release/'+v+'.js')
 ])
 function walk(folder=''){
  for(const item of readdirSync('dist/'+folder)){

@@ -1,5 +1,9 @@
 [
   {
+    "version": "0.20.0",
+    "summary": "Move between Focus, Rankings, YouTube and Chat inside Home. Install iPhone 0.8.1 with Sideloadly for saved subjects, weekly progress and your last synced daily rank at startup."
+  },
+  {
     "version": "0.19.0",
     "summary": "Open saved recordings and notes from your device, with a continuous iPhone header. Install iPhone 0.8.0 once with Sideloadly to replace the old startup buttons."
   },

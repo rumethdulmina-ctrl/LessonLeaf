@@ -16,7 +16,7 @@ const env={LESSONLEAF_REVIEW_OWNER:'inbox-owner',DB:{prepare(sql){const q=db.pre
    if(type==='legacy')window.webkit={messageHandlers:{leafTabs:{postMessage(){}}}}
    if(type==='edge'||type==='previous')window.webkit={messageHandlers:{
     leafDevice:{postMessage(message){if(message.startsWith('save:'))queueMicrotask(()=>window.leafStored(true))}},
-    leafEdge:{postMessage(){}},...(type==='edge'?{leafInstant:{postMessage(){}}}:{})
+    leafEdge:{postMessage(){}},...(type==='edge'?{leafInstant:{postMessage(){}},leafDashboard:{postMessage(){}}}:{})
    }}
    localStorage.setItem('lessonleaf-tools',version)
   },[type,JSON.parse(fs.readFileSync('Main/releases.json','utf8'))[0].version])
@@ -73,7 +73,7 @@ const env={LESSONLEAF_REVIEW_OWNER:'inbox-owner',DB:{prepare(sql){const q=db.pre
   const owner=await create('inbox-owner',393,'edge')
   assert(!await owner.locator('#nativeUpgrade').isVisible())
   await owner.evaluate(()=>window.eval('phoneSettings()'))
-  assert.match(await owner.locator('.profileLine').innerText(),/iPhone 0\.8\.0 · Saved on device/)
+  assert.match(await owner.locator('.profileLine').innerText(),/iPhone 0\.8\.1 · Saved on device/)
   await owner.evaluate(()=>window.eval('closeBox()'))
   console.log('PASS separate dashboard and native versions, iPhone storage receipt')
   await owner.locator('#reviewNotice button').click()

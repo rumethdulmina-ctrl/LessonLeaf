@@ -28,9 +28,9 @@ const js=(...files)=>files.map(f=>view(f+'.js')).join('\n')
 for(const layout of ['desktop','phone']){
  const phone=layout==='phone'
  const styles='@font-face{font-family:DM;src:url("/assets/study.ttf") format("truetype");font-weight:100 1000;font-display:swap}:root{--mountain:url("/assets/landscape.webp")}\n'
-  +css('launch','style','updates',...(phone?['phone']:[]),'study','lookup','desk','polish','folder','directory','player','refine',...(phone?['phone-player']:[]),'appearance')
+  +css('launch','style','updates',...(phone?['phone']:[]),'study','lookup','desk','polish','folder','directory','player','refine',...(phone?['phone-player']:[]),'appearance',...(phone?['mobile-study']:[]))
     .replace('url(data:image/webp;base64,%%art%%)','var(--mountain)')
- const script=['const icons='+JSON.stringify(icons)+';',dataJs,shared,deviceScript,js('courses'),language,js('language','updates','appearance','release','match','lookup','watching','player','directory','folder','find','progress',...(phone?['phone-player','phone']:[]),'app')].join('\n')
+ const script=['const icons='+JSON.stringify(icons)+';',dataJs,shared,deviceScript,js('courses'),language,js('language','updates','appearance','release','match','lookup','watching','player','directory','folder','find','progress',...(phone?['phone-player','phone','mobile-study']:[]),'app')].join('\n')
  const markup=view(phone?'phone.html':'shell.html').split('<body>')[1].split(phone?'%%boot%%':'<script>')[0]
   .replace('%%launchView%%',()=>view('launch.html')).replace(/%%([\w-]+)%%/g,(_,k)=>{
    if(!icons[k])throw Error(k)
@@ -46,6 +46,7 @@ put('release/'+version+'.js',js('study'))
 const {reader,worker}=offlineAssets(true)
 put('library-offline.html',reader)
 put('lessonleaf-sw.js',worker)
+put('release/0.16.0.js',js('study'))
 put('release/0.15.2.js',js('study'))
 put('release/0.15.1.js',js('study'))
 put('release/0.15.0.js',js('study'))

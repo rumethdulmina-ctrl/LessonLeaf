@@ -1,0 +1,164 @@
+/* Phone only. Keep the status area a single opaque colour, including
+   during overscroll. Content is painted on solid, low-cost surfaces. */
+body.phone{--curve:21px;--inset:clamp(12px,4vw,21px);--tabSpace:calc(85px + env(safe-area-inset-bottom));--frost:var(--panel);--mist:none;--gleam:inset 0 1px 0 #ffffff24,0 5px 16px #05252309}
+body.phone.inApp{--tabSpace:10px}
+body.phone[data-corners=square]{--curve:9px}
+body.phone[data-corners=round]{--curve:27px}
+body.phone[data-oled=yes]{--panel:#17191d;--ink:#f1f3f3;--text:#bcc4ca;--line:#30353a;--hair:var(--line);--hover:#22262a;--field:#202428;--gleam:inset 0 1px 0 #ffffff08;--muted:var(--text)}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ @media(prefers-reduced-transparency:no-preference) and (prefers-contrast:no-preference){
+  body.phone[data-surface=glass]{--mist:saturate(128%) blur(14px);--frost:color-mix(in srgb,var(--panel) 88%,transparent)}
+ }
+}
+body.phone #leafPhone05 #phoneTabs,body.phone #leafPhone05 .round{
+ background:var(--frost)!important;backdrop-filter:var(--mist)!important;-webkit-backdrop-filter:var(--mist)!important;
+ border:1px solid var(--hair);box-shadow:var(--gleam),0 5px 22px #071c2421!important
+}
+body.phone #leafPhone05 .round{color:var(--green);min-width:42px;height:42px;box-shadow:var(--gleam)!important}
+body.phone #leafPhone05 #phoneTabs{z-index:6;padding:5px;gap:1px}
+body.phone #phoneTabs button{min-height:46px;font-size:11px}
+body.phone #leafPhone05 #phoneTabs button[aria-current=page]{color:var(--green);background:var(--soft);font-weight:700}
+body.phone #phonePage :is(.phoneDiscover,.tile,.groupRows,.weekStrip>button,#studyStrip){
+ border:1px solid var(--hair);background:var(--panel)!important;box-shadow:var(--gleam)!important;border-radius:var(--curve)
+}
+body.phone #leafPhone05 #phonePage .weekStrip{background:none!important;margin:12px 0 16px;gap:10px}
+body.phone #phonePage .phoneDiscover{min-height:50px;border-radius:calc(var(--curve) * .78);margin-block:13px}
+body.phone #phonePage #studyStrip{padding:6px 3px}
+body.phone #phonePage #studyStrip button{font-size:13px;gap:6px;min-width:0;font-weight:600;color:var(--ink)}
+body.phone #phonePage #studyStrip button svg{background:color-mix(in srgb,currentColor 11%,transparent);border-radius:13px;width:37px;height:37px;padding:8px}
+body.phone #phonePage .hero{border-radius:calc(var(--curve) + 3px);box-shadow:var(--gleam)}
+body.phone #phonePage .hero .focusLine{margin-top:14px}
+body.phone #phonePage .hero .focusLine strong{letter-spacing:-.032em;line-height:1.23}
+body.phone #phonePage .hero .focusLine i{background:#b5f6d9;color:#063327}
+body.phone #phonePage .day{color:var(--text);font-weight:560}
+body.phone #phonePage .sectionTitle h2{font-size:21px;font-weight:720}
+body.phone #leafPhone05.studying>:not(#phoneTabs,#studio){display:none!important}
+body.phone #leafPhone05 #studio.inlineStudy[open]{
+ position:relative;inset:auto;display:block;overflow:visible;overscroll-behavior:auto;
+ max-width:100%;width:100%;height:auto;max-height:none;box-shadow:none!important;
+ border:0!important;outline:none;background:none!important;color:var(--ink);margin:0;
+ padding:0 var(--inset) calc(14px + var(--playerH,0px));border-radius:0;animation:none;transform:none
+}
+#studio.inlineStudy .studyHeading{
+ display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:4;background:var(--leafChrome,var(--paper));
+ padding:calc(6px + env(safe-area-inset-top)) var(--inset) 8px;margin-inline:calc(-1 * var(--inset))
+}
+.inApp #studio.inlineStudy .studyHeading{padding-top:6px}
+#studio.inlineStudy .studyHeading h1{font-size:23px;font-weight:735;line-height:1.22;letter-spacing:-.04em;margin:0;flex:1;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#studio.inlineStudy .studyHeading .leafLogo{display:flex;align-items:center}
+#studio.inlineStudy .studioTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin:4px 0 17px;padding:4px;background:var(--panel);border:1px solid var(--hair);border-radius:var(--curve);box-shadow:var(--gleam);overflow:visible}
+#studio.inlineStudy .studioTabs button{
+ min-width:0;padding:7px 0;font-size:13px;letter-spacing:-.015em;border-radius:calc(var(--curve) - 4px);
+ display:flex;flex-direction:column;gap:5px;align-items:center;color:var(--text);background:transparent;font-weight:610
+}
+#studio.inlineStudy .studioTabs button[aria-pressed=true]{background:var(--soft);color:var(--green)}
+#studio.inlineStudy .studioTabs button svg{display:block;width:21px;height:21px}
+#studio.inlineStudy .studyModes{background:var(--panel);border:1px solid var(--line);border-radius:calc(var(--curve)*.78);padding:3px}
+#studio.inlineStudy .studyModes button{font-size:clamp(12px,3.45vw,15px);padding:7px 1px;min-height:38px;font-weight:610;color:var(--text);border-radius:calc(var(--curve)*.64)}
+#studio.inlineStudy .studyModes [aria-pressed=true]{color:var(--green);background:var(--soft);box-shadow:none}
+#studio.inlineStudy #studioContent{min-width:0}
+#studio.inlineStudy p{font-size:14px;line-height:1.5;margin:10px 0;color:var(--text)}
+#studio.inlineStudy input:not([type=checkbox]){font-size:16px;min-width:0;border:1px solid var(--line);border-radius:15px;background:var(--field);padding-inline:12px}
+#studio.inlineStudy button.studyAction{border-radius:calc(var(--curve)*.78);min-height:46px;background:var(--button);color:white;box-shadow:var(--gleam);font-weight:650}
+#studio.inlineStudy button:is([data-act=reset],.block,[data-act=retry]){color:var(--green);background:var(--soft);border-radius:14px;min-height:44px;padding-inline:13px}
+#studio.inlineStudy #clockRing{
+ width:clamp(164px,min(65vw,31dvh),278px);padding:7px;margin:22px auto 16px;
+ background:conic-gradient(var(--green) var(--arc,0deg),var(--soft) 0);box-shadow:0 0 0 5px var(--panel),0 0 0 6px var(--line),0 10px 26px #10202412
+}
+#studio.inlineStudy #clockRing>div{background:radial-gradient(ellipse at 50% 0,var(--soft),var(--panel) 74%);gap:6px}
+#studio.inlineStudy #clockRing b{font-size:clamp(32px,min(11vw,6dvh),50px);letter-spacing:-.055em;color:var(--ink)}
+#studio.inlineStudy .timeFields{gap:12px}
+#studio.inlineStudy .timeFields label{font-weight:600;color:var(--text);font-size:14px}
+#studio.inlineStudy .timeButtons{margin-block:14px}
+#studio.inlineStudy .timeButtons button{min-height:48px}
+#studio.inlineStudy .rankTop h2{display:none}
+#studio.inlineStudy .rankTop{display:block;margin:0}
+#studio.inlineStudy .rankFilters{gap:8px;margin-block:12px}
+#studio.inlineStudy #rankPrivacy{background:var(--panel);border-radius:var(--curve);border-color:var(--line)}
+#studio.inlineStudy #rankPrivacy summary{min-height:46px}
+#studio.inlineStudy .scoreScene{border-radius:var(--curve);margin-top:12px}
+#studio.inlineStudy .leaders{background:var(--panel);border-radius:var(--curve);overflow:hidden}
+#studio.inlineStudy .leaderHead h3{font-size:20px}
+#studio.inlineStudy #studioContent>details:not(.rankHelp),#studio.inlineStudy #pasteVideo{
+ border-radius:var(--curve);background:var(--panel);border:1px solid var(--line);padding:14px 16px;box-shadow:var(--gleam);margin-top:12px
+}
+#studio.inlineStudy #studioContent>details summary{color:var(--ink);padding-block:5px}
+#studio.inlineStudy[data-view=video] h2{display:flex;gap:10px;align-items:center;font-size:21px;letter-spacing:-.035em}
+#studio.inlineStudy[data-view=video] h2 svg{color:var(--green)}
+#studio.inlineStudy #pasteVideo label{display:grid;margin:0;gap:7px}
+#studio.inlineStudy #pasteVideo .studyAction{margin:12px 0 0}
+#studio.inlineStudy #studioContent [data-act=discover]{display:flex;gap:8px;width:100%;margin:12px 0 0;color:var(--green);background:var(--soft)}
+#studio.inlineStudy #ytPicker button{white-space:normal;overflow-wrap:anywhere}
+#studio.inlineStudy .newFriend summary svg{vertical-align:middle}
+#studio.inlineStudy .chatHead{gap:6px}
+#studio.inlineStudy .chatHead code{font-size:clamp(13px,4vw,17px);overflow-wrap:anywhere}
+#studio.inlineStudy .chatHead h3{margin:14px 0;font-size:18px}
+#studio.inlineStudy .peer{background:var(--panel);border:1px solid var(--line);gap:9px;margin-top:8px;padding:11px;border-radius:var(--curve)}
+#studio.inlineStudy .peer .avatar{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:var(--soft);color:var(--green)}
+#studio.inlineStudy .peer:nth-child(3n+2) .avatar{background:#9474ed28;color:var(--ink)}
+#studio.inlineStudy .peer .friendName{flex:1;min-width:100px;display:grid;text-align:left;font-size:16px;color:var(--ink);gap:2px}
+#studio.inlineStudy .peer small{font-size:13px;color:var(--text);font-weight:480}
+#studio.inlineStudy .peer .friendOpen{display:flex;gap:11px;width:100%;padding:1px 2px;background:none;color:var(--text);white-space:normal}
+#studio.inlineStudy .peer button{min-height:42px}
+#studio.inlineStudy #chatStatus:empty{display:none}
+body.phone #leafPhone05.talking #studio.inlineStudy[open]{
+ display:flex;flex-direction:column;height:calc(var(--visibleH,100dvh) - var(--tabSpace));padding-bottom:0;top:var(--visibleY,0px)
+}
+#leafPhone05.talking #studioContent{flex:1;min-height:0;display:flex;flex-direction:column}
+#studio.inlineStudy #chatBody{margin:0;flex:1;min-height:0;max-height:none;border-radius:0;background:none;gap:7px;padding:12px 1px;overscroll-behavior:contain;overflow-anchor:none;scrollbar-width:thin}
+#studio.inlineStudy #chatBody time{align-self:center;font-size:12px;font-weight:640;color:var(--text);padding-block:4px}
+#studio.inlineStudy #chatBody>div{max-width:85%;padding:11px 15px 8px;font-size:16px;line-height:1.38;white-space:pre-wrap;border-radius:19px 19px 19px 5px;border:1px solid var(--hair);flex-shrink:0}
+#studio.inlineStudy #chatBody>.mine{border-radius:19px 19px 5px;background:var(--button);color:white;border-color:transparent}
+#studio.inlineStudy #chatBody small{font-size:12px;line-height:1.3;margin-top:5px;color:var(--text);opacity:1}
+#studio.inlineStudy #chatBody .mine small{color:#fffe}
+#studio.inlineStudy #chatSend{display:flex;gap:7px;padding:6px;border:1px solid var(--hair);border-radius:25px;background:var(--panel);box-shadow:var(--gleam);margin-top:5px}
+#studio.inlineStudy #chatSend #draft{background:none;flex:1;border:none;height:42px;margin:0}
+#studio.inlineStudy #chatSend button{border-radius:22px;min-height:42px;padding-inline:17px}
+body.phone #leafPhone05.typing #phoneTabs{display:none}
+body.phone #leafPhone05.typing{--tabSpace:9px}
+body.phone.docked #leafPhone05.talking #studio.inlineStudy{padding-bottom:var(--playerH)}
+body.phone.docked:has(#leafPhone05.typing) #box.miniDock{visibility:hidden}
+body.phone.docked #leafPhone05.typing.talking #studio.inlineStudy{padding-bottom:0}
+@media(orientation:landscape) and (max-height:520px) and (min-width:560px){
+ body.phone{--tabSpace:calc(10px + env(safe-area-inset-bottom))}
+ body.phone #leafPhone05 #phoneTabs button{min-height:39px}
+ body.phone.docked #leafPhone05.talking #studio.inlineStudy{padding-bottom:0;padding-right:min(46vw,360px)}
+ #studio.inlineStudy .studioTabs button{flex-direction:row}
+}
+@media(max-width:360px){
+ #studio.inlineStudy .studioTabs button,body.phone #phonePage #studyStrip button{font-size:12px}
+ #studio.inlineStudy .rankFilters{display:grid;grid-template-columns:1fr}
+ body.phone #phonePage .sectionTitle h2{font-size:18px}
+}
+@media(prefers-reduced-motion:no-preference){
+ body.phone:not([data-motion=reduce]) #studio.inlineStudy #studioContent{animation:toolSlide .21s cubic-bezier(.2,.8,.24,1)}
+ #studio.inlineStudy.reverse{--slide:-10px}
+ @keyframes toolSlide{from{opacity:.48;transform:translateX(var(--slide,10px))}to{opacity:1;transform:none}}
+}
+@media(prefers-contrast:more){body.phone{--text:var(--ink);--hair:currentColor;--line:currentColor}}
+body.phone[data-surface=plain]{--gleam:none}
+body.phone[data-surface=plain] #leafPhone05 :is(.round,#phoneTabs,#clockRing>div){box-shadow:none!important;background-image:none}
+body.phone #leafPhone05 :focus-visible{outline:2px solid var(--green);outline-offset:2px}
+#studio.inlineStudy #chatSend button{flex:none;width:auto;min-width:70px}
+#studio.inlineStudy #chatBody{display:flex;flex-direction:column;overflow-y:auto}
+#studio.inlineStudy .newFriend>summary{display:flex;gap:8px;align-items:center;list-style:none}
+#studio.inlineStudy .newFriend>summary::after{content:"⌄";margin-left:auto}
+#studio.inlineStudy .newFriend[open]>summary::after{transform:rotate(180deg)}
+#studio.inlineStudy #rankPrivacy>summary{padding:12px 14px;border-bottom:0}
+#studio.inlineStudy #rankPrivacy[open]{padding:0 10px 10px}
+#studio.inlineStudy .chatIntro,#studio.inlineStudy .videoResume{padding:18px;background:var(--panel);border:1px solid var(--hair);border-radius:var(--curve);box-shadow:var(--gleam)}
+#studio.inlineStudy .chatIntro>span{border-radius:16px;background:var(--soft);display:grid;place-items:center;width:52px;height:52px;color:var(--green)}
+#studio.inlineStudy .chatIntro button{width:100%}
+#studio.inlineStudy .videoResume{display:flex;justify-content:start;gap:12px;text-align:left;width:100%;font-size:16px;font-weight:640;color:var(--ink);overflow-wrap:anywhere}
+#studio.inlineStudy .videoResume svg{color:var(--green)}
+#studio.inlineStudy .videoResume small{display:block;color:var(--text);margin-top:4px;font-weight:520}
+body.phone #leafPhone05.talking #studio.inlineStudy[open]{min-height:0}
+body.phone #leafPhone05.talking{min-height:0;padding-bottom:0}
+body.phone #leafPhone05.talking.typing #studio.inlineStudy[open]{padding-bottom:0}
+body.phone #leafPhone05.talking #studioContent{display:flex;flex-direction:column;min-height:0;flex:1}
+@media(min-width:560px) and (max-height:520px){
+ body.phone.docked #leafPhone05.talking #studio.inlineStudy[open]{padding-right:min(46vw,360px)}
+}
+body.phone #leafPhone05 .studyHeading,body.phone #leafPhone05 #phoneBar{background:var(--leafChrome,var(--paper))!important}
+body.phone[data-surface=plain] #leafPhone05 :is(.studioTabs,.chatIntro,.weekStrip button,#studyStrip,.tile,#clockRing){box-shadow:none!important}
+#studio.inlineStudy .studioTabs:has(>button:nth-child(3):last-child){grid-template-columns:repeat(3,1fr)}

@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url'
 import {resolve} from 'node:path'
 const view=name=>readFileSync(new URL('../view/'+name,import.meta.url),'utf8')
 const all=JSON.parse(view('icons.json'))
-const icons=Object.fromEntries(['house','notebook-pen','bookmark','book-open','chevron-down','search','refresh-cw'].map(name=>[name,all[name]]))
+const icons=Object.fromEntries(['house','notebook-pen','bookmark','book-open','chevron-down','search','refresh-cw','timer','chart-no-axes-combined','video','messages-square','flask-conical','atom','sigma','compass','layers','plus','chevron-right','calendar-days','x','circle-play','settings-2','sparkles'].map(name=>[name,all[name]]))
 const common='const readerCSS='+JSON.stringify(view('reader.css'))+',readerLogo='+JSON.stringify(view('leaf.svg'))+',readerIcons='+JSON.stringify(icons)+';\n'+view('device-store.js')+'\n'+view('reader.js')+'\n'
 export const deviceScript=common+view('device.js')
 export function offlineAssets(beta=false){
