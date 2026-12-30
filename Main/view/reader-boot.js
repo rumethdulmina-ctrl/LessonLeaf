@@ -12,7 +12,7 @@
   const wake=()=>{if(!document.hidden)window.webkit.messageHandlers.leafStartup.postMessage('poll')}
   window.addEventListener('online',wake)
   document.addEventListener('visibilitychange',wake)
-  setInterval(wake,8500)
+  setInterval(wake,5000)
   return
  }
  let running=false,wait=3000,timer
@@ -47,5 +47,5 @@
  window.addEventListener('storage',()=>{
   if(snapshot&&(deviceStore.active()!==snapshot.scope||deviceStore.blocked())){document.body.replaceChildren();reload()}
  })
- setTimeout(check,new URLSearchParams(location.search).has('leafResume')?12000:1700)
+ setTimeout(check,new URLSearchParams(location.search).has('leafResume')?12000:130)
 })()

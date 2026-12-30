@@ -189,22 +189,52 @@ function settingChanges(a,b){
  }).join('')
 }
 let proposed=null,requestToken=null,session=0,lastMessage='',reviewDraft=''
+function issueAdvice(message){
+ const msg=message.toLowerCase()
+ if(/friend|leaderboard|rankings?|study time/.test(msg))return 'In Rankings → My sharing, allow friend requests. Search Everyone by nickname and tap Add. Accept requests in Chat. You can also exchange private codes.'
+ if(/bezel|gap at the top|black bar|toolbar|splash|boot/.test(msg))return 'On iPhone, install the 0.7.0 IPA from Downloads with Sideloadly. An in-app dashboard update cannot replace the installed startup screen.'
+ if(/offline|no signal|slow|loading|stuck|data speed|connection/.test(msg))return 'Open your library online once. Check that device storage is enabled in Settings. Saved notes and recording details can open offline. Playing a YouTube video still needs a connection.'
+ if(/rotation|rotat|screen|quality|video|playback/.test(msg))return 'Turn off Portrait Orientation Lock in Control Center, then turn the phone sideways. For quality, tap the video and use YouTube’s settings when available.'
+ if(/not working|didn.t work|error|crash|broken|bug/.test(msg))return 'Include your device, which button you tapped and what you saw. Attach a cropped screenshot so the reviewer can check the same screen.'
+ return ''
+}
+async function shrinkShot(file){
+ if(!file||!file.type.startsWith('image/')||file.size>16*1024*1024)throw Error()
+ const url=URL.createObjectURL(file)
+ try{
+  const img=new Image()
+  img.src=url
+  await img.decode()
+  if(!img.width||!img.height||img.width*img.height>36000000)throw Error()
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')
+  for(let size=1400;size>=400;size=Math.round(size*.8)){
+   const scale=Math.min(1,size/Math.max(img.width,img.height))
+   canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale))
+   ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height)
+   ctx.drawImage(img,0,0,canvas.width,canvas.height)
+   const shot=canvas.toDataURL('image/jpeg',.79)
+   if(shot.startsWith('data:image/jpeg;base64,')&&shot.length<=190023)return shot
+  }
+  throw Error()
+ }finally{URL.revokeObjectURL(url)}
+}
 function coach(tab='instant'){
+ requestToken=null
  if(!canReview)tab='instant'
  if(writing)return
  if(!ready){say('Wait for your library to finish syncing.');return}
  menu(false);session++;proposed=null
  box.className='coach'
  box.innerHTML=`${topbar('Ask LessonLeaf')}
- <div class=seg ${canReview?'':'hidden'}><button onclick="coach()" aria-pressed="${tab==='instant'}">${icon('sparkles',16)} Instant</button><button onclick="coach('review')" aria-pressed="${tab==='review'}">${icon('messages-square',16)} Daily review</button></div>
+ <div class=seg ${canReview?'':'hidden'}><button onclick="coach()" aria-pressed="${tab==='instant'}">${icon('sparkles',16)} Instant</button><button onclick="coach('review')" aria-pressed="${tab==='review'}">${icon('messages-square',16)} Report a bug</button></div>
  <div id=conversation></div>`
  if(!box.open)box.showModal()
  if(tab==='review')return reviewPanel()
- $('conversation').innerHTML=`<p>Built-in commands for your dashboard. Try a suggestion or type your own. This tab works without a live AI model.</p>
+ $('conversation').innerHTML=`<p>Try a quick command or describe a problem for instant tips.</p><div class="externalChat"><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open ChatGPT ↗</a><small>For a live answer, attach your screenshot in ChatGPT. Nothing is sent automatically.</small></div>
  <div class=bubble>What would you like to change?</div><div class=chips>${shortcuts.map((c,i)=>`<button onclick="ask(${i})">${c}</button>`).join('')}</div>
  <div id=discussion aria-live=polite></div>
  <form id=askForm class=compose><input required id=message maxlength=1500 placeholder="Try “Put Chemistry first”" aria-label="Dashboard command"><button class=primary aria-label="Send command">${icon('send',17)}</button></form>
- <div class=under><button id=undoButton onclick="previewChange(saved.previous,true)" ${saved.undo?'':'hidden'}>${icon('rotate-ccw',15)} Undo last change</button><button onclick="coach('review')" ${canReview?'':'hidden'}>Suggest a feature</button></div>`
+ <div class=under><button id=undoButton onclick="previewChange(saved.previous,true)" ${saved.undo?'':'hidden'}>${icon('rotate-ccw',15)} Undo last change</button><button onclick="coach('review')" ${canReview?'':'hidden'}>Report a bug or suggest a feature</button></div>`
  $('askForm').onsubmit=e=>{e.preventDefault();ask()}
 }
 function ask(index){
@@ -215,7 +245,9 @@ function ask(index){
  const region=$('discussion')
  region.innerHTML=`<div class="bubble mine">${esc(message)}</div><div id=answer class=bubble></div>`
  const text=message.toLowerCase(),change=interpret(message)
- if(change)previewChange(change)
+ const help=issueAdvice(message)
+ if(help&&(!change||/bug|error|broken|crash|didn.t|not working/i.test(message)))$('answer').innerHTML=esc(help)+(canReview?`<br><button class=minor onclick="reviewDraft=lastMessage;coach('review')">Attach screenshot and report</button>`:'')
+ else if(change)previewChange(change)
  else if(/\bundo\b/.test(text)&&saved.undo)previewChange(saved.previous,true)
  else if(/\b(progress|covered|summary|how much)\b/.test(text)){
   $('answer').innerHTML=subjectOrder().map(i=>{
@@ -267,23 +299,47 @@ function drawInbox(requests){
  const states={pending:'Waiting for review',reviewed:'Reviewed',updated:'Updated',clarify:'More detail needed'}
  $('history').innerHTML=requests.length?requests.map(r=>`<article>
  <div><strong>${states[r.status]}</strong> · ${new Date(r.created).toLocaleDateString()}</div>
- <p>${esc(r.detail)}</p>${r.status==='pending'?`<button class=minor onclick="withdraw('${r.id}')">Withdraw</button>`:`<div class=bubble>${esc(r.answer)}</div>`}</article>`).join(''):'<p>No requests yet.</p>'
+ <p>${esc(r.detail)}</p>${r.attached?'<small>Screenshot attached</small>':''}${r.status==='pending'?`<button class=minor onclick="withdraw('${r.id}')">Withdraw</button>`:`<div class=bubble>${esc(r.answer)}</div>`}</article>`).join(''):'<p>No requests yet.</p>'
 }
 async function reviewPanel(){
  const turn=session
- $('conversation').innerHTML=`<p>Suggest a change for everyone. The app owner and daily ChatGPT task can read submitted ideas. Keep passwords, private links and personal data out of your request.</p>
- <form id=ideaForm><label>What should change?<textarea id=idea required maxlength=1500 placeholder="For example, let me sort lessons by the date I watched them.">${esc(reviewDraft)}</textarea></label>
- <div id=problem role=alert></div><div class=fields><button class=primary id=submitIdea ${demo?'disabled':''}>${icon('send',16)} Send for daily review</button></div></form>
- <p>Reviewed daily at 9 am in Sri Lanka. Tested improvements can roll out to all devices. Your reply appears here.</p>
+ $('conversation').innerHTML=`<form id=ideaForm><label>What happened or what should change?<textarea id=idea required maxlength=1500 placeholder="Which screen, what you tapped and what went wrong…">${esc(reviewDraft)}</textarea></label>
+ <div class="shotBox"><label>Screenshot (optional)<input type="file" id="issueShot" accept="image/*"></label>
+ <div id="shotPreview"></div><small>Crop out passwords, names and private information. The app owner and scheduled ChatGPT review can read your report and screenshot. The attachment is removed when your request closes.</small></div>
+ <div class=fields><button class=primary id=submitIdea ${demo?'disabled':''}>${icon('send',16)} Send report</button></div><div id=problem role=status></div></form>
+ <p>Get a quick tip now for common issues. ChatGPT reviews reports daily at 9 am in Sri Lanka. Check here for replies and tested fixes.</p>
  <h3>My requests</h3><div id=history aria-live=polite>Loading…</div>`
  if(demo){$('history').textContent='Open your own library to send requests.';return}
+ const file=$('issueShot'),preview=$('shotPreview'),send=$('submitIdea')
+ let image='',attempt=0,processing=false
+ const reset=()=>{attempt++;image='';requestToken=null;file.value='';preview.textContent='';send.disabled=false;processing=false}
+ if(file)file.onchange=async()=>{
+  const chosen=file.files[0]
+  reset()
+  if(!chosen)return
+  const serial=attempt
+  processing=true;send.disabled=true;preview.textContent='Preparing…'
+  try{
+   const jpg=await shrinkShot(chosen)
+   if(serial!==attempt||!file.isConnected)return
+   image=jpg
+   const img=new Image(),remove=document.createElement('button')
+   img.alt='Screenshot preview';img.src=image
+   remove.textContent='Remove';remove.type='button';remove.onclick=reset
+   preview.replaceChildren(img,remove)
+  }catch{if(serial===attempt)preview.textContent='Couldn’t attach this file. Try a smaller PNG or JPEG.'}
+  finally{if(serial===attempt){processing=false;send.disabled=false}}
+ }
  $('idea').oninput=()=>{reviewDraft=$('idea').value;requestToken=null}
- $('ideaForm').onsubmit=e=>{
+ $('ideaForm').onsubmit=async e=>{
   e.preventDefault()
   const detail=$('idea').value.trim()
-  if(!detail)return
-  if(requestToken?.detail!==detail)requestToken={op:'send',detail,id:crypto.randomUUID()}
-  updateInbox(requestToken)
+  if(!detail||processing||writing)return
+  if(requestToken?.detail!==detail)requestToken={op:'send',detail,id:crypto.randomUUID(),...(image?{screenshot:image}:{})}
+  file.disabled=true
+  await updateInbox(requestToken)
+  if(!requestToken)reset()
+  file.disabled=false
  }
  try{
   const data=await request(null,'/api/requests')
@@ -302,7 +358,7 @@ async function updateInbox(data){
   if(turn!==session||!$('history'))return
   drawInbox(result.requests)
   if(data.op==='send')$('idea').value=''
-  $('problem').textContent=data.op==='withdraw'?'Request withdrawn.':'Sent for review.'
+  $('problem').textContent=data.op==='withdraw'?'Request withdrawn.':'Report received. '+(issueAdvice(data.detail)||'Your reply will appear in My requests after review.')
  }catch(e){if(turn===session&&$('problem'))$('problem').textContent=e.message}
  finally{
   writing--

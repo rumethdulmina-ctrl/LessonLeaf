@@ -64,3 +64,32 @@
 #viewerStudy+.autoProgress{margin-top:4px}
 @media(max-width:470px){.studioTop{gap:3px}.studioTop button{font-size:14px;padding:10px 5px}.studioTabs{gap:2px;justify-content:space-between}.studyModes button{padding:8px 2px;font-size:14px}.studyModes{gap:2px}#subjectChoices{grid-template-columns:1fr}#studio{padding-inline:13px}.phone #releaseBar .release>div:first-child{display:none}.phone #releaseBar .release>div{min-width:100%}.phone #releaseBar small{font-size:14px}.phone #releaseBar .primary{width:auto;font-size:14px;padding:10px 12px}.phone .tile b{overflow-wrap:anywhere}.chatHead code{font-size:14px}}
 @media(max-width:360px){.studioTabs{flex-wrap:wrap}.studioTabs button{width:47%}.phone .barName{font-size:19px}}
+
+#studio .rankFilters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 6px}
+#studio .rankFilters button{min-height:40px}
+#studio .rankForm,#studio .rankInvite,.rankPager{display:flex;gap:8px;align-items:center;margin:10px 0 14px}
+#studio .rankForm input{margin:0;flex:1;min-width:0;font-size:16px;padding:10px 12px;border-radius:13px}
+#studio .rankForm button,.rankInvite button,.rankPager button,.rankIdentity summary{font-size:14px;font-weight:650;padding:11px 8px;cursor:pointer;white-space:nowrap}
+#studio .rankForm .studyAction{padding-inline:14px}
+.rankInvite,.rankIdentity small{font-size:14px;line-height:1.45;color:var(--muted)}
+#studio .rankIdentity summary,.rankInvite button,.rankPager button{color:var(--green)}
+.rankPager{justify-content:space-between}.rankPager:empty{display:none}
+#studio .peer,.rankIdentity,.studyShare,#studio .participant b{overflow-wrap:anywhere}
+@media(max-width:570px){#studio .rankFilters{grid-template-columns:1fr;gap:6px}#studio .rankForm{gap:4px}}
+
+#studio .rankForm button,#studio .askPeer,#studio #peerAction button{width:auto;flex:0 0 auto;margin:0;min-width:0}
+#studio .askPeer,#studio #peerAction button{font-size:14px;padding:10px;border-radius:12px;color:var(--green);background:var(--soft);min-height:42px}
+#studio #peerAction:not(:empty){padding:12px;border-radius:14px;background:var(--hover);line-height:1.4;overflow-wrap:anywhere}
+#studio #peerAction button+button{margin-left:8px}
+#studio .rankForm input{flex:1 1 0%}
+#studio .leaderItem .participant{min-width:0}
+@media(max-width:440px){#studio .leaderItem:has(.askPeer) .leafFace{display:none}}
+
+#rankPrivacy>summary,#rankPrivacy>summary span,#rankPrivacy>summary small{display:flex;align-items:center;gap:7px}
+#rankPrivacy>summary{justify-content:space-between;cursor:pointer;color:var(--green);padding:12px 4px;font-size:15px;font-weight:650;list-style:none;border-bottom:1px solid var(--line)}
+#rankPrivacy>summary::-webkit-details-marker{display:none}
+#rankPrivacy>summary span{flex:none}
+#rankPrivacy>summary small{overflow-wrap:anywhere;text-align:right;color:var(--text)}
+#rankPrivacy>summary small svg{flex-shrink:0}
+#rankPrivacy[open]>summary small svg{transform:rotate(180deg)}
+#studio #enablePeers{color:var(--green);font-size:14px;font-weight:600;text-align:left;padding:10px 4px}

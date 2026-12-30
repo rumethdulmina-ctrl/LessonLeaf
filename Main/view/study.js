@@ -248,15 +248,16 @@ function awardArt(){
  <g fill="#ffed9b"><path d="M47 29Q47 39 57 39Q47 39 47 49Q47 39 37 39Q47 39 47 29M192 12Q192 25 205 25Q192 25 192 38Q192 25 179 25Q192 25 192 12M204 81Q204 89 212 89Q204 89 204 97Q204 89 196 89Q204 89 204 81"/><circle cx="30" cy="91" r="2"/><circle cx="179" cy="50" r="2"/><circle cx="80" cy="15" r="2"/></g>
  </svg>`
 }
-function rankingItems(rows){
+function rankingItems(rows,allowRequests){
  const high=rows[0]?.seconds||1
  return rows.map((r,i)=>{
   const tint=Array.from(r.alias).reduce((s,c)=>s+c.charCodeAt(0),0)%5
   return `<li class="leaderItem ${r.mine?'ownRank':''}" style="--order:${Math.min(i,5)}" data-medal="${r.place}">
-   <span class="rankNumber" aria-label="Rank ${r.place}">${r.place}</span>
+   <span class="rankNumber" aria-label="Rank ${r.place||'pending'}">${r.place||'–'}</span>
    <span class="leafFace" data-tint="${tint}">${icon('leaf',18)}</span>
-   <div class="participant"><b>${esc(r.alias)}${r.mine?'<em>You</em>':''}</b><i aria-hidden="true"><span style="width:${Math.max(1,Math.min(100,r.seconds*100/high))}%"></span></i></div>
-   <strong title="${duration(r.seconds)}">${rankTime(r.seconds)}</strong></li>`
+   <div class="participant"><b>${esc(r.alias)}${r.mine?'<em>You</em>':r.friend?'<em>Friend</em>':''}</b><i aria-hidden="true"><span style="width:${Math.max(1,Math.min(100,r.seconds*100/high))}%"></span></i></div>
+   <strong title="${duration(r.seconds)}">${rankTime(r.seconds)}</strong>
+   ${r.inviteRef&&allowRequests?`<button type="button" class="askPeer" data-peer="${i}" aria-label="Add ${esc(r.alias)} as a friend">Add</button>`:''}</li>`
  }).join('')
 }
 function nextVideo(){
@@ -270,44 +271,103 @@ function rankPrompt(publicTime){
  <div><b>No shared time yet</b><small>${publicTime?'Watch a saved recording to take the first spot.':'You can watch privately or join the rankings above.'}</small></div>
  ${mainButton('studyNow',icon(next?'play':'arrow-right',16)+cta)}</div>`
 }
+let metric='watch',audience='all',queryName='',boardOffset=0
 function paintBoard(node,data,seq){
  const {me,rows}=data
- const rank=me.place?'#'+me.place:me.alias?'Unranked':'Private'
+ const total=metric==='study',friends=audience==='friends'
+ const shared=me.alias&&(!total||me.totalShared)
+ const rank=me.place?'#'+me.place:shared?'Unranked':'Private'
  const expanded=node.querySelector('.rankHelp')?.open
- const lock='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0110 0v3"/></svg>'
+ const editOpen=node.querySelector('.rankIdentity')?.open
+ const privacyOpen=node.querySelector('#rankPrivacy')?.open
+ const listing=rows.length?'<ol class="leaders">'+rankingItems(rows,me.openToRequests)+'</ol>':
+  queryName?'<p>No matching nicknames. Try a shorter name or clear the search.</p>':
+  friends?'<p>No friends are sharing this time yet.</p>':
+  total?'<p>No shared study totals yet. Switch to Watch time to see recording activity.</p>':rankPrompt(shared)
  node.innerHTML=`<div class="scoreScene">
  <div class="scoreDetails">
- <div class="scoreStats"><div><span>${icon('circle-play',17)}Watch time</span><b title="${duration(me.seconds)}">${rankTime(me.seconds)}</b></div>
+ <div class="scoreStats"><div><span>${icon(total?'timer':'circle-play',17)}${total?'Study time':'Watch time'}</span><b title="${duration(me.seconds)}">${rankTime(me.seconds)}</b></div>
  <div><span>${icon('chart-no-axes-combined',17)}Your rank</span><b class="${me.place?'':'noPlace'}">${rank}</b></div></div>
- <div class="personalTime">${lock} Private study total <strong>${rankTime(data.privateStudy)}</strong></div>
+ <div class="personalTime">${total?'Includes focus sessions':(me.totalShared?'Study total':'Private study total')+' <strong>'+rankTime(data.privateStudy)+'</strong>'}</div>
  </div>${awardArt()}</div>
- ${demo?'<div class="sampleHint">'+icon('book-open',18)+' Sample rankings · Only visible in this preview</div>':`<label class="studyShare" for="shareStudy"><span class="shareGlyph">${icon(me.alias?'leaf':'circle-user-round',20)}</span><span><b>Show my watch time</b><small id="shareInfo">${me.alias?'Students see your time as <strong>'+esc(me.alias)+'</strong>.':'Off · Join with a random alias. Your notes stay private.'}</small></span>
- <input type="checkbox" role="switch" aria-label="Show my watch time in rankings" aria-describedby="shareInfo" id="shareStudy" ${me.alias?'checked':''}></label>
- <div class="rankError" role="alert"></div>`}
- <div class="leaderHead"><h3>Leaderboard</h3><span>${periods[period]}</span>
+ <div class="rankFilters">${controls({watch:'Watch time',study:'Study time'},metric,'metric')}${controls({all:'Everyone',friends:'Friends'},audience,'audience')}</div>
+ ${demo?'<div class="sampleHint">Sample rankings · Only visible in this preview</div>':`<details id="rankPrivacy" ${privacyOpen?'open':''}>
+ <summary><span>${icon('sliders-horizontal',17)} My sharing</span><small>${me.alias?esc(me.alias):'Private'} ${icon('chevron-down',16)}</small></summary>
+ <label class="studyShare" for="shareStudy"><span class="shareGlyph">${icon('leaf',20)}</span><span><b>Show my watch time</b><small>${me.alias?'Visible to students as <strong>'+esc(me.alias)+'</strong>.':'Join with a random nickname. Your notes stay private.'}</small></span>
+ <input type="checkbox" role="switch" id="shareStudy" ${me.alias?'checked':''}></label>
+ ${me.alias?`<label class="studyShare" for="shareTotal"><span class="shareGlyph">${icon('timer',20)}</span><span><b>Share my study time</b><small>Include focus sessions in a separate ranking for all students.</small></span>
+ <input type="checkbox" role="switch" id="shareTotal" ${me.totalShared?'checked':''}></label>
+ <label class="studyShare" for="allowPeers"><span class="shareGlyph">${icon('messages-square',20)}</span><span><b>Allow friend requests</b><small>Students can request by nickname. Accept in Chat before messaging.</small></span>
+ <input type="checkbox" role="switch" id="allowPeers" ${me.openToRequests?'checked':''}></label>
+ <details class="rankIdentity" ${editOpen?'open':''}><summary>Change nickname</summary>
+ <form id="rankName" class="rankForm"><input id="nick" aria-label="Leaderboard nickname" placeholder="Pick a unique nickname" maxlength="24" minlength="2" required autocomplete="off"><button class="studyAction">Save</button></form>
+ <small>Use a nickname you’re happy for other students to see. Avoid personal details.</small></details>`:''}
+ <div class="rankError" role="alert"></div></details>`}
+ <div class="leaderHead"><h3>${friends?'Friends':'Leaderboard'}</h3><span>${periods[period]}</span>
  ${demo?'':'<button type="button" data-act="refreshRanks" aria-label="Refresh rankings">'+icon('refresh-cw',16)+'</button>'}</div>
- ${rows.length?'<ol class="leaders">'+rankingItems(rows)+'</ol>':rankPrompt(me.alias)}
+ ${friends&&!demo?`<div class="rankInvite"><span>Turn on Allow friend requests in My sharing, then search Everyone. You can also exchange codes in Chat.</span><button type="button" data-tab="chat">Open Chat</button></div>`:''}
+ <form id="rankSearch" class="rankForm"><input id="findNick" type="search" aria-label="Search nicknames" placeholder="Search by nickname" maxlength="36" autocomplete="off"><button class="studyAction">Search</button>${queryName?'<button type="button" id="resetNick">Clear</button>':''}</form>
+ ${!demo&&queryName&&!friends&&!me.openToRequests?'<button type="button" id="enablePeers">To add a friend, enable requests in My sharing</button>':''}
+ <div id="peerAction" role="status"></div>
+ ${listing}
+ <div class="rankPager">${boardOffset?'<button data-step="-50">Previous</button>':''}${data.more?'<button data-step="50">Next 50</button>':''}</div>
  <details class="rankHelp" ${expanded?'open':''}><summary>${icon('chevron-right',15)} How rankings work</summary>
- <p>Only time watching saved recordings counts. Skipping, pausing and running a timer add no watch time. Your private study total includes focus sessions.</p>
- <p>Online sessions update about every 10 seconds. Weeks start on Monday in Sri Lanka. Turning sharing off removes your alias. Rejoining gives you a new one.</p></details>`
- const toggle=by('shareStudy')
- if(toggle)toggle.onchange=async()=>{
-  const restoreFocus=toggle.matches(':focus-visible')
-  toggle.disabled=true
+ <p>Watch time counts active playback of saved recordings. Study time includes focus sessions. Overlapping clocks count once. Friends ranks include you and accepted friends. Search keeps the same ranks.</p>
+ <p>Weeks start Monday in Sri Lanka. Refresh to see new times. Turning off watch time also hides your study total and releases your nickname.</p></details>`
+ const reload=()=>updateBoard(node,++generation)
+ if(by('enablePeers'))by('enablePeers').onclick=()=>{
+  by('rankPrivacy').open=true
+  by('rankPrivacy').scrollIntoView({block:'center'})
+  ;(by('allowPeers')||by('shareStudy')).focus({preventScroll:true})
+ }
+ for(const b of node.querySelectorAll('[data-peer]'))b.onclick=()=>{
+  const student=rows[Number(b.dataset.peer)]
+  if(!student?.inviteRef||seq!==generation)return
+  const prompt=by('peerAction')
+  prompt.innerHTML=`<p>Send a friend request to <strong>${esc(student.alias)}</strong> as ${esc(me.alias)}? You can chat after they accept.</p><button type="button" class="studyAction">Send request</button><button type="button">Cancel</button>`
+  prompt.scrollIntoView({block:'nearest'})
+  const [yes,no]=prompt.querySelectorAll('button')
+  no.onclick=()=>{prompt.replaceChildren();b.focus()}
+  yes.focus({preventScroll:true})
+  yes.onclick=async()=>{
+   if(seq!==generation)return
+   yes.disabled=no.disabled=true
+   try{
+    await request({op:'inviteRank',ref:student.inviteRef},'/api/chat')
+    prompt.textContent='Request sent. Check Chat for a reply.'
+    b.disabled=true;b.textContent='Sent'
+   }catch(e){prompt.textContent=e.message}
+  }
+ }
+
+ const search=value=>{queryName=value.trim();boardOffset=0;if(by('rankPrivacy'))by('rankPrivacy').open=false;reload()}
+ by('findNick').value=queryName
+ by('rankSearch').onsubmit=e=>{e.preventDefault();search(by('findNick').value)}
+ if(by('resetNick'))by('resetNick').onclick=()=>search('')
+ const save=async(el,input)=>{
+  if(seq!==generation||el.disabled)return
+  const fields=node.querySelectorAll('.studyShare input,#rankName button')
+  fields.forEach(x=>x.disabled=true)
   try{
-   const saving=request({op:'visibility',show:toggle.checked},'/api/study')
+   const saving=request(input,'/api/study')
    visibilityWrite=saving.catch(()=>{})
    await saving
    if(seq===generation){
-    const newSeq=++generation
-    await updateBoard(node,newSeq)
-    if(newSeq===generation&&restoreFocus&&panel.open)by('shareStudy')?.focus({preventScroll:true})
+    if(input.op==='totalVisibility'&&input.show)metric='study'
+    if(input.op==='nickname')node.querySelector('.rankIdentity').open=false
+    queryName='';boardOffset=0;await reload()
    }
-  }catch{
-   toggle.checked=!toggle.checked;toggle.disabled=false
-   node.querySelector('.rankError').textContent='Couldn’t save visibility. Reconnect and try again.'
+  }catch(e){
+   if('show' in input)el.checked=!input.show
+   fields.forEach(x=>x.disabled=false)
+   node.querySelector('.rankError').textContent=e.message||'Reconnect and try again.'
   }
  }
+ for(const [id,op] of [['shareStudy','visibility'],['shareTotal','totalVisibility'],['allowPeers','friendRequests']]){
+  const el=by(id)
+  if(el)el.onchange=()=>save(el,{op,show:el.checked})
+ }
+ if(by('rankName'))by('rankName').onsubmit=e=>{e.preventDefault();save(by('nick'),{op:'nickname',name:by('nick').value})}
 }
 async function updateBoard(node,seq){
  node.setAttribute('aria-busy','true')
@@ -315,12 +375,18 @@ async function updateBoard(node,seq){
  if(toggle)toggle.disabled=true
  try{
   let data
-  if(demo)data=exampleBoard()
+  if(demo){
+   data=exampleBoard()
+   data.rows=data.rows.map((r,i)=>({...r,friend:i===1||i===3,seconds:metric==='study'?r.mine?data.privateStudy:Math.round(r.seconds*1.4):r.seconds})).filter(r=>audience==='all'||r.friend||r.mine).sort((a,b)=>b.seconds-a.seconds)
+   data.rows.forEach((r,i)=>r.place=i+1)
+   data.me={...data.rows.find(r=>r.mine),totalShared:true}
+   data.rows=data.rows.filter(r=>r.alias.toLowerCase().includes(queryName.toLowerCase()))
+  }
   else{
    pulse()
    if(typeof playMeter!=='undefined'&&playMeter?.running)sendMeter(true)
    await Promise.all([posting,visibilityWrite,typeof watchWrites==='undefined'?null:watchWrites])
-   data=await request(null,'/api/study?period='+period)
+   data=await request(null,'/api/study?'+new URLSearchParams({period,metric,group:audience,q:queryName,offset:boardOffset}))
   }
   if(seq!==generation)return
   paintBoard(node,data,seq)
@@ -418,7 +484,7 @@ async function openChat(node,seq){
  try{
   if(room){
    const who=room
-   node.innerHTML=`<div class="chatHead"><button id="backChat">All chats</button><b>Student ${esc(who.alias)}</b><button class="block">Block</button></div>
+   node.innerHTML=`<div class="chatHead"><button id="backChat">All chats</button><b>${esc(who.nickname||'Student '+who.alias)}</b><button class="block">Block</button></div>
    <div id="chatBody" role="log"></div><div id="chatStatus" role="status"></div>
    <form id="chatSend"><input aria-label="Message" id="draft" placeholder="Write a message" maxlength="1200" required autocomplete="off">
    <button class="studyAction">Send</button></form>`
@@ -449,7 +515,7 @@ async function openChat(node,seq){
    return
   }
   node.innerHTML=`<h3>My invite code</h3><div class="chatHead"><code>${data.code}</code><button id="copyCode">Copy</button></div>
-  <p>You appear as Student ${data.code.slice(0,6)}. Only share this code with people you know.</p>
+  <p>You appear as Student ${data.code.slice(0,6)} until you connect. Friends can see your shared ranking nickname. Only share this code with people you know.</p>
   <form id="inviteForm"><input id="inviteCode" aria-label="Partner’s code" required maxlength="22" autocomplete="off" placeholder="Partner’s code"><button class="studyAction">Request</button></form>
   <p id="chatStatus" role="status"></p><div class="chatHead"><h3>Requests and chats</h3><button data-act="retry">Refresh</button></div>
   <div id="peers"></div>`
@@ -463,7 +529,7 @@ async function openChat(node,seq){
   for(const person of data.contacts){
    const line=document.createElement('div')
    line.className='peer'
-   line.textContent='Student '+person.alias
+   line.textContent=person.nickname||'Student '+person.alias
    const add=(name,action)=>{const b=document.createElement('button');b.textContent=name;b.onclick=action;line.appendChild(b)}
    if(person.status==='accepted')add('Open',()=>{room=person;render()})
    else if(person.outgoing)line.append(' · Sent')
@@ -520,12 +586,22 @@ panel.onclick=e=>{
  if(!b)return
  const {tab:section,period:p,mode:m,act}=b.dataset
  if(section){
+  if(section==='chat'&&tab==='ranking')room=null
   if(tab!==section)show(section)
+  return
+ }
+ if(b.dataset.metric||b.dataset.audience||b.dataset.step){
+  if(by('rankPrivacy'))by('rankPrivacy').open=false
+  metric=b.dataset.metric||metric
+  audience=b.dataset.audience||audience
+  if(!b.dataset.step)queryName=''
+  boardOffset=b.dataset.step?Math.max(0,boardOffset+Number(b.dataset.step)):0
+  updateBoard(by('board'),++generation)
   return
  }
  if(p||act==='refreshRanks'){
   if(p===period)return
-  if(p)period=p
+  if(p){period=p;boardOffset=0}
   for(const el of panel.querySelectorAll('[data-period]'))el.setAttribute('aria-pressed',String(el.dataset.period===period))
   updateBoard(by('board'),++generation)
   return

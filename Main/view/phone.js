@@ -240,6 +240,7 @@ function phoneRender(){
  const root=$('leafPhone05')
  root.hidden=false;revealLibrary()
  phoneBar()
+ if($('nativeUpgrade'))$('nativeUpgrade').hidden=demo||offlinePhone||!(bridge||deviceStore.backed())||!!window.webkit?.messageHandlers?.leafEdge
  $('phonePage').innerHTML=(demo?'<div class=previewNote>Sample library · Changes reset. <a href="/phone">My library</a></div>':'')+(screenIndex===0?phoneHome():phoneLibrary())
  if(screenIndex!==0){
   $('find').oninput=e=>{query=e.target.value;prepared=false;phoneResults()}

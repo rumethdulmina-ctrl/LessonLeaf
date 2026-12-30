@@ -10,7 +10,10 @@ const deviceStore=(()=>{
   try{window.webkit?.messageHandlers?.leafDevice?.postMessage(type+data)}catch{}
  }
  const backed=()=>!!window.webkit?.messageHandlers?.leafDevice
- let connection
+ let connection,nativeScope='',revoked=false
+ const awaiting=[]
+ const confirms=()=>backed()&&!!window.webkit?.messageHandlers?.leafEdge
+ if(confirms())window.leafStored=ok=>awaiting.shift()?.(ok===true)
  function database(){
   if(!connection)connection=new Promise((resolve,reject)=>{
    const open=indexedDB.open(name,1)
@@ -32,7 +35,7 @@ const deviceStore=(()=>{
   }catch{connection=null;return null}
  }
  function clear(disable=false){
-  if(disable)set(off,'yes')
+  nativeScope='';last='';if(disable){set(off,'yes');revoked=true}
   set(mark,null)
   notify('clear')
   return withStore(store=>store.clear())
@@ -43,7 +46,7 @@ const deviceStore=(()=>{
    if(active()||blocked())clear()
    if(!blocked())set(mark,scope)
   }
-  notify('account:',scope)
+  nativeScope=scope;notify('account:',scope)
   return true
  }
  async function read(){
@@ -57,18 +60,29 @@ const deviceStore=(()=>{
  }
  let last=''
  async function save(scope,rows,theme,si){
-  if(!scope||active()!==scope||blocked())return false
+  if(!scope||blocked()||revoked||(active()!==scope&&(!backed()||active()||nativeScope!==scope)))return false
   const content=JSON.stringify({version:1,scope,theme,si,rows})
   if(last===content)return true
   const snapshot={version:1,scope,theme,si,rows,at:Date.now()}
-  if(backed()){notify('save:',JSON.stringify(snapshot));last=content;return true}
+  if(backed()){
+   const data=JSON.stringify(snapshot)
+   if(data.length>16777216)return false
+   const receipt=confirms()?new Promise(resolve=>{
+    const cb=ok=>{clearTimeout(timeout);resolve(ok)}
+    const timeout=setTimeout(()=>{const i=awaiting.indexOf(cb);if(i!==-1)awaiting.splice(i,1);resolve(false)},4500)
+    awaiting.push(cb)
+   }):true
+   notify('save:',data)
+   if(await receipt&&nativeScope===scope&&!blocked()){last=content;return true}
+   return false
+  }
   const result=await withStore(store=>{
    if(active()===scope&&!blocked())return store.put(snapshot,'library')
   })
   if(result==='library'&&active()===scope)last=content
   return result==='library'
  }
- function enable(scope){set(off,null);last='';begin(scope)}
+ function enable(scope){revoked=false;set(off,null);last='';begin(scope)}
  function clearCopy(disable){last='';return clear(disable)}
  return {read,save,clear:clearCopy,active,enable,blocked,begin,notify,backed}
 })()

@@ -1,4 +1,4 @@
-// One private, purgeable copy per app. No cookies or login information in the reader.
+// One protected local copy, separate from cloud backups on iPhone. No cookies or login information in the reader.
 static NSString *const LLHost=@"lessonleaf-study-4r8k.workspace-739348.chatgpt.site";
 static BOOL LLSite(NSURL *url) {
     return [url.scheme isEqualToString:@"https"] && [url.host isEqualToString:LLHost] &&
@@ -14,7 +14,7 @@ static BOOL LLOrigin(WKScriptMessage *m,WKWebView *web) {
 @interface LLDevice : NSObject <WKScriptMessageHandler>
 @property(nonatomic,weak) WKWebView *web;
 @property(nonatomic,strong) WKWebView *cover;
-@property(nonatomic,copy) NSString *home,*scope,*file;
+@property(nonatomic,copy) NSString *home,*scope,*file,*legacy;
 @property(nonatomic) BOOL connected,loaded;
 @end
 
@@ -26,6 +26,7 @@ static BOOL LLOrigin(WKScriptMessage *m,WKWebView *web) {
 }
 - (void)clear {
     self.scope=nil;
+    if(self.legacy)[NSFileManager.defaultManager removeItemAtPath:self.legacy error:NULL];
     [[NSFileManager defaultManager] removeItemAtPath:self.file error:NULL];
 }
 - (void)show {
@@ -33,10 +34,30 @@ static BOOL LLOrigin(WKScriptMessage *m,WKWebView *web) {
     self.connected=NO;
     NSString *dir=NSSearchPathForDirectoriesInDomains(NSCachesDirectory,NSUserDomainMask,YES).firstObject;
     dir=[dir stringByAppendingPathComponent:@"app.lessonleaf.study.local"];
+#ifdef PHONE
+    self.legacy=[dir stringByAppendingPathComponent:@"library-v1.json"];
+    NSString *support=NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory,NSUserDomainMask,YES).firstObject;
+    NSString *target=[support stringByAppendingPathComponent:@"app.lessonleaf.study.local"];
+    if([NSFileManager.defaultManager createDirectoryAtPath:target withIntermediateDirectories:YES attributes:nil error:NULL] &&
+       [[NSURL fileURLWithPath:target] setResourceValue:[NSNumber numberWithBool:YES] forKey:NSURLIsExcludedFromBackupKey error:NULL]){
+        dir=target;
+    }else self.legacy=nil;
+#endif
     [NSFileManager.defaultManager createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:NULL];
     chmod(dir.fileSystemRepresentation,0700);
     self.file=[dir stringByAppendingPathComponent:@"library-v1.json"];
     NSData *data=[NSData dataWithContentsOfFile:self.file];
+#ifdef PHONE
+    if(self.legacy){
+        if(!data){
+            data=[NSData dataWithContentsOfFile:self.legacy];
+            if(data && [data writeToFile:self.file options:NSDataWritingAtomic|NSDataWritingFileProtectionComplete error:NULL]){
+                chmod(self.file.fileSystemRepresentation,0600);
+                [NSFileManager.defaultManager removeItemAtPath:self.legacy error:NULL];
+            }
+        }else [NSFileManager.defaultManager removeItemAtPath:self.legacy error:NULL];
+    }
+#endif
     NSString *source=[NSBundle.mainBundle pathForResource:@"Reader" ofType:@"html"];
     NSString *html=[NSString stringWithContentsOfFile:source encoding:NSUTF8StringEncoding error:NULL];
     if(!html)return;
@@ -100,7 +121,14 @@ static BOOL LLOrigin(WKScriptMessage *m,WKWebView *web) {
 #ifdef PHONE
         options|=NSDataWritingFileProtectionComplete;
 #endif
-        if([data writeToFile:self.file options:options error:NULL])chmod(self.file.fileSystemRepresentation,0600);
+        BOOL ok=[data writeToFile:self.file options:options error:NULL];
+        if(ok){
+            chmod(self.file.fileSystemRepresentation,0600);
+            if(self.legacy)[NSFileManager.defaultManager removeItemAtPath:self.legacy error:NULL];
+        }
+#ifdef PHONE
+        [self.web evaluateJavaScript:ok?@"window.leafStored?.(true)":@"window.leafStored?.(false)" completionHandler:nil];
+#endif
     }else if([value isEqualToString:@"ready"]){
         self.connected=YES;
         [self dismiss];

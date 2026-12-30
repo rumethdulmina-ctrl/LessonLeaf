@@ -197,17 +197,17 @@ dialog::backdrop,#studio::backdrop{background:#0617199c;backdrop-filter:blur(6px
 #studio .studyShare small,.startBoard small{display:block;color:var(--text);font-weight:465;margin-top:2px;font-size:13.5px}
 #studio .studyShare small strong{color:var(--ink);font-weight:610}
 #studio .studyShare .shareGlyph,.leafFace,.startBoard>span{display:grid;place-items:center;flex:none;width:40px;height:40px;background:var(--soft);color:var(--green);border-radius:14px}
-#studio .studyShare input#shareStudy{
+#studio .studyShare input:is(#shareStudy,#shareTotal,#allowPeers){
  appearance:none;-webkit-appearance:none;padding:3px;height:27px;min-height:27px;width:46px;margin:0 0 0 auto;
  background:#778987;border-radius:20px;border:0;display:block;cursor:pointer;transition:background-color .22s
 }
-#studio .studyShare #shareStudy:before{content:'';display:block;border-radius:50%;width:21px;height:21px;background:white;box-shadow:0 1px 5px #10241e3b;transition:transform .24s var(--ease)}
-#studio .studyShare input#shareStudy:checked{background:var(--button)}
-body[data-theme=dark] #studio .studyShare input#shareStudy:checked{background:var(--green)}
-body[data-theme=dark] #studio .studyShare input#shareStudy:checked:before{background:#102523}
-#shareStudy:checked:before{transform:translateX(19px)}
-#shareStudy:focus-visible,summary:focus-visible{outline:3px solid var(--green);outline-offset:4px}
-#shareStudy:disabled{opacity:.7;cursor:wait}
+#studio .studyShare :is(#shareStudy,#shareTotal,#allowPeers):before{content:'';display:block;border-radius:50%;width:21px;height:21px;background:white;box-shadow:0 1px 5px #10241e3b;transition:transform .24s var(--ease)}
+#studio .studyShare input:is(#shareStudy,#shareTotal,#allowPeers):checked{background:var(--button)}
+body[data-theme=dark] #studio .studyShare input:is(#shareStudy,#shareTotal,#allowPeers):checked{background:var(--green)}
+body[data-theme=dark] #studio .studyShare input:is(#shareStudy,#shareTotal,#allowPeers):checked:before{background:#102523}
+:is(#shareStudy,#shareTotal,#allowPeers):checked:before{transform:translateX(19px)}
+:is(#shareStudy,#shareTotal,#allowPeers):focus-visible,summary:focus-visible{outline:3px solid var(--green);outline-offset:4px}
+:is(#shareStudy,#shareTotal,#allowPeers):disabled{opacity:.7;cursor:wait}
 .rankError:not(:empty){padding:10px 0;font-size:14px;color:var(--ink)}
 .sampleHint{font-size:14px;color:var(--green)}
 .leaderHead{display:flex;gap:10px;align-items:center;margin:15px 0 10px}

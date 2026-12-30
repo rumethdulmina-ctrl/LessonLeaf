@@ -9,26 +9,26 @@ function localReader(snapshot,syllabusRows,opening=false){
  const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
  const icon=name=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+readerIcons[name]+'</svg>'
  const clock=seconds=>[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].slice(seconds<3600?1:0).map((v,i)=>i?('0'+v).slice(-2):v).join(':')
- let mode=snapshot?'Library':'Syllabus',filter=''
+ let mode=snapshot?'Library':'My library',filter=''
  const tabs=snapshot?['Library','Notes','Saved','Syllabus']:[]
  const records=(snapshot?.rows||[]).slice().sort((a,b)=>Number(a.done)-Number(b.done)||b.at-a.at)
  const time=snapshot?new Date(snapshot.at).toLocaleString([],{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):''
- const courses=syllabusRows()
+ const courses=snapshot?syllabusRows():[]
  const $=id=>root.getElementById(id)
  const classNames=new Set(records.map(r=>r.subject))
- const hint=snapshot?'Saved '+time+' · Read only':'Your recordings will appear after your first sync.'
+ const hint=snapshot?'Saved '+time+' · Read only':'Connect once to save this library on your device.'
  const complete=records.filter(r=>r.done).length
  const active=records.filter(r=>!r.done&&r.t).length
  root.innerHTML=`<style>${readerCSS}</style>
-  <header><div class="brand">${readerLogo}LessonLeaf</div></header>
+  <header><div class="brand">${readerLogo}LessonLeaf</div><small class="credit">Made by Rumeth Dulmina</small></header>
   <main><div class="readerHero">
-   <h1 id="heading"></h1><p>${snapshot?records.length+(records.length===1?' recording':' recordings')+' · '+active+' in progress · '+complete+' finished':'Sri Lanka GCE A/L'}</p>
+   <h1 id="heading"></h1><p>${snapshot?records.length+(records.length===1?' recording':' recordings')+' · '+active+' in progress · '+complete+' finished':'Recordings and notes'}</p>
    <svg viewBox="0 0 240 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90 70 48Q91 36 108 44L148 64 194 26Q220 5 240 14V100H0" fill="#9ddad8" opacity=".31"/><path d="M0 88Q88 44 149 67L195 47 240 31V100H0" fill="#aadcb5" opacity=".42"/><path d="M0 99 110 78Q146 72 185 81L240 56V100H0" fill="#071d22" opacity=".48"/></svg>
   </div>
-  <nav>${tabs.map(t=>'<button data-tab="'+t+'">'+t+'</button>').join('')}</nav>
+  <nav ${snapshot?"":"hidden"}>${tabs.map(t=>'<button data-tab="'+t+'">'+t+'</button>').join('')}</nav>
   <label class="search">${icon('search')}<input id="search" type="search" aria-label="Search" autocomplete="off"></label>
   <div id="filter"></div><p id="savedAt">${esc(hint)}</p><div id="cards"></div>
-  </main>${opening?openingMarkup:''}`
+  </main>`
  const clean=v=>String(v||'').normalize('NFKC').toLowerCase().replace(/[\u200b-\u200d]/g,'')
  function draw(){
   const term=clean($('search').value).trim().split(/\s+/)
@@ -54,7 +54,7 @@ function localReader(snapshot,syllabusRows,opening=false){
     <div class="note">${esc(r.note||(lessons?'':'No notes for this recording.'))}${lessons?'':'<p>Connect to watch or edit.</p>'}</div></details>`
    count++
   }
-  $('cards').innerHTML=html||'<p class="empty">'+(term[0]?'No matches found.':!snapshot?'Your library will appear after your first sync.':'Nothing saved here yet.')+'</p>'
+  $('cards').innerHTML=html||'<p class="empty">'+(term[0]?'No matches found.':!snapshot?'Your saved lessons will appear here.':'Nothing saved here yet.')+'</p>'
  }
  $('search').oninput=draw
  root.addEventListener('click',e=>{
@@ -64,7 +64,7 @@ function localReader(snapshot,syllabusRows,opening=false){
   else if('sub'in b.dataset)filter=b.dataset.sub
   draw()
  })
- if(opening)setTimeout(()=>$('launch')?.remove(),640)
+
  draw()
  document.body.appendChild(panel)
  const old=document.body.style.overflow

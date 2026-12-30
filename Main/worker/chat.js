@@ -22,14 +22,25 @@ async function chat(db,owner,url,p){
   const self=await one('SELECT code FROM chat_people WHERE owner=?',owner)
   if(!self)return reply({code:null,contacts:[]})
   const {results}=await db.prepare(`SELECT c.id,c.sender=? AS outgoing,c.status,
-   substr(other.code,1,6) AS alias,c.updated FROM chat_pairs c
+   substr(other.code,1,6) AS alias,CASE WHEN c.status='accepted' OR (c.sender=other.owner AND sc.invite_ref IS NOT NULL) THEN sc.alias END AS nickname,c.updated FROM chat_pairs c
    JOIN chat_people other ON other.owner=CASE WHEN c.sender=? THEN c.receiver ELSE c.sender END
+   LEFT JOIN study_clock sc ON sc.owner=other.owner
    WHERE ? IN (c.sender,c.receiver) AND c.status IN ('pending','accepted')
    ORDER BY c.updated DESC`).bind(owner,owner,owner).all()
   return reply({code:self.code,contacts:results})
  }
  if(p?.op==='join'){
   await change('INSERT INTO chat_people(owner,code) VALUES(?,upper(hex(randomblob(8)))) ON CONFLICT(owner) DO NOTHING',owner)
+  return reply({ok:true})
+ }
+ if(p?.op==='inviteRank'&&requestId(p.ref)){
+  const n=await change(`INSERT INTO chat_pairs(id,sender,receiver,status,created,updated)
+   SELECT ?,me.owner,other.owner,'pending',?,? FROM study_clock me CROSS JOIN study_clock other
+   WHERE me.owner=? AND me.alias IS NOT NULL AND me.invite_ref IS NOT NULL
+    AND other.invite_ref=? AND other.alias IS NOT NULL AND other.owner<>me.owner
+    AND (SELECT count(*) FROM chat_pairs WHERE sender=me.owner AND created>?)<15
+   ON CONFLICT DO NOTHING`,crypto.randomUUID(),now,now,owner,p.ref,now-3600000)
+  if(!n)return reply({message:'Request unavailable. Refresh Rankings or check Chat for existing requests.'},409)
   return reply({ok:true})
  }
  if(p?.op==='invite'&&typeof p.code==='string'&&/^[A-F0-9]{16}$/.test(p.code)){

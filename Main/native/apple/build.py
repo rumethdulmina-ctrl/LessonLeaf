@@ -22,7 +22,7 @@ def link(arch,phone):
   elif sym.startswith('___stack_') or sym in ['_chmod','__NSConcreteStackBlock','__Block_object_dispose','__Block_object_assign']:f='/usr/lib/libSystem.B.dylib'
   elif sym=='___CFConstantStringClassReference':f='CoreFoundation'
   elif name in ['NSMenu','NSApplication','NSWorkspace','NSMenuItem','NSPasteboard','NSImageView','NSImage','NSWindow','NSScreen','NSAlert']:f='AppKit'
-  elif name in ['NSArray','NSBundle','NSFileManager','NSURL','NSTask','NSString','_NSSearchPathForDirectoriesInDomains','NSDictionary','NSData','NSURLRequest','NSJSONSerialization']:f='Foundation'
+  elif name in ['_NSURLIsExcludedFromBackupKey','NSNumber','NSArray','NSBundle','NSFileManager','NSURL','NSTask','NSString','_NSSearchPathForDirectoriesInDomains','NSDictionary','NSData','NSURLRequest','NSJSONSerialization']:f='Foundation'
   elif name in ['UIWindow','UIWindowScene','UIResponder','UISceneConfiguration','UIViewController','_UIApplicationMain','UIApplication','UIColor','UISelectionFeedbackGenerator']:f='UIKit'
   elif name in ['WKWebView','WKWebViewConfiguration','WKWebsiteDataStore']:f='WebKit'
   elif name=='SFSafariViewController':f='SafariServices'
@@ -81,7 +81,7 @@ with zipfile.ZipFile(ref/'LessonLeaf-0.5.1-iPhone.ipa') as z:
  for name in z.namelist():
   if name.endswith('.png') and Path(name).name.startswith('Icon'):(ios/Path(name).name).write_bytes(z.read(name))
  info=plistlib.loads(z.read('Payload/LessonLeaf.app/Info.plist'))
-info.update(CFBundleVersion='8',CFBundleShortVersionString='0.6.0',MinimumOSVersion='16.0')
+info.update({'CFBundleVersion': '9', 'CFBundleShortVersionString': '0.7.0', 'MinimumOSVersion': '16.0', 'UIStatusBarHidden': True, 'UIViewControllerBasedStatusBarAppearance': True, 'NSPhotoLibraryUsageDescription': 'Choose a screenshot for a private LessonLeaf report.'})
 (ios/'Info.plist').write_bytes(plistlib.dumps(info))
 sign(ios,binary)
-makezip(ios.parent,'LessonLeaf-0.6.0-iPhone.ipa')
+makezip(ios.parent,'LessonLeaf-0.7.0-iPhone.ipa')

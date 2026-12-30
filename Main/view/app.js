@@ -546,12 +546,12 @@ window.addEventListener('message',e=>{
  if(v&&typeof v==='object')playerReading(v.duration,v.currentTime,v.playerState,v.playbackRate||currentPlayer?.getPlaybackRate?.())
 })
 // Startup falls through to the on-device library on slow connections.
-const launchTimer=setTimeout(()=>showDeviceView(),550)
+const launchTimer=setTimeout(()=>showDeviceView(true),60)
 function revealLibrary(){
  const start=$('launch')
  if(!start||start.hidden||start.inert)return
  clearTimeout(launchTimer)
- if(!start.animate||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){start.hidden=true;return}
+ if($('deviceReader')||!start.animate||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){start.hidden=true;return}
  start.inert=true
  start.style.pointerEvents='none'
  const fade=start.animate([{opacity:1},{opacity:0}],{duration:185,easing:'ease-out'})

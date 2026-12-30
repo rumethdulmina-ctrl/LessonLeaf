@@ -65,7 +65,7 @@ assert(downloadHtml.indexOf('href="/iphone-test"')<downloadHtml.indexOf('href="/
 assert(downloadHtml.indexOf('href="/iphone-032"')<downloadHtml.indexOf('href="/iphone-test"'))
 assert(downloadHtml.includes('id="reportHelp"'))
 assert(downloadHtml.indexOf('href="/iphone-050"')<downloadHtml.indexOf('href="/iphone-032"'))
-for(const [path,file] of [['/focus-extension','LessonLeaf-Focus-0.6.zip'],['/windows','LessonLeaf-0.5.0-Windows-Setup.exe'],['/android','LessonLeaf-0.5.0-Android.apk'],['/linux','LessonLeaf-0.5.0-Linux-all.deb'],['/linux-portable','LessonLeaf-0.5.0-Linux.tar.gz'],['/iphone-060','LessonLeaf-0.6.0-iPhone.ipa'],['/mac-040','LessonLeaf-0.4.0-Mac.zip'],['/iphone-051','LessonLeaf-0.5.1-iPhone.ipa'],['/iphone-050','LessonLeaf-0.5.0-iPhone.ipa'],['/iphone-032','LessonLeaf-0.3.2-iPhone.ipa'],['/mac','LessonLeaf-0.3-Mac.zip'],['/iphone-test','LessonLeaf-0.3.1-iPhone-LaunchCheck.ipa'],['/iphone','LessonLeaf-0.3-iPhone.ipa'],['/xcode','LessonLeaf-0.3-Xcode.zip']]){
+for(const [path,file] of [['/focus-extension','LessonLeaf-Focus-0.6.zip'],['/windows','LessonLeaf-0.5.0-Windows-Setup.exe'],['/android','LessonLeaf-0.5.0-Android.apk'],['/linux','LessonLeaf-0.5.0-Linux-all.deb'],['/linux-portable','LessonLeaf-0.5.0-Linux.tar.gz'],['/iphone-070','LessonLeaf-0.7.0-iPhone.ipa'],['/iphone-060','LessonLeaf-0.6.0-iPhone.ipa'],['/mac-040','LessonLeaf-0.4.0-Mac.zip'],['/iphone-051','LessonLeaf-0.5.1-iPhone.ipa'],['/iphone-050','LessonLeaf-0.5.0-iPhone.ipa'],['/iphone-032','LessonLeaf-0.3.2-iPhone.ipa'],['/mac','LessonLeaf-0.3-Mac.zip'],['/iphone-test','LessonLeaf-0.3.1-iPhone-LaunchCheck.ipa'],['/iphone','LessonLeaf-0.3-iPhone.ipa'],['/xcode','LessonLeaf-0.3-Xcode.zip']]){
  assert(downloadHtml.includes('href="'+path+'" download="'+file+'"'))
  const res=await getFile(path)
  assert.equal(res.status,200)
@@ -110,6 +110,24 @@ for(const op of ['pending','read','probe','reply']){
  await api(service,null,{op},403)
 }
 const oneUseKey=id=>raw.prepare('SELECT review_key FROM improvements WHERE id=?').get(id)?.review_key
+{
+ const shot={...specimen,id:crypto.randomUUID(),screenshot:'data:image/jpeg;base64,/9j/4AAQ/9k='}
+ const scope={'X-LessonLeaf-Library':html.match(/name="leaf-library" content="([^"]+)"/)[1]}
+ await api(tickets,'a',shot,403)
+ await api(tickets,'a',{...shot,screenshot:shot.screenshot+'x'},400,scope)
+ const receipt=await api(tickets,'a',shot,200,scope)
+ assert(!JSON.stringify(receipt).includes('base64'))
+ assert.equal(receipt.requests.find(r=>r.id===shot.id).attached,1)
+ const payload={op:'screenshot',id:shot.id,replyKey:oneUseKey(shot.id)}
+ await api(service,null,{...payload,replyKey:'0'.repeat(64)},403)
+ await api(service,'a',payload,403)
+ const file=await worker.fetch(new Request('https://localhost/internal/review',{method:'POST',headers:{'Content-Type':'application/json','X-LessonLeaf':'1'},body:JSON.stringify(payload)}),env)
+ assert.equal(file.headers.get('content-type'),'image/jpeg')
+ assert.equal(Buffer.from(await file.arrayBuffer()).toString('base64'),shot.screenshot.slice(23))
+ await api(tickets,'a',{op:'withdraw',id:shot.id})
+ await api(service,null,payload,403)
+ assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM review_images').get().n,0)
+}
 const probeId='00000000-0000-4000-8000-000000000005'
 const probe={id:probeId,op:'reply',replyKey:oneUseKey(probeId),status:'reviewed',answer:'Verified'}
 await api(service,null,probe)

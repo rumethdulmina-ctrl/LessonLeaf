@@ -6,7 +6,7 @@ import {resolve} from 'node:path'
 const view=name=>readFileSync(new URL('../view/'+name,import.meta.url),'utf8')
 const all=JSON.parse(view('icons.json'))
 const icons=Object.fromEntries(['house','notebook-pen','bookmark','book-open','chevron-down','search','refresh-cw'].map(name=>[name,all[name]]))
-const common='const openingMarkup='+JSON.stringify(view('launch.html'))+',readerCSS='+JSON.stringify(view('launch.css')+'\n'+view('reader.css'))+',readerLogo='+JSON.stringify(view('leaf.svg'))+',readerIcons='+JSON.stringify(icons)+';\n'+view('device-store.js')+'\n'+view('reader.js')+'\n'
+const common='const readerCSS='+JSON.stringify(view('reader.css'))+',readerLogo='+JSON.stringify(view('leaf.svg'))+',readerIcons='+JSON.stringify(icons)+';\n'+view('device-store.js')+'\n'+view('reader.js')+'\n'
 export const deviceScript=common+view('device.js')
 export function offlineAssets(beta=false){
  const worker=view('offline-worker.js').replaceAll('%%version%%',version)

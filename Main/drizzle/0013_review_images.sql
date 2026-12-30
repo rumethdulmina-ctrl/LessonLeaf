@@ -1,0 +1,4 @@
+CREATE TABLE review_images (
+ request_id TEXT PRIMARY KEY NOT NULL REFERENCES improvements(id) ON DELETE CASCADE,
+ jpeg TEXT NOT NULL CHECK(length(jpeg) BETWEEN 8 AND 190000)
+);

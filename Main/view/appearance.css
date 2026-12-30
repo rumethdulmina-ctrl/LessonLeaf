@@ -100,7 +100,7 @@ body.phone{min-height:100vh;min-height:100dvh;background-attachment:fixed;oversc
 .phone:not(.inApp) #leafPhone05{max-width:850px;padding-bottom:calc(90px + env(safe-area-inset-bottom));min-height:100dvh}
 .phone:not(.inApp) #phoneBar{padding-top:calc(8px + env(safe-area-inset-top));min-height:calc(56px + env(safe-area-inset-top))}
 .phone:not(.inApp) #phoneTabs{bottom:max(9px,env(safe-area-inset-bottom));left:50%;right:auto;transform:translateX(-50%)}
-.phone:not(.inApp) :is(#box,#finder,#studio):not(.theater,.miniDock){
+.phone:not(.inApp) :is(#box,#finder,#studio):not(.theater,.miniDock,.hasMovie){
  max-height:calc(100dvh - env(safe-area-inset-top) - 8px);
  max-width:calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right))
 }
@@ -166,4 +166,17 @@ body.phone[data-oled=yes] #studyStrip{background:#10191e;border-color:#2b3b42}
   content:"";position:fixed;z-index:3;bottom:0;left:0;right:0;height:calc(44px + env(safe-area-inset-bottom));
   pointer-events:none;background:linear-gradient(transparent,#0c191e)
  }
+}
+
+#nativeUpgrade:not([hidden]){display:flex;align-items:center;gap:14px;margin:12px 16px;padding:14px 16px;background:var(--soft);color:var(--text);border-radius:18px;font-size:14px;line-height:1.4}
+#nativeUpgrade small{display:block;margin-top:4px;font-size:13px}
+#nativeUpgrade a{color:var(--green);font-weight:700;white-space:nowrap;text-decoration:none;padding-block:12px}
+@media(orientation:portrait){
+ body.phone:not(.inApp) #phoneBar{padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:6px;border-bottom:0;min-height:calc(50px + env(safe-area-inset-top))}
+ body.phone:not(.inApp) #box.hasMovie.theater{padding-block:0}
+ body.phone:not(.inApp) #box.hasMovie.theater .screenPane[data-layout=portrait]{padding-bottom:var(--safeBottom)}
+ body.phone:not(.inApp) #box.hasMovie.theater [data-layout=portrait] .filmHeader{padding-top:calc(4px + var(--safeTop));min-height:calc(54px + var(--safeTop))}
+}
+@media(max-width:580px){
+ body.phone:not(.inApp) #box.hasMovie:not(.theater,.miniDock){inset:0;margin:0;height:100dvh;max-height:100dvh;width:100%;max-width:none;border:0}
 }

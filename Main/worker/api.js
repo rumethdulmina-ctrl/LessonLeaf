@@ -139,7 +139,10 @@ export default {async fetch(req,env){
     const input=await req.json().catch(()=>null)
     if(!input||typeof input!=='object')return reply({},400)
     if(url.pathname==='/api/preferences')return await changeSettings(db,owner,input)
-    if(url.pathname==='/api/requests')return await inbox(db,owner,input)
+    if(url.pathname==='/api/requests'){
+      if(input.screenshot!==undefined&&!expected)return reply({},403)
+      return await inbox(db,owner,input)
+    }
     if(!input||typeof input.id!=='string'||!/^[a-f0-9-]{36}$/.test(input.id)||!Number.isSafeInteger(input.rev)||input.rev<0)return reply({},400)
     const {id,rev,remove}=input
     let statement

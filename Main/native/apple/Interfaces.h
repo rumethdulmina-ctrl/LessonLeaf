@@ -14,7 +14,7 @@ typedef signed char BOOL;
 typedef struct {double width,height;} NSSize;
 typedef struct {struct{double x,y;} origin; NSSize size;} CGRect;
 typedef CGRect NSRect;
-enum { NSCachesDirectory=13,NSUserDomainMask=1,NSUTF8StringEncoding=4,
+enum { NSCachesDirectory=13,NSApplicationSupportDirectory=14,NSUserDomainMask=1,NSUTF8StringEncoding=4,
  NSDataWritingAtomic=1,NSDataWritingFileProtectionComplete=0x20000000,
  WKNavigationActionPolicyCancel=0,WKNavigationActionPolicyAllow=1,WKNavigationTypeLinkActivated=0 };
 extern int chmod(const char *,unsigned short);
@@ -43,6 +43,7 @@ __attribute__((objc_root_class))
 @property(readonly) const char *fileSystemRepresentation;
 @end
 @interface NSNumber:NSObject
++(instancetype)numberWithBool:(BOOL)value;
 @property(readonly) NSInteger integerValue;
 @end
 @interface NSDictionary:NSObject
@@ -73,7 +74,10 @@ extern NSArray* NSSearchPathForDirectoriesInDomains(NSUInteger,NSUInteger,BOOL);
 @interface NSError:NSObject
 @property(readonly) NSInteger code;
 @end
+extern NSString *const NSURLIsExcludedFromBackupKey;
 @interface NSURL:NSObject
++(instancetype)fileURLWithPath:(NSString*)path;
+-(BOOL)setResourceValue:(id)value forKey:(NSString*)key error:(NSError**)err;
 +(instancetype)URLWithString:(NSString*)url;
 @property(readonly) NSString *scheme,*host,*path,*query,*absoluteString;
 @property(readonly) NSNumber *port;

@@ -33,6 +33,7 @@ const assets={
  '/assets/landscape.webp':['image/webp','view/hills.webp'],
  '/assets/phone.png':['image/png','downloads/qr.png'],
  '/assets/dashboard.webp':['image/webp','downloads/preview.webp'],
+ '/iphone-070':['application/octet-stream','downloads/LessonLeaf-0.7.0-iPhone.ipa',true],
  '/iphone-060':['application/octet-stream','downloads/LessonLeaf-0.6.0-iPhone.ipa',true],
  '/mac-040':['application/zip','downloads/LessonLeaf-0.4.0-Mac.zip',true],
  '/mac':['application/zip','downloads/LessonLeaf-0.3-Mac.zip',true],

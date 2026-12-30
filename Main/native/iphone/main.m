@@ -13,6 +13,12 @@
 
 #import "../apple/Device.h"
 static NSString *const LLHome=@"https://lessonleaf-study-4r8k.workspace-739348.chatgpt.site/phone/app";
+@interface LLRoot : UIViewController
+@end
+@implementation LLRoot
+- (BOOL)prefersStatusBarHidden {return YES;}
+- (BOOL)prefersHomeIndicatorAutoHidden {return YES;}
+@end
 @interface LLStudySceneDelegate : UIResponder <UIWindowSceneDelegate,WKNavigationDelegate,WKScriptMessageHandler>
 @property (strong, nonatomic) UIWindow *window;
 @property(strong,nonatomic) LLDevice *device;
@@ -37,7 +43,7 @@ static void LLExternal(NSURL *url){
     if (![scene isKindOfClass:[UIWindowScene class]])return;
     UIWindow *window=[[UIWindow alloc] initWithWindowScene:(UIWindowScene *)scene];
     self.window=window;
-    UIViewController *root=[[UIViewController alloc] init];
+    UIViewController *root=[[LLRoot alloc] init];
     window.rootViewController=root;
     root.view.backgroundColor=UIColor.blackColor;
     [window makeKeyAndVisible];
@@ -48,6 +54,7 @@ static void LLExternal(NSURL *url){
     config.websiteDataStore=WKWebsiteDataStore.defaultDataStore;
     config.allowsInlineMediaPlayback=YES;
     [config.userContentController addScriptMessageHandler:device name:@"leafDevice"];
+    [config.userContentController addScriptMessageHandler:device name:@"leafEdge"];
 #ifdef LL_FOCUS_ENABLED
     [config.userContentController addScriptMessageHandler:self name:@"leafFocus"];
 #endif
@@ -112,6 +119,7 @@ static void LLExternal(NSURL *url){
 - (void)sceneDidDisconnect:(UIScene *)scene {
     [self.device dismiss];
     [self.reader.configuration.userContentController removeScriptMessageHandlerForName:@"leafDevice"];
+    [self.reader.configuration.userContentController removeScriptMessageHandlerForName:@"leafEdge"];
 #ifdef LL_FOCUS_ENABLED
     [self.reader.configuration.userContentController removeScriptMessageHandlerForName:@"leafFocus"];
     [LLScreenTime reset];

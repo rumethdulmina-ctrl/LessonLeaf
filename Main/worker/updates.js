@@ -20,7 +20,7 @@ async function changeSettings(db,owner,input){
  return reply({preferences:await settingsFor(db,owner)})
 }
 const requestId=id=>typeof id==='string'&&/^[a-f0-9-]{36}$/.test(id)
-const requestFields='id,detail,created,status,answer,answered'
+const requestFields='id,detail,created,status,answer,answered,EXISTS(SELECT 1 FROM review_images WHERE request_id=improvements.id) AS attached'
 async function inbox(db,owner,input){
  if(input){
   const {id,detail,op}=input
@@ -28,11 +28,26 @@ async function inbox(db,owner,input){
   if(op==='withdraw'){
    if((await db.prepare("DELETE FROM improvements WHERE owner=? AND id=? AND status='pending'").bind(owner,id).run()).meta.changes!==1)return conflict()
   }else if(op==='send'&&validText(detail,1500)&&detail.trim()){
+   let jpeg=''
+   if(input.screenshot!==undefined){
+    const src=input.screenshot
+    const invalid=()=>reply({message:'Choose a smaller screenshot and try again.'},400)
+    if(typeof src!=='string'||src.length>190023||!src.startsWith('data:image/jpeg;base64,'))return invalid()
+    jpeg=src.slice(23)
+    try{
+     const bytes=atob(jpeg)
+     if(!bytes.startsWith('\xff\xd8\xff')||!bytes.endsWith('\xff\xd9')||jpeg!==btoa(bytes))return invalid()
+    }catch{return invalid()}
+   }
    const result=await db.prepare('INSERT INTO improvements (owner,id,detail,created,review_key) SELECT ?,?,?,?,lower(hex(randomblob(32))) WHERE (SELECT count(*) FROM improvements WHERE owner=? AND created>?)<12 ON CONFLICT(id) DO NOTHING').bind(owner,id,detail.trim(),Date.now(),owner,Date.now()-86400000).run()
    if(!result.meta.changes){
     const duplicate=(await db.prepare('SELECT detail FROM improvements WHERE owner=? AND id=?').bind(owner,id).all()).results[0]
     if(!duplicate)return reply({message:'Try again later or withdraw a pending idea.'},429)
     if(duplicate.detail!==detail.trim())return conflict()
+   }
+   if(jpeg){
+    await db.prepare(`INSERT INTO review_images(request_id,jpeg) SELECT id,? FROM improvements
+     WHERE id=? AND owner=? AND status='pending' ON CONFLICT(request_id) DO NOTHING`).bind(jpeg,id,owner).run()
    }
   }else return reply({},400)
  }
@@ -51,6 +66,14 @@ async function review(db,input){
  if(probe&&op==='cleanup'){
   const result=await db.prepare("DELETE FROM improvements WHERE owner=? AND id=? AND status='reviewed' AND review_key=?").bind(probeOwner,id,replyKey).run()
   return result.meta.changes===1?reply({ok:true}):reply({},403)
+ }
+ if(op==='screenshot'&&!probe){
+  const file=(await db.prepare(`SELECT jpeg FROM review_images JOIN improvements ON request_id=id
+    WHERE id=? AND status='pending' AND review_key=?`).bind(id,replyKey).all()).results[0]
+  if(!file)return reply({},403)
+  return new Response(Uint8Array.from(atob(file.jpeg),c=>c.charCodeAt(0)),{headers:{
+   'Content-Type':'image/jpeg','Content-Disposition':'attachment; filename="screenshot.jpg"',
+   'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}})
  }
  if(op!=='reply'||!['reviewed','updated','clarify'].includes(status)||!validText(answer,2000)||!answer.trim())return reply({},403)
  const result=await db.prepare("UPDATE improvements SET status=?,answer=?,answered=?,review_key=? WHERE id=? AND status='pending' AND review_key=? AND (owner=? OR id<>?)").bind(status,answer.trim(),Date.now(),probe?replyKey:null,id,replyKey,probeOwner,probeId).run()

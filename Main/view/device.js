@@ -37,10 +37,11 @@ function restoredConnection(){
  if(phoneClient)deviceStore.notify(prefs.theme==='light'?'light':'dark')
  deviceLive=true
 }
-async function showDeviceView(){
+async function showDeviceView(early=false){
  if(!deviceStarted||deviceRevoked||deviceLive||deviceStore.backed()||box.open)return
  const savedCopy=await deviceStore.read()
  if(deviceLive||deviceRevoked||box.open||deviceView||finderOpen||writing)return
+ if(early&&!savedCopy){setTimeout(()=>showDeviceView(),700);return}
  if(savedCopy&&savedCopy.scope!==libraryScope)return
  deviceView=localReader(savedCopy,()=>readerCourses(syllabus,siLabels,savedCopy?.si))
  revealLibrary()
