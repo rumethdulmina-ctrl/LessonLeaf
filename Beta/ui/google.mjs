@@ -18,7 +18,7 @@ export async function connect(start,error){
    await start(async force=>{
     if(auth.currentUser?.uid!==user.uid)throw Error('Please sign in again.')
     return user.getIdToken(force)
-   },async()=>{leaving=true;try{await signOut(auth)}catch(e){leaving=false;throw e}})
+   },async()=>{leaving=true;try{await signOut(auth)}catch(e){leaving=false;throw e}},user.email)
    opened=true
    onAuthStateChanged(auth,current=>{if(!leaving&&current?.uid!==user.uid)location.reload()})
   }catch(e){

@@ -1,5 +1,6 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
 [build]
-  command = "npm run build"
+  command = "npm run build && node scripts/check-public.mjs"
   publish = "dist"
   functions = "netlify/functions"
 [build.environment]

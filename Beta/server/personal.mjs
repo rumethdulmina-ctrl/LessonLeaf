@@ -47,7 +47,7 @@ function snapshot(doc,id){
  return {id,exists:!!doc,data:()=>fields,get:k=>fields?.[k]}
 }
 export function personalStore(projectId){
- const emulator=['demo-leaf-solo','demo-leaf-community'].includes(projectId)&&process.env.FIRESTORE_EMULATOR_HOST==='127.0.0.1:8798'
+ const emulator=['demo-leaf-solo','demo-leaf-community','demo-leaf-copy'].includes(projectId)&&process.env.FIRESTORE_EMULATOR_HOST==='127.0.0.1:8798'
  check(emulator||(/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(projectId)&&!projectId.startsWith('demo-')))
  const base='projects/'+projectId+'/databases/(default)/documents'
  const url=(emulator?'http://127.0.0.1:8798':'https://firestore.googleapis.com')+'/v1/'+base
@@ -188,7 +188,12 @@ export function personalStore(projectId){
     }
    }
   }
-  const db={personal:true,community:false,ready,runTransaction,collection}
+  const firstRecording={query:async transaction=>{
+   const data=success(await send(root+':runQuery',{structuredQuery:{from:[{collectionId:'betaLibrary'}],limit:1},transaction}))
+   check(Array.isArray(data)&&data.length>0&&!data.some(r=>r.error),503)
+   return {size:data.filter(r=>r.document).length}
+  }}
+  const db={personal:true,community:false,ready,runTransaction,collection,firstRecording}
   return db
  }
 }

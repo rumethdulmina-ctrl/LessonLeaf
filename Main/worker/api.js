@@ -29,6 +29,7 @@ export default {async fetch(req,env){
     return new Response(req.method==='HEAD'?null:isJSON?classData:classPage,{headers})
   }
   const owner=req.headers.get('oai-authenticated-user-id')
+  if(path==='/transfer')return personalDownload(req,env,owner)
   const canReview=!!owner&&!!env.LESSONLEAF_REVIEW_OWNER
   if(releaseNotes.some(r=>path==='/release/'+r.version+'.js')){
     if(!owner)return reply({},401)

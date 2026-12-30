@@ -1,3 +1,4 @@
+import {restorePersonal} from './portable.mjs'
 import {communityRules} from './rules.mjs'
 import {privateRules} from './personal.mjs'
 import {createHash} from 'node:crypto'
@@ -6,7 +7,7 @@ import {libraryAction,RequestError,check} from './library.mjs'
 import {chat} from './chat.mjs'
 
 export const keyFor=uid=>createHash('sha256').update('LessonLeaf/beta/'+uid).digest('hex')
-const actions=new Set(['recordings','preferences','requests','profile','plan','video','discover','chat','study','session','personal-folder'])
+const actions=new Set(['transfer','recordings','preferences','requests','profile','plan','video','discover','chat','study','session','personal-folder'])
 export function createApi({db:adminDb,auth,emails,personalStore,projectId,youtubeKey='',clientId=''}){
  return async function api(req){
   try{
@@ -35,7 +36,7 @@ export function createApi({db:adminDb,auth,emails,personalStore,projectId,youtub
    if(req.method==='POST'){
     check(req.headers.get('x-lessonleaf')==='1'&&req.headers.get('content-type')?.startsWith('application/json'),403)
     const raw=await req.text()
-    check(Buffer.byteLength(raw)<=100000,413)
+    check(Buffer.byteLength(raw)<=(url.pathname==='/api/transfer'?4000000:100000),413)
     try{input=JSON.parse(raw)}catch{throw new RequestError(400,'Invalid request.')}
     check(input&&typeof input==='object'&&!Array.isArray(input))
    }
@@ -47,6 +48,11 @@ export function createApi({db:adminDb,auth,emails,personalStore,projectId,youtub
     }
     if(url.pathname==='/api/chat')check(db.community,404)
     if(url.pathname==='/api/study'&&input?.op==='visibility')check(db.community,403)
+   }
+   if(url.pathname==='/api/transfer'){
+    check(req.method==='POST'&&!!input,405)
+    check(!!db.personal,403)
+    return reply(await restorePersonal(db,key,input))
    }
    const env={YOUTUBE_API_KEY:youtubeKey}
    if(url.pathname==='/api/chat')return reply(await chat(db,key,url,input))

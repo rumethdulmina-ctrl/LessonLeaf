@@ -1,5 +1,9 @@
 [
   {
+    "version": "0.15.1",
+    "summary": "Copy your original study library into an empty Google library. Review the destination and recording count before saving. Your original stays in place."
+  },
+  {
     "version": "0.15.0",
     "summary": "Improved phone player. Turn your phone sideways for a wider view, minimize from full screen or take a timestamped note. On iPhone, turn off Portrait Orientation Lock first."
   },

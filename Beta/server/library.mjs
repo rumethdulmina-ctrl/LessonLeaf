@@ -24,9 +24,15 @@ function periodStart(period,today){
  const date=new Date(today*day)
  return {today,week:today-(date.getUTCDay()+6)%7,month:today-date.getUTCDate()+1,year:Date.UTC(date.getUTCFullYear(),0,1)/day}[period]
 }
+function privateHistory(s){
+ const entries={...s.importedHistory}
+ for(const [d,n] of Object.entries(s.history))entries[d]=Math.min(day,(entries[d]||0)+n)
+ return entries
+}
 function report(s){
+ const history=privateHistory(s)
  const today=localDay(Date.now()),monday=periodStart('week',today)
- return {index:today-monday,monday,days:Array.from({length:7},(_,i)=>Math.floor((s.history[monday+i]||0)/1000))}
+ return {index:today-monday,monday,days:Array.from({length:7},(_,i)=>Math.floor((history[monday+i]||0)/1000))}
 }
 // Treat elapsed playback as a claim. Enforce elapsed wall time, ordering,
 // single session, day boundary and overlap caps inside a transaction.

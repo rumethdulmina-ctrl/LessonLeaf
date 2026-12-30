@@ -1,18 +1,23 @@
-# LessonLeaf recovery project
+# LessonLeaf
 
-This is a private development backup for the owner. It contains two separate dashboards, their server code, database definitions, native launcher sources, released installation files, the public class catalogue and automated tests. Keep the repository private. Never use the repository root as a public website.
+[Get the apps](https://lessonleaf-google-beta.netlify.app/downloads) · [Open a demo](https://lessonleaf-google-beta.netlify.app/app?demo=1) · [Export my original library](https://lessonleaf-study-4r8k.workspace-739348.chatgpt.site/transfer)
+
+This repository contains the original application and its independent Netlify and Firebase edition, including both dashboards, server code, database definitions, native launcher sources, published installers, the public class catalogue and automated tests. Keep personal exports, database snapshots, account credentials and signing keys outside the repository.
 
 | Folder | Contents |
 | --- | --- |
 | Main | Original Sites dashboard 0.15.0, Worker, D1 migrations, native apps and published downloads |
-| Beta | Independent Netlify and Firebase dashboard 0.15.0 build, server and functions, launchers 0.14.0 and migration rehearsals |
+| Beta | Independent Netlify and Firebase dashboard 0.15.1 build, server and functions, launchers 0.14.0 and migration rehearsals |
 | Netlify-package | Optional reduced dependency manifests for staging the public build. The full project uses the manifests inside Beta. |
 
-The original service ran commit `f6cc58ae3251fd8c01624931cea5e72118749d75` at backup time. The beta's last confirmed online release was 0.14.1. Both source trees here include 0.15.0. Do not redirect original users to the beta. No real accounts have been mapped or moved.
+## Publish the beta from GitHub
 
-## Keep an independent copy
+1. In the [existing Netlify project](https://app.netlify.com/projects/lessonleaf-google-beta/configuration/deploys#continuous-deployment), open **Continuous deployment → Link repository**. Select the GitHub repository `rumethdulmina-ctrl/LessonLeaf` and branch `main`. If the project is already linked, check the repository and branch.
+2. Use the root `netlify.toml`. Netlify builds from `Beta`, publishes only its `dist` directory and bundles `netlify/functions`. Keep the existing Firebase settings for builds and functions. See [Firebase access](Beta/README.md#firebase-access). Never publish the repository root or drag the source archive into a static site.
+3. Check the deploy log for a successful package and public file check. On [Downloads](https://lessonleaf-google-beta.netlify.app/downloads) verify **Dashboard 0.15.1** and all eight package links. Check that the [app](https://lessonleaf-google-beta.netlify.app/app) asks for Google sign-in and test the [Firebase connection](https://lessonleaf-google-beta.netlify.app/app?setup=1). Restore the previous successful Netlify deploy if any check fails.
+4. Once deployed, follow the [personal copy instructions](Beta/README.md#copy-a-personal-library). Each user chooses whether to import a file. The original service remains independent. No deployment transfers live data or changes the original login.
 
-This repository starts with a clean commit that omits the original deployment identifier, private invite examples and historical metadata. In GitHub Desktop, choose **File → Add Local Repository**, select the extracted LessonLeaf directory, then **Publish repository**. Leave **Keep this code private** selected and check the account before publishing. If extraction omitted the hidden Git folder, use the separate portable Git bundle with `git clone LessonLeaf.bundle LessonLeaf`. Store the encrypted recovery archive separately from the repository. Keep its recovery key in a password manager or separate offline vault.
+The original application includes a signed-in export page added after the initial 0.15.0 snapshot. A GitHub ZIP contains source and installers. It does not contain a live database, signing identities or project secrets. Keep encrypted recovery files and their keys in separate secure storage.
 
 ## Rebuild from source
 
@@ -23,6 +28,7 @@ cd Main
 npm run build
 npm run validate
 node scripts/test.mjs
+node scripts/portable-test.mjs
 node scripts/devices.mjs
 node scripts/community.mjs
 node scripts/discovery.mjs
@@ -33,8 +39,11 @@ python3 recover_database.py --self-test
 cd Beta
 npm ci
 LEAF_PUBLIC_BUILD=1 npm run build
+node scripts/check-public.mjs
 npm run check
 ```
+
+For an end-to-end test, start the local emulators with `npm run emulators` in Beta after the above checks. In a second terminal at the repository root run `FIRESTORE_EMULATOR_HOST=127.0.0.1:8798 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9198 GCLOUD_PROJECT=demo-lessonleaf node --test transfer.test.mjs`. This uses synthetic accounts and an in-memory database.
 
 The root tests simulate YouTube in a DOM and exercise installation, landscape transitions, seeking, mini player and note retention with a synthetic database. Real devices and live video providers require separate validation.
 

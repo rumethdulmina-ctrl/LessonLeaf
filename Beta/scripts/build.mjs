@@ -20,6 +20,7 @@ copyFileSync('view/hills.webp','dist/assets/landscape.webp')
 copyFileSync('ui/icon.png','dist/app-icon.png')
 copyFileSync('ui/index.html','dist/index.html')
 copyFileSync('ui/login.js','dist/login.js')
+copyFileSync('ui/transfer.js','dist/transfer.js')
 const dataJs='const syllabus='+view('subjects.json')+';'
 const css=(...files)=>files.map(f=>view(f+'.css')).join('\n')
 const js=(...files)=>files.map(f=>view(f+'.js')).join('\n')
@@ -41,6 +42,7 @@ for(const layout of ['desktop','phone']){
 }
 put('release/'+version+'.js',js('study'))
 // Keep study tools available for previous dashboards until they reload.
+put('release/0.15.0.js',js('study'))
 put('release/0.14.1.js',js('study'))
 put('release/0.14.0.js',js('study'))
 put('recordings.html',view('directory.html').replace('%%libraryStyles%%',()=>css('folder','directory','player'))

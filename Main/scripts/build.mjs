@@ -48,4 +48,4 @@ const classPage=view('directory.html')
  .replace('%%libraryStyles%%',()=>view('folder.css')+view('directory.css')+view('player.css'))
  .replace('%%libraryScript%%',()=>['const syllabus='+view('subjects.json')+';',language,view('language.js'),view('directory.js')].join('\n'))
 const all={classData,classPage,studioScript:view('study.js'),page,downloadPage,files,phonePage,phoneFrame,welcome:view('welcome.html')}
-writeFileSync('dist/server/index.js',Object.entries(all).map(([k,v])=>'const '+k+'='+JSON.stringify(v)+';\n').join('')+[shared,read('worker/updates.js'),read('worker/study.js'),read('worker/chat.js'),read('worker/video.js'),read('worker/discovery.js'),read('worker/api.js')].join('\n'))
+writeFileSync('dist/server/index.js',Object.entries(all).map(([k,v])=>'const '+k+'='+JSON.stringify(v)+';\n').join('')+[shared,read('worker/updates.js'),read('worker/study.js'),read('worker/chat.js'),read('worker/video.js'),read('worker/discovery.js'),read('worker/portable.js'),read('worker/api.js')].join('\n'))

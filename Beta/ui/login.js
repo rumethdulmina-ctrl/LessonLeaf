@@ -1,6 +1,6 @@
 const status=document.getElementById('status')
 const show=message=>{status.textContent=message}
-async function start(token,logout){
+async function start(token,logout,account){
  const isSample=new URLSearchParams(location.search).has('demo')
  const auth=async force=>({Authorization:'Bearer '+await token(force)})
  let session={scope:'sample'}
@@ -28,6 +28,10 @@ async function start(token,logout){
   if(result.status===401)result=await send(true)
   if(result.status===401){await logout();location.replace('/'+layout)}
   return result
+ }
+ if(!isSample&&new URLSearchParams(location.search).get('transfer')==='1'){
+  const {transferPanel}=await import('/transfer.js')
+  return transferPanel({account,scope:session.scope,authorized,logout})
  }
  window.leafSession={personal:session.personal===true,name:window.testProfile,fetch:authorized,signOut:async()=>{await logout();location.replace('/'+layout)}}
  for(const [name,content] of [['leaf-google',session.clientId||''],['leaf-library',session.scope]]){
