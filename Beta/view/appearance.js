@@ -100,7 +100,7 @@ function appearance(){
   btn.disabled=true
   try{
    saved=demo?{rev:saved.rev+1,current:settings,previous:original,undo:true}:(await request({settings,rev:saved.rev,undo:false},'/api/preferences')).preferences
-   accepted=true;usePrefs(saved.current);prepared=false;opened.clear();box.close();render()
+   accepted=true;usePrefs(saved.current);cacheLibrary();prepared=false;opened.clear();box.close();render()
    say(demo?'Preview updated':'Appearance saved')
   }catch(e){$('lookError').textContent=e.message||'Please try again.'}
   finally{writing--;btn.disabled=false}

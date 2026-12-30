@@ -63,7 +63,7 @@ function sidebar(){
  $('side').innerHTML=`<div class="brand">${logo}LessonLeaf <small class=badgeBeta>Beta</small></div><nav>${tabs.map((t,i)=>`<button class="${mode===i&&sub<0?'active':''}" onclick="navigate(${i})">${icon(navIcons[i],20)}${t}${i===1?'<em>'+num+'</em>':''}</button>`).join('')}${studyShortcuts()}</nav>
  <h3>SUBJECTS</h3><nav>${subjectOrder().map(i=>`<button class="${sub===i?'active':''}" onclick="navigate(0,${i})"><span style="color:${['#7be1b3','#c1acff','#ffbe79','#91d0ff'][i%4]}">${icon(symbols[i],20)}</span>${lessonLabel(subjects[i])}</button>`).join('')}</nav>
   <div class=vine>${frond()}</div>
- ${ready?languageButtons()+themeButton()+appearanceButton():''}
+ ${ready?languageButtons()+themeButton()+appearanceButton()+offlineControl():''}
  <button class="switch" onclick="menu(false);showUpdates()">${icon('refresh-cw',17)} Dashboard updates</button>
  <a class="getapp" href="/downloads" target="_blank" rel="noopener">${icon('download',17)} Download apps</a>
  <a class="getapp" href="/recordings" target="_blank" rel="noopener">${icon('library-big',17)} Class library</a>
@@ -203,11 +203,11 @@ function showSync(value){if(phoneClient)return phoneSync(value);if($('sync')&&!d
 async function request(input,path='/api/recordings',signal){
  const scope=libraryScope?{'X-LessonLeaf-Library':libraryScope}:{}
  const r=await window.leafSession.fetch(path,input?{method:'POST',keepalive:path==='/api/recordings'||path==='/api/study',headers:{...scope,'Content-Type':'application/json','X-LessonLeaf':'1'},body:JSON.stringify(input)}:{cache:'no-store',headers:scope,signal})
- if(r.status===401&&libraryScope){location.reload();throw Error('Please sign back in.')}
+ if(r.status===401&&libraryScope){await clearPrivateView();location.reload();throw Error('Please sign back in.')}
  if(r.headers.get('content-type')?.includes('application/json')){
  let data=await r.json()
  if(r.ok)return data
- if(data.code==='ACCOUNT_CHANGED'){location.reload();throw Error('Account changed.')}
+ if(data.code==='ACCOUNT_CHANGED'){await clearPrivateView();location.reload();throw Error('Account changed.')}
  throw Error(data.message||'Changes were not saved. Try again.')
  }
  throw Error('Check your connection and sign in again.')
@@ -238,11 +238,13 @@ function applyDraftTopic(){
  if(!profile.ids.includes(s)){say('Choose '+lessonLabel(subjects[s])+' in My subjects to add this recording.');return}
  edit('','',{s,unit:unitName(row,u),lesson:row[l+1]})
 }
-// Page memory only. Never persist a private library or reuse it after sign-out.
+// Revision tracking stays in memory. The read-only snapshot is separate.
 let lastLibrary=null
 async function pull(){
  if(demo||writing||box.open||finderOpen||phoneClient&&offlinePhone)return
  const start=++serial
+ const controller=typeof AbortController!=='undefined'?new AbortController():null
+ const deadline=controller?setTimeout(()=>controller.abort(),10000):null
  try{
   const prior=lastLibrary&&Date.now()-lastLibrary.loaded<900000?lastLibrary:null
   const endpoint=prior?'/api/recordings?since='+encodeURIComponent(prior.revision):'/api/recordings'
@@ -268,7 +270,10 @@ async function pull(){
   const selectedItems=items.filter(x=>profile.ids.includes(x.s))
   const revisions=new Map(db.map(item=>[item.id,item.rev]))
   if(!ready&&!demo)rememberBlack(prefs.theme==='oled')
-  if(!ready||folderChanged||changed||reportChanged||coursesChanged||selectedItems.length!==db.length||selectedItems.some(x=>revisions.get(x.id)!==x.rev)){db=selectedItems;ready=true;render()}
+  const refresh=!ready||folderChanged||changed||reportChanged||coursesChanged||selectedItems.length!==db.length||selectedItems.some(x=>revisions.get(x.id)!==x.rev)
+  if(refresh){db=selectedItems;ready=true;render()}
+  if(refresh||!deviceLive)cacheLibrary()
+  restoredConnection()
   releasePrompt()
   showSync('Synced')
   prepareResume()
@@ -276,10 +281,11 @@ async function pull(){
   openRequestedFolder()
   if(!phoneClient||mobileReady)launchShortcut()
  }catch(e){
-  showSync('Sync unavailable')
+  if(start!==serial)return
+  showSync('Sync unavailable');deviceLost()
   if(phoneClient){if(!ready)phoneError();return}
-  if(!ready)$('lists').innerHTML='<div class="blank"><h2>Couldn’t load your library</h2><p>'+esc(e.message)+'</p><button class=minor onclick="location.reload()">Try again</button> <a target="_top" href="/" onclick="event.preventDefault();window.leafSession.signOut()">Sign in with Google</a></div>'
- }
+  if(!ready&&!deviceStarted)$('lists').innerHTML='<div class="blank"><h2>Couldn’t load your library</h2><p>'+esc(e.message)+'</p><button class=minor onclick="location.reload()">Try again</button> <a target="_top" href="/" onclick="event.preventDefault();window.leafSession.signOut()">Sign in with Google</a></div>'
+ }finally{if(deadline)clearTimeout(deadline)}
 }
 async function commit(x,remove=false){
  if(writing)return false
@@ -300,6 +306,7 @@ async function commit(x,remove=false){
   const i=db.findIndex(a=>a.id===x.id)
   if(i>=0)db.splice(i,1)
   if(!remove)db.unshift(copy)
+  cacheLibrary()
   // Progress writes must not rebuild the dashboard behind the player.
   if(editor&&box.open&&editor.id===x.id)viewerDirty=true
   else render()
@@ -556,15 +563,8 @@ window.addEventListener('message',e=>{
  const v=event?.info
  if(v&&typeof v==='object')playerReading(v.duration,v.currentTime,v.playerState,v.playbackRate||currentPlayer?.getPlaybackRate?.())
 })
-// No artificial hold on the opening screen. Show a way back if a
-// connection stalls before the first library response.
-const launchTimer=setTimeout(()=>{
- const retry=$('launchRetry')
- if(retry&&!$('launch').hidden){
-  $('loadingText').textContent='Still connecting to your library…'
-  retry.hidden=false
- }
-},8000)
+// Startup falls through to the on-device library on slow connections.
+const launchTimer=setTimeout(()=>showDeviceView(),550)
 function revealLibrary(){
  const start=$('launch')
  if(!start||start.hidden||start.inert)return
@@ -588,4 +588,5 @@ if(demo&&new URLSearchParams(location.search).get('panel')==='rankings'){
 }
 loadStudyLang()
 launchAppearance()
+startDevice()
 if(phoneClient)phoneBoot();else boot().finally(revealLibrary)

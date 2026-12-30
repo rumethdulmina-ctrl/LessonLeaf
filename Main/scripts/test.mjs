@@ -65,7 +65,7 @@ assert(downloadHtml.indexOf('href="/iphone-test"')<downloadHtml.indexOf('href="/
 assert(downloadHtml.indexOf('href="/iphone-032"')<downloadHtml.indexOf('href="/iphone-test"'))
 assert(downloadHtml.includes('id="reportHelp"'))
 assert(downloadHtml.indexOf('href="/iphone-050"')<downloadHtml.indexOf('href="/iphone-032"'))
-for(const [path,file] of [['/focus-extension','LessonLeaf-Focus-0.6.zip'],['/windows','LessonLeaf-0.5.0-Windows-Setup.exe'],['/android','LessonLeaf-0.5.0-Android.apk'],['/linux','LessonLeaf-0.5.0-Linux-all.deb'],['/linux-portable','LessonLeaf-0.5.0-Linux.tar.gz'],['/iphone-051','LessonLeaf-0.5.1-iPhone.ipa'],['/iphone-050','LessonLeaf-0.5.0-iPhone.ipa'],['/iphone-032','LessonLeaf-0.3.2-iPhone.ipa'],['/mac','LessonLeaf-0.3-Mac.zip'],['/iphone-test','LessonLeaf-0.3.1-iPhone-LaunchCheck.ipa'],['/iphone','LessonLeaf-0.3-iPhone.ipa'],['/xcode','LessonLeaf-0.3-Xcode.zip']]){
+for(const [path,file] of [['/focus-extension','LessonLeaf-Focus-0.6.zip'],['/windows','LessonLeaf-0.5.0-Windows-Setup.exe'],['/android','LessonLeaf-0.5.0-Android.apk'],['/linux','LessonLeaf-0.5.0-Linux-all.deb'],['/linux-portable','LessonLeaf-0.5.0-Linux.tar.gz'],['/iphone-060','LessonLeaf-0.6.0-iPhone.ipa'],['/mac-040','LessonLeaf-0.4.0-Mac.zip'],['/iphone-051','LessonLeaf-0.5.1-iPhone.ipa'],['/iphone-050','LessonLeaf-0.5.0-iPhone.ipa'],['/iphone-032','LessonLeaf-0.3.2-iPhone.ipa'],['/mac','LessonLeaf-0.3-Mac.zip'],['/iphone-test','LessonLeaf-0.3.1-iPhone-LaunchCheck.ipa'],['/iphone','LessonLeaf-0.3-iPhone.ipa'],['/xcode','LessonLeaf-0.3-Xcode.zip']]){
  assert(downloadHtml.includes('href="'+path+'" download="'+file+'"'))
  const res=await getFile(path)
  assert.equal(res.status,200)
@@ -174,10 +174,19 @@ assert.equal(await analyze('<html>unrelated</html>'),'')
 assert(local('copySummary').hidden)
 console.log('PASS: on-device report handling, matched native frames, private field filtering, invalid file handling')
 
+const deviceWorker=await getFile('/lessonleaf-sw.js',false)
+assert.match(deviceWorker.headers.get('Content-Type'),/javascript/)
+assert.equal(deviceWorker.headers.get('Service-Worker-Allowed'),'/')
+new Script(await deviceWorker.text())
+const localPage=await (await getFile('/library-offline.html',false)).text()
+assert(localPage.includes('data-leaf-reader=')&&!localPage.includes('name="leaf-library"'))
+new Script(localPage.split('<script>')[1].split('</script>')[0])
+await api('/api/connected',null,null,401)
+assert.equal((await api('/api/connected','a')).scope,html.match(/name="leaf-library" content="([^"]+)"/)[1])
 const phoneUI=await (await getFile('/phone')).text()
 const lightShell=await (await getFile('/phone/app')).text()
 for(const template of [phoneUI,lightShell,html]){
- assert(template.includes('id="launchRetry"')&&template.includes('prefers-reduced-motion'))
+ assert(!template.includes('id="launchRetry"')&&template.includes('id="launch"')&&template.includes('prefers-reduced-motion'))
  assert(template.includes('/assets/study.ttf')&&template.includes('/assets/landscape.webp'))
  assert(!template.includes('data:font/ttf;base64,'))
 }

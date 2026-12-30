@@ -28,7 +28,7 @@ function releasePrompt(){
  }
  if(!toolsFailed&&(releaseInstalled||demo)&&!fetchingTools&&!toolsReady&&ready&&document.createElement)downloadTools(false)
  if(releaseInstalled||snoozed||demo){bar.innerHTML='';return}
- bar.innerHTML=`<div role="status" class="release"><div>${icon('download',19)}</div><div><b>Update available · LessonLeaf ${dashboardVersion}</b><small>${toolsFailed?'Install failed. Check your connection and retry.':esc(releaseNotes[0].summary)}</small></div><button class="primary" onclick="downloadTools(true)" ${fetchingTools?'disabled':''}>${fetchingTools?'Installing…':toolsFailed?'Retry install':'Install update'}</button><button class="later" onclick="snoozed=true;releasePrompt()">Later</button></div>`
+ bar.innerHTML=`<div role="status" class="release"><div>${icon('download',19)}</div><div><b>Update available · LessonLeaf ${dashboardVersion}</b><small>${toolsFailed?'Install failed. Check your connection and retry.':esc(releaseNotes[0].summary)} <a href="/downloads" target="_blank" rel="noopener">iPhone &amp; Mac app updates</a></small></div><button class="primary" onclick="downloadTools(true)" ${fetchingTools?'disabled':''}>${fetchingTools?'Installing…':toolsFailed?'Retry install':'Install update'}</button><button class="later" onclick="snoozed=true;releasePrompt()">Later</button></div>`
 }
 // Keep tools discoverable even when a release notice has been dismissed.
 function studyShortcuts(phone=false){

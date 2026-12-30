@@ -41,7 +41,7 @@ async function start(token,logout,account){
  document.getElementById('gateCSS').remove()
  const script=document.createElement('script')
  script.src='/assets/'+layout+'.js'
- script.onerror=()=>{document.getElementById('loadingText').textContent='Check your connection and try again.';document.getElementById('launchRetry').hidden=false}
+ script.onerror=()=>location.replace('/library-offline.html')
  document.body.append(script)
 }
 try{

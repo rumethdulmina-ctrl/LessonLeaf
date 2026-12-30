@@ -1,8 +1,8 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sign in · LessonLeaf</title><meta name="theme-color" content="#f3f7f5"><link rel="icon" href="/app-icon.png">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Sign in · LessonLeaf</title><meta name="theme-color" content="#f3f7f5"><link rel="icon" href="/app-icon.png">
 <style>
 @font-face{font-family:Leaf;src:url(/assets/study.ttf) format('truetype');font-weight:100 1000;font-display:swap}
 *{box-sizing:border-box}
-body{font:16px/1.52 Leaf,-apple-system,sans-serif;color:#153e35;background:#f3f7f5;min-height:100vh;min-height:100dvh;display:grid;place-items:center;margin:0;padding:26px 16px}
+body{font:16px/1.52 Leaf,-apple-system,sans-serif;color:#153e35;background:#f3f7f5;min-height:100vh;min-height:100dvh;display:grid;place-items:center;margin:0;padding:max(26px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(26px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 main{width:min(425px,100%);border-radius:28px;background:#fff;box-shadow:0 12px 55px #12382e12;border:1px solid #dfe9e3;overflow:hidden}
 .art{height:clamp(105px,23vh,177px);background:#d3ecd9 url('/assets/landscape.webp') 82% center/cover}
 section{padding:0 clamp(21px,6vw,34px) 32px}
@@ -41,4 +41,7 @@ a:focus-visible{outline:3px solid #58b489;outline-offset:4px}
 <h1>%%heading%%</h1><p>%%purpose%%</p>
 <a target="_top" href="/signin-with-chatgpt?return_to=%%path%%">Continue with ChatGPT</a>
 <small><a style="background:transparent;color:inherit;padding:0;text-decoration:underline" href="/downloads">Download the apps without signing in</a></small>
-</section></main></body></html>
+</section></main><script>
+try{localStorage.removeItem('lessonleaf.active.v1');indexedDB.deleteDatabase('LessonLeaf-Device')}catch{}
+try{window.webkit?.messageHandlers?.leafDevice?.postMessage('login')}catch{}
+</script></body></html>

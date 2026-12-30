@@ -18,8 +18,6 @@
 #launch b span,#launch a{color:#a0f3d6}
 #launch .dawnLine{width:108px;height:3px;background:#c3fff325;margin:24px 0 13px;border-radius:8px;overflow:hidden}
 #launch .dawnLine:after{content:"";background:#a1f7da;display:block;width:46%;height:100%;margin:auto;border-radius:8px}
-#launch #loadingText{color:#d6ebf0;font-size:14px;letter-spacing:.005em;text-shadow:0 1px 6px #0d283e}
-#launchRetry{color:white;background:#07273998;border:1px solid #cbfff557;min-height:44px;font:inherit;border-radius:25px;padding:8px 23px;margin-top:15px;cursor:pointer}
 @media(prefers-reduced-motion:no-preference){
  @keyframes dawnGlide{from{transform:translateX(-78%)}to{transform:translateX(78%)}}
  @keyframes dawnLight{from{opacity:.74;transform:translateY(4px) scale(.95)}to{opacity:1;transform:none}}
@@ -34,6 +32,13 @@
 }
 
 #launch .maker{display:block;font:500 12px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;letter-spacing:.025em;margin:8px 0 0;color:#c5dedf}
-#launch[data-oled=yes],body[data-oled=yes] #launch{background:#000}
-#launch[data-oled=yes] :is(.dawn),#launch[data-oled=yes]:before,#launch[data-oled=yes]:after,body[data-oled=yes] #launch .dawn{display:none}
-#launch[data-oled=yes] .dawnMark{filter:none}
+
+#launch .dawnMark{width:clamp(66px,20vmin,94px)}
+#launch .maker{color:#c6e4e0;font-size:13px;margin:6px 0 0}
+#launch .dawnLine{width:62px;margin-top:21px}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes growLeaf{from{transform:translateY(10px) scale(.84);opacity:.28}to{transform:none;opacity:1}}
+ @keyframes riseHills{from{transform:translateY(12%);opacity:.55}to{transform:none;opacity:1}}
+ #launch .dawnMark{animation:growLeaf .45s cubic-bezier(.22,.8,.36,1) both}
+ #launch .dawn{animation:riseHills .62s cubic-bezier(.22,.8,.36,1) both}
+}

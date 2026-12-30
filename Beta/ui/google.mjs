@@ -7,6 +7,7 @@ export async function connect(start,error){
   document.getElementById('intro').textContent='You can explore the sample library while we set up Google sign-in. Sample changes reset when you reload.'
   throw Error('Sign-in settings unavailable (HTTP '+config.status+'). Please retry.')
  }
+ const forget=()=>{try{localStorage.removeItem('lessonleaf.active.v1');indexedDB.deleteDatabase('LessonLeaf-Device')}catch{}}
  const auth=getAuth(initializeApp(web||await config.json()))
  const provider=new GoogleAuthProvider()
  provider.setCustomParameters({prompt:'select_account'})
@@ -18,11 +19,11 @@ export async function connect(start,error){
    await start(async force=>{
     if(auth.currentUser?.uid!==user.uid)throw Error('Please sign in again.')
     return user.getIdToken(force)
-   },async()=>{leaving=true;try{await signOut(auth)}catch(e){leaving=false;throw e}},user.email)
+   },async()=>{leaving=true;forget();try{await signOut(auth)}catch(e){leaving=false;throw e}},user.email)
    opened=true
-   onAuthStateChanged(auth,current=>{if(!leaving&&current?.uid!==user.uid)location.reload()})
+   onAuthStateChanged(auth,current=>{if(!leaving&&current?.uid!==user.uid){forget();location.reload()}})
   }catch(e){
-   await signOut(auth).catch(()=>{})
+   if(e.code==='auth/user-disabled'||e.code==='auth/user-token-expired'){forget();await signOut(auth).catch(()=>{})}
    error(e.message)
   }finally{if(!opened)button.disabled=false}
  }
@@ -39,5 +40,5 @@ export async function connect(start,error){
   }
  }
  if(auth.currentUser)await enter(auth.currentUser)
- else button.disabled=false
+ else {forget();button.disabled=false}
 }

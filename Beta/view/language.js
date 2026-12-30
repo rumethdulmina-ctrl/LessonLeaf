@@ -34,6 +34,7 @@ function languageButtons(){
 function studyLanguage(si,node){
  if(si===sinhala)return
  sinhala=si
+ if(typeof cacheLibrary==='function')cacheLibrary()
  try{localStorage.setItem(studyLangKey(),si?'si':'en')}catch{}
  document.body.dataset.syllabus=si?'si':'en'
  const inFinder=node.closest('#finder'),inSyllabus=node.closest('.catalog')

@@ -1,14 +1,22 @@
 # LessonLeaf
 
-[Get the apps](https://lessonleaf-google-beta.netlify.app/downloads) · [Open a demo](https://lessonleaf-google-beta.netlify.app/app?demo=1) · [Export my original library](https://lessonleaf-study-4r8k.workspace-739348.chatgpt.site/transfer)
+[Get the current apps](https://lessonleaf-study-4r8k.workspace-739348.chatgpt.site/downloads) · [Open a demo](https://lessonleaf-google-beta.netlify.app/app?demo=1) · [Export my original library](https://lessonleaf-study-4r8k.workspace-739348.chatgpt.site/transfer)
 
 This repository contains the original application and its independent Netlify and Firebase edition, including both dashboards, server code, database definitions, native launcher sources, published installers, the public class catalogue and automated tests. Keep personal exports, database snapshots, account credentials and signing keys outside the repository.
 
 | Folder | Contents |
 | --- | --- |
-| Main | Original Sites dashboard 0.15.2, Worker, D1 migrations, native apps and published downloads |
-| Beta | Independent Netlify and Firebase dashboard 0.15.2 build, server and functions, launchers 0.14.0 and migration rehearsals |
+| Main | Original Sites dashboard 0.16.0, Worker, D1 migrations, native apps and published downloads |
+| Beta | Independent Netlify and Firebase dashboard 0.16.0 build, server and functions, launchers 0.14.0 and migration rehearsals |
 | Netlify-package | Optional reduced dependency manifests for staging the public build. The full project uses the manifests inside Beta. |
+
+## Opening without signal
+
+Install iPhone 0.6.0 or Mac 0.4.0 from the original download site to replace the native startup screen. On Windows and Linux, use your usual launcher and browser profile. On Android, add the phone site to your Home Screen in Chrome. The original signed Android package is unchanged.
+
+Open online and sync once on each device. A local copy of titles, notes, bookmarks and watch positions can be read without a network connection. Playback, editing, chat and sync need connectivity. The reader closes automatically after the library reconnects. Files may be evicted if the device runs low on space. Sign out or disable Offline library before sharing an unlocked device. The cache is separate from your account backup and contains no credentials or downloaded video.
+
+See [Apple packaging](Main/native/apple/README.md) for release details. The Netlify build is separate and does not move any existing account data.
 
 ## Using the app
 

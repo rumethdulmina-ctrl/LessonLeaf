@@ -1,11 +1,13 @@
 // LessonLeaf for macOS. The signed-in dashboard is served by the same origin
 // on every device. No injected login script, credentials, or database key.
-#ifdef CROSS_INTERFACES
-#import "MacInterfaces.h"
+#ifdef LEAF_CROSS_BUILD
+#import "../apple/Interfaces.h"
 #else
 #import <Cocoa/Cocoa.h>
+#import <sys/stat.h>
 #import <WebKit/WebKit.h>
 #endif
+#import "../apple/Device.h"
 
 static NSString *const LibraryURL = @"https://lessonleaf-study-4r8k.workspace-739348.chatgpt.site/";
 
@@ -13,7 +15,7 @@ static NSString *const LibraryURL = @"https://lessonleaf-study-4r8k.workspace-73
 @property(nonatomic,strong) NSWindow *window;
 @property(nonatomic,strong) WKWebView *browser;
 @property(nonatomic,strong) NSWindow *popup;
-@property(nonatomic,assign) BOOL presentingError;
+@property(nonatomic,strong) LLDevice *device;
 @end
 
 static NSMenu *submenu(NSMenu *bar, NSString *name) {
@@ -109,7 +111,7 @@ static void separator(NSMenu *menu) {
     [web setUIDelegate:self];
     [web setAllowsBackForwardNavigationGestures:YES];
     [web setAutoresizingMask:NSViewWidthSizable | NSViewHeightSizable];
-    [w setContentView:web];
+    [w.contentView addSubview:web];
     [w makeFirstResponder:web];
     return web;
 }
@@ -123,7 +125,12 @@ static void separator(NSMenu *menu) {
     if ([[config preferences] respondsToSelector:@selector(setElementFullscreenEnabled:)]) {
         [[config preferences] setElementFullscreenEnabled:YES];
     }
+    self.device=[LLDevice new];
+    self.device.home=LibraryURL;
+    [config.userContentController addScriptMessageHandler:self.device name:@"leafDevice"];
     self.browser = [self installViewInWindow:self.window configuration:config];
+    self.device.web=self.browser;
+    [self.device show];
     [self.window makeKeyAndOrderFront:nil];
     [[NSApplication sharedApplication] activateIgnoringOtherApps:YES];
     [self home:nil];
@@ -178,13 +185,15 @@ static void separator(NSMenu *menu) {
 }
 
 - (void)webView:(WKWebView *)web didStartProvisionalNavigation:(WKNavigation *)navigation {
-    if (web==self.browser) [self.window setTitle:@"LessonLeaf — Connecting…"];
+    if(web==self.browser)self.device.loaded=self.device.connected=NO;
 }
 - (void)webView:(WKWebView *)web didCommitNavigation:(WKNavigation *)navigation {
     NSString *host = [[web URL] host];
     if (host) [[web window] setTitle:[@"LessonLeaf — " stringByAppendingString:host]];
 }
 - (void)webView:(WKWebView *)web didFinishNavigation:(WKNavigation *)navigation {
+    if(web==self.browser&&(!LLSite(web.URL)||[web.URL.query isEqualToString:@"demo=1"]||
+       (![web.URL.path isEqualToString:@"/"]&&![web.URL.path isEqualToString:@"/desktop"])))[self.device dismiss];
     if ([[[web URL] host] isEqualToString:[[NSURL URLWithString:LibraryURL] host]]) {
         [[web window] setTitle:[[[web URL] query] isEqualToString:@"demo=1"]?
              @"LessonLeaf — Sample library":@"LessonLeaf"];
@@ -230,29 +239,14 @@ static void separator(NSMenu *menu) {
 - (void)webViewDidClose:(WKWebView *)web {
     if (web!=self.browser && [web window]==self.popup) [self.popup close];
 }
-- (void)failure:(NSError *)error {
-    if ([error code]==-999 || self.presentingError) return;
-    self.presentingError=YES;
-    [self.window setTitle:@"LessonLeaf — Unable to connect"];
-    NSAlert *a=[NSAlert new];
-    [a setMessageText:@"Couldn’t load LessonLeaf"];
-    [a setInformativeText:[error localizedDescription] ?: @"Please check your internet connection, then try again."];
-    [a addButtonWithTitle:@"Try Again"];
-    [a addButtonWithTitle:@"Open in Browser"];
-    [a addButtonWithTitle:@"Cancel"];
-    NSInteger response=[a runModal];
-    self.presentingError=NO;
-    if (response==NSAlertFirstButtonReturn) [self home:nil];
-    if (response==NSAlertSecondButtonReturn) [self openBrowser:nil];
-}
 - (void)webView:(WKWebView *)web didFailNavigation:(WKNavigation *)n withError:(NSError *)error {
-    [self failure:error];
+    if(web==self.browser&&error.code!=-999)[self.device failed];
 }
 - (void)webView:(WKWebView *)web didFailProvisionalNavigation:(WKNavigation *)n withError:(NSError *)error {
-    [self failure:error];
+    if(web==self.browser&&error.code!=-999)[self.device failed];
 }
 - (void)webViewWebContentProcessDidTerminate:(WKWebView *)web {
-    if (web==self.browser) [self failure:nil];
+    if(web==self.browser){self.device.loaded=self.device.connected=NO;[self.device show];[self home:nil];}
 }
 @end
 

@@ -20,7 +20,7 @@ async function switchTheme(){
  usePrefs(settings)
  try{
   saved=demo?{rev:saved.rev+1,current:settings,previous:current,undo:true}:(await request(payload,'/api/preferences')).preferences
-  usePrefs(saved.current)
+  usePrefs(saved.current);cacheLibrary()
   if(phoneClient&&box.open)box.close()
   render()
  }catch{
@@ -254,7 +254,7 @@ async function confirmChange(){
  $('applyChange').disabled=true
  try{
   saved=demo?{rev:saved.rev+1,current:p.settings,previous:p.undo?null:prefs,undo:!p.undo}:(await request(p,'/api/preferences')).preferences
-  usePrefs(saved.current)
+  usePrefs(saved.current);cacheLibrary()
   prepared=false;opened.clear();render()
   if(box.open){box.close();box.innerHTML=''}
   say(p.undo?'Change undone':'Dashboard updated · Undo in Ask LessonLeaf')

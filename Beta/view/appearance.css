@@ -48,17 +48,17 @@ body.phone #studyStrip:has(button:nth-child(3):last-child){grid-template-columns
 .leafLogo{display:inline-flex;align-items:center}
 .leafLogo .appMark{max-height:34px;max-width:34px}
 body.phone[data-oled=yes],body[data-oled=yes]{
- --paper:#000;--panel:#000;--ink:#f6f6f8;--field:#0b0b0c;--hover:#161618;--text:#c1c1c7;--muted:#ababaf;
- --line:#29292e;--hair:var(--line);--rim:#313136;--shine:transparent;--glass:#000;--blur:#000;
+ --paper:#000;--panel:#12191d;--ink:#f7fafb;--field:#12191d;--hover:#1a262b;--text:#c6d6da;--muted:#afc2c7;
+ --line:#303c42;--hair:var(--line);--rim:#313136;--shine:transparent;--glass:#000;--blur:#000;
  --sky:#000;--depth:none;--lift:none;--cast:none;--soft:color-mix(in srgb,var(--green) 11%,black);
  background:#000!important;color-scheme:dark
 }
-body[data-oled=yes] :is(#side,#lists section,#lists .row,#phoneBar,#phoneTabs,#phonePage,.mobileLesson,.mobileRow,.groupRows,.tile,.card,.hero,.spot,.bar,.tools,.phoneFind,.segments,.phoneChips,.lookPreview,.release,.settingRows,.weekStrip,#launch,#box,#studio,#finder,.filmStage,.filmBody,.notePane,.transport){
+body[data-oled=yes] :is(#side,#phoneBar,#phonePage,.bar,.tools,.phoneChips,#box,#studio,#finder,.filmStage,.filmBody){
  background:#000!important;box-shadow:none!important
 }
 body[data-oled=yes] :is(.tile,.card,.groupRows,.hero,.spot,.lookPreview,.release,.settingRows,#side .switch,#phoneTabs,#lists section,.phoneFind,.segments,dialog){border:1px solid var(--line)}
-body[data-oled=yes] :is(.hero,.spot,.tile,.card,.lookPreview,#launch)::before,
-body[data-oled=yes] :is(.hero,.spot,.tile,.card,.lookPreview,#launch)::after{display:none}
+body[data-oled=yes] :is(.hero,.spot,.tile,.card,.lookPreview)::before,
+body[data-oled=yes] :is(.hero,.spot,.tile,.card,.lookPreview)::after{display:none}
 body[data-oled=yes] :is(#side nav button.active,#phoneTabs button[aria-current=page],.phoneChips button[aria-pressed=true]){background:var(--soft);color:var(--green)}
 body[data-oled=yes] :is(.tile,.card) :is(b,strong){color:var(--ink)}
 body[data-oled=yes] :is(.hero,.spot,.lookPreview) :is(small,.tag,.heroTag){color:var(--green)}
@@ -93,4 +93,77 @@ body #box.lookPanel{padding-bottom:0;scroll-padding-bottom:80px}
  #looks .tonePicker span{display:none}
  #looks .lookPreview b{font-size:13px;padding:9px}
  #looks .lookFoot button{padding-inline:8px;font-size:13px}
+}
+
+/* Extend the canvas through the system bars. Only touch targets are inset. */
+body.phone{min-height:100vh;min-height:100dvh;background-attachment:fixed;overscroll-behavior-x:none}
+.phone:not(.inApp) #leafPhone05{max-width:850px;padding-bottom:calc(90px + env(safe-area-inset-bottom));min-height:100dvh}
+.phone:not(.inApp) #phoneBar{padding-top:calc(8px + env(safe-area-inset-top));min-height:calc(56px + env(safe-area-inset-top))}
+.phone:not(.inApp) #phoneTabs{bottom:max(9px,env(safe-area-inset-bottom));left:50%;right:auto;transform:translateX(-50%)}
+.phone:not(.inApp) :is(#box,#finder,#studio):not(.theater,.miniDock){
+ max-height:calc(100dvh - env(safe-area-inset-top) - 8px);
+ max-width:calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right))
+}
+.phone:not(.inApp) #box.lookPanel{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px)}
+.phone:not(.inApp) #box:not(.miniDock,.theater) .fields{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+@media(orientation:landscape) and (max-height:540px){
+ .phone:not(.inApp) #leafPhone05{max-width:100%}
+ .phone:not(.inApp) #phoneTabs button{min-height:42px}
+ .phone:not(.inApp) #phoneTabs{padding-block:3px}
+}
+
+/* An OLED canvas with distinct controls and reading surfaces. */
+body[data-oled=yes] :is(#phoneTabs,.tile,.card,.groupRows,.mobileLesson,.mobileRow,.release,.settingRows,.weekStrip,#lists section,#lists .row,.lookPreview,.phoneFind,.segments,.notePane,.transport){
+ background:var(--panel)!important;color:var(--ink)
+}
+body[data-oled=yes] :is(.hero,.spot,#phonePage .hero,#continue .spot){
+ background:linear-gradient(85deg,#092822 0%,#0a3029eb 30%,#09282250),var(--mountain,linear-gradient(130deg,#10433e,#26756a)) center 65% / cover!important;
+ border-color:#295249;color:white
+}
+body[data-oled=yes] :is(.hero,.spot) :is(small,.tag,.heroTag){color:#e0fff5}
+body[data-oled=yes] :is(.heroTag,.tag){background:#104139!important}
+body[data-oled=yes] #phoneBar{background:#000e!important}
+@media(orientation:landscape) and (max-height:520px){
+ .phone #releaseBar .release{display:flex;gap:12px;align-items:center;padding:10px 14px}
+ .phone #releaseBar .release .primary{width:auto;flex:none;min-width:120px}
+ .phone #releaseBar .release>div{flex:1;min-width:0}
+ .phone #releaseBar .release>div:first-child{display:none}
+ .phone #releaseBar .release .later{flex:none}
+ .phone:not(.inApp) #phoneTabs{bottom:max(6px,env(safe-area-inset-bottom))}
+}
+
+/* Follow the window, including split-screen and rotation, without device lists. */
+body.phone[data-oled=yes] #phoneBar{
+ background:linear-gradient(155deg,#112b29f5 0%,#0d191ded 62%,#101c20f0)!important;
+ border-bottom:1px solid #213236
+}
+body.phone[data-oled=yes] #phoneTabs{background:#111c20f5!important;box-shadow:0 6px 22px #03171d66!important}
+body.phone[data-oled=yes] .weekStrip{background:transparent!important}
+body.phone[data-oled=yes] #studyStrip{background:#10191e;border-color:#2b3b42}
+@media(orientation:landscape) and (max-height:520px) and (min-width:560px){
+ .phone:not(.inApp) #leafPhone05{padding-left:calc(env(safe-area-inset-left) + 77px);padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+ .phone:not(.inApp) #phoneTabs{
+  left:calc(env(safe-area-inset-left) + 8px);right:auto;top:calc(env(safe-area-inset-top) + 9px);
+  bottom:max(9px,env(safe-area-inset-bottom));width:65px;max-height:350px;
+  margin-block:auto;flex-direction:column;transform:none;padding:5px;border-radius:26px
+ }
+ .phone:not(.inApp) #phoneTabs button{width:100%;border-radius:20px;min-height:40px;font-size:10px}
+ .phone:not(.inApp) #phoneBar{border-radius:0 0 18px 18px}
+ .phone:not(.inApp) #box.hasMovie.miniDock{bottom:max(10px,env(safe-area-inset-bottom))}
+}
+@media(max-height:330px) and (orientation:landscape){
+ .phone:not(.inApp) #phoneTabs button{min-height:38px}
+ .phone:not(.inApp) #phoneTabs span{height:22px}
+}
+
+/* Extend the player tones past the safe area without clipping the board. */
+@media(orientation:portrait){
+ body.phone #box.hasMovie.theater{
+  background:linear-gradient(160deg,#193736,#0f2023 45%,#0a1216)!important
+ }
+ body.phone[data-oled=yes] #box.hasMovie.theater :is(.filmHeader,.filmCaption,.filmControls,.transport){background:transparent!important}
+ body.phone[data-oled=yes]:after{
+  content:"";position:fixed;z-index:3;bottom:0;left:0;right:0;height:calc(44px + env(safe-area-inset-bottom));
+  pointer-events:none;background:linear-gradient(transparent,#0c191e)
+ }
 }

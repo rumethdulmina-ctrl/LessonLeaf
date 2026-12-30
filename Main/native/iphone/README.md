@@ -1,4 +1,8 @@
-# iPhone 0.5.1
+# iPhone 0.6.0
+
+Use the arm64 IPA at /iphone-060 with Sideloadly on iOS 16 or later. Reuse the Apple account and bundle identifier of the previous installation. Launch once online. The updated app uses the full window, loads the private library over HTTPS, and stores a read-only study snapshot locally. See ../apple/README.md for build and test details.
+
+## iPhone 0.5.1 (archived)
 
 Version 0.5.1 at /iphone-051 updates the icons, local dashboard and offline syllabus using the existing arm64 executable. Run `bash native/iphone/package-update.sh` from Main with rcodesign and the sharp Node module installed to package it. Sideloadly must sign the IPA before installation. Use /phone in Safari for the free Home Screen web app.
 

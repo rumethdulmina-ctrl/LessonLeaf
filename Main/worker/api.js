@@ -13,7 +13,7 @@ function login(path,file=false){
  const title=path.startsWith('/downloads')||file?'Download LessonLeaf':'Your study library'
  const purpose=path.startsWith('/downloads')||file?'Sign in to download LessonLeaf for Windows, Android, Linux, Mac or iPhone.':'Sign in to track your A/L recordings, notes and progress. Each ChatGPT account has its own library.'
  const mobile=path.split('?')[0]==='/phone'
- const markup=welcome.replace('</head>',(mobile?'<link rel="apple-touch-icon" sizes="180x180" href="/app-icon.png?v=152"><link rel="manifest" href="/phone.webmanifest"><meta name="apple-mobile-web-app-title" content="LessonLeaf"><meta name="apple-mobile-web-app-capable" content="yes">':'')+'</head>').replace('%%purpose%%',purpose).replace('%%heading%%',title).replace('%%path%%',encodeURIComponent(path))
+ const markup=welcome.replace('</head>',(mobile?'<link rel="apple-touch-icon" sizes="180x180" href="/app-icon.png?v=152"><link rel="manifest" href="/phone.webmanifest"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="LessonLeaf"><meta name="apple-mobile-web-app-capable" content="yes">':'')+'</head>').replace('%%purpose%%',purpose).replace('%%heading%%',title).replace('%%path%%',encodeURIComponent(path))
  return new Response(markup,{headers:htmlHeaders,status:file?401:200})
 }
 async function scopeFor(owner){
@@ -31,6 +31,11 @@ export default {async fetch(req,env){
     return new Response(req.method==='HEAD'?null:isJSON?classData:classPage,{headers})
   }
   const owner=req.headers.get('oai-authenticated-user-id')
+  if(path==='/lessonleaf-sw.js'||path==='/library-offline.html'){
+    const js=path==='/lessonleaf-sw.js'
+    return new Response(js?worker:reader,{headers:{...htmlHeaders,'Content-Type':js?'text/javascript; charset=utf-8':'text/html; charset=utf-8','Cache-Control':'no-cache','Service-Worker-Allowed':'/','X-Frame-Options':'DENY'}})
+  }
+  if(path==='/api/connected')return owner?reply({scope:await scopeFor(owner)}):reply({},401)
   if(path==='/transfer')return personalDownload(req,env,owner)
   const canReview=!!owner&&!!env.LESSONLEAF_REVIEW_OWNER
   if(releaseNotes.some(r=>path==='/release/'+r.version+'.js')){

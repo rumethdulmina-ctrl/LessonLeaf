@@ -3,8 +3,6 @@ package app.lessonleaf.beta;
 import android.app.Activity;
 import android.os.Bundle;
 import android.os.Build;
-import android.net.ConnectivityManager;
-import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.content.Intent;
 import android.content.ActivityNotFoundException;
@@ -25,11 +23,6 @@ import java.nio.charset.StandardCharsets;
 public final class StudyActivity extends Activity {
     private static final String LIBRARY = "https://lessonleaf-google-beta.netlify.app/phone";
     private WebView syllabus;
-    private boolean online() {
-        ConnectivityManager cm = getSystemService(ConnectivityManager.class);
-        NetworkCapabilities net = cm == null ? null : cm.getNetworkCapabilities(cm.getActiveNetwork());
-        return net != null && net.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
-    }
     private void openLibrary(String target) {
         if (!target.equals(LIBRARY) && !target.equals(LIBRARY+"?action=resume") && !target.equals(LIBRARY+"?action=focus") && !target.equals(LIBRARY+"?action=add") && !(target.startsWith(LIBRARY+"?topic=") &&
                 target.substring(LIBRARY.length()+7).matches("[0-3]-[0-9]{1,2}-[0-9]{1,2}"))) return;
@@ -86,7 +79,7 @@ public final class StudyActivity extends Activity {
             help.setOnClickListener(v -> openLibrary(LIBRARY));
             root.addView(help);
         }
-        if(saved == null && online()) {
+        if(saved == null) {
             String action=getIntent().getAction();
             if(Intent.ACTION_MAIN.equals(action))openLibrary(LIBRARY);
             else if("app.lessonleaf.beta.RESUME".equals(action))openLibrary(LIBRARY+"?action=resume");

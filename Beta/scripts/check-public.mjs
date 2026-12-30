@@ -6,12 +6,12 @@ const text=f=>read('dist/'+f,'utf8')
 const files=text('files/SHA256SUMS.txt').trim().split('\n').map(line=>line.split('  '))
 assert.equal(files.length,8)
 const allowed=new Set([
- '_headers','_redirects','app-icon.png','app.html','index.html','downloads.html','recordings.html',
+ 'lessonleaf-sw.js','library-offline.html','_headers','_redirects','app-icon.png','app.html','index.html','downloads.html','recordings.html',
  'auth.js','login.js','transfer.js','manifest.webmanifest','site.css','telegram.html',
  'assets/classes.json','assets/study.ttf','assets/landscape.webp',
  'assets/phone.html','assets/desktop.html','assets/phone.js','assets/desktop.js',
  'files/SHA256SUMS.txt',...files.map(([,name])=>'files/'+name),
- ...[version,'0.15.1','0.15.0','0.14.1','0.14.0'].map(v=>'release/'+v+'.js')
+ ...[version,'0.15.2','0.15.1','0.15.0','0.14.1','0.14.0'].map(v=>'release/'+v+'.js')
 ])
 function walk(folder=''){
  for(const item of readdirSync('dist/'+folder)){

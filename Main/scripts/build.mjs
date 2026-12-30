@@ -1,12 +1,13 @@
+import {deviceScript,offlineAssets} from './device.mjs'
 import {language} from './language.mjs'
 import {createHash} from 'node:crypto'
-import {phonePage,phoneFrame} from './phone.mjs'
+import {phonePage} from './phone.mjs'
 import {shared,version} from './releases.mjs'
 import {readFileSync,writeFileSync} from 'node:fs'
 const read=f=>readFileSync(f,'utf8')
 const view=f=>read('view/'+f)
 const icons=JSON.parse(view('icons.json'))
-const head={launchCSS:view('launch.css'),launchView:view('launch.html'),'css':view('style.css').replace('url(data:image/webp;base64,%%art%%)','url("/assets/landscape.webp")')+view('updates.css')+view('study.css')+view('lookup.css')+view('desk.css')+view('polish.css')+view('folder.css')+view('directory.css')+view('player.css')+view('refine.css')+view('appearance.css'),'icons':JSON.stringify(icons),'js':['const syllabus='+JSON.stringify(JSON.parse(view('subjects.json')))+';',shared,view('courses.js'),language,view('language.js'),view('updates.js'),view('appearance.js'),view('release.js'),view('match.js'),view('lookup.js'),view('watching.js'),view('player.js'),view('directory.js'),view('folder.js'),view('find.js'),view('progress.js'),view('app.js')].join('\n')}
+const head={launchCSS:view('launch.css'),launchView:view('launch.html'),'css':view('style.css').replace('url(data:image/webp;base64,%%art%%)','url("/assets/landscape.webp")')+view('updates.css')+view('study.css')+view('lookup.css')+view('desk.css')+view('polish.css')+view('folder.css')+view('directory.css')+view('player.css')+view('refine.css')+view('appearance.css'),'icons':JSON.stringify(icons),'js':['const syllabus='+JSON.stringify(JSON.parse(view('subjects.json')))+';',shared,view('courses.js'),language,view('language.js'),view('updates.js'),view('appearance.js'),view('release.js'),view('match.js'),view('lookup.js'),view('watching.js'),view('player.js'),view('directory.js'),view('folder.js'),view('find.js'),view('progress.js'),deviceScript,view('app.js')].join('\n')}
 const page=view('shell.html').replace(/%%([\w-]+)%%/g,(_,k)=>head[k]||'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+icons[k]+'</svg>')+'\n<!-- '+view('font-license.txt')+'\n'+view('lucide-license.txt')+' -->'
 const packages={
  windows:['/windows','application/vnd.microsoft.portable-executable','LessonLeaf-0.5.0-Windows-Setup.exe'],
@@ -32,6 +33,8 @@ const assets={
  '/assets/landscape.webp':['image/webp','view/hills.webp'],
  '/assets/phone.png':['image/png','downloads/qr.png'],
  '/assets/dashboard.webp':['image/webp','downloads/preview.webp'],
+ '/iphone-060':['application/octet-stream','downloads/LessonLeaf-0.6.0-iPhone.ipa',true],
+ '/mac-040':['application/zip','downloads/LessonLeaf-0.4.0-Mac.zip',true],
  '/mac':['application/zip','downloads/LessonLeaf-0.3-Mac.zip',true],
  '/iphone-051':['application/octet-stream','downloads/LessonLeaf-0.5.1-iPhone.ipa',true],
  '/iphone-050':['application/octet-stream','downloads/LessonLeaf-0.5.0-iPhone.ipa',true],
@@ -48,5 +51,5 @@ if(!classRows.length||ids.size!==classRows.length||classRows.some(([id])=>!/^[a-
 const classPage=view('directory.html')
  .replace('%%libraryStyles%%',()=>view('folder.css')+view('directory.css')+view('player.css'))
  .replace('%%libraryScript%%',()=>['const syllabus='+view('subjects.json')+';',language,view('language.js'),view('directory.js')].join('\n'))
-const all={classData,classPage,studioScript:view('study.js'),page,downloadPage,files,phonePage,phoneFrame,welcome:view('welcome.html')}
+const all={...offlineAssets(),classData,classPage,studioScript:view('study.js'),page,downloadPage,files,phonePage,welcome:view('welcome.html')}
 writeFileSync('dist/server/index.js',Object.entries(all).map(([k,v])=>'const '+k+'='+JSON.stringify(v)+';\n').join('')+[shared,read('worker/updates.js'),read('worker/study.js'),read('worker/chat.js'),read('worker/video.js'),read('worker/discovery.js'),read('worker/portable.js'),read('worker/api.js')].join('\n'))

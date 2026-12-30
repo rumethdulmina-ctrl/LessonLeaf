@@ -1,3 +1,4 @@
+import {deviceScript} from './device.mjs'
 import {language} from './language.mjs'
 import {shared} from './releases.mjs'
 import { readFileSync,writeFileSync,mkdirSync } from 'node:fs'
@@ -8,7 +9,7 @@ const view=f=>read('view/'+f)
 const shell=view('phone.html').replace('%%launchView%%',view('launch.html')).replace('%%launchCSS%%',view('launch.css'))
 const icons=JSON.parse(view('icons.json'))
 const data=JSON.parse(view('subjects.json'))
-const script=['const icons='+JSON.stringify(icons)+';', 'const syllabus='+JSON.stringify(data)+';',shared,view('courses.js'),language,view('language.js'),view('updates.js'),view('appearance.js'),view('release.js'),view('match.js'),view('lookup.js'),view('watching.js'),view('player.js'),view('directory.js'),view('folder.js'),view('find.js'),view('progress.js'),view('phone-player.js'),view('phone.js'),view('app.js')].join('\n')
+const script=['const icons='+JSON.stringify(icons)+';', 'const syllabus='+JSON.stringify(data)+';',shared,view('courses.js'),language,view('language.js'),view('updates.js'),view('appearance.js'),view('release.js'),view('match.js'),view('lookup.js'),view('watching.js'),view('player.js'),view('directory.js'),view('folder.js'),view('find.js'),view('progress.js'),view('phone-player.js'),view('phone.js'),deviceScript,view('app.js')].join('\n')
 const css=(local)=>{
  const asset=(f,m,href)=>local?'data:'+m+';base64,'+readFileSync('view/'+f).toString('base64'):href
  const font=asset('dm.ttf','font/ttf','/assets/study.ttf')
@@ -18,7 +19,6 @@ const css=(local)=>{
 const insert=s=>shell.replace('%%boot%%',()=>s)
 const licence='\n<!-- '+view('font-license.txt')+'\n'+view('lucide-license.txt')+' -->'
 export const phonePage=insert('<link rel="preload" href="/assets/study.ttf" as="font" type="font/ttf" crossorigin><style>'+css(false)+'</style><script>'+script+'</script>')+licence
-export const phoneFrame=insert(`<script>setTimeout(function(){if(!window.leafMounted){document.getElementById("loadingText").innerHTML='<a href="/phone">Open your library</a>'}},5000)</script>`)
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const out=process.argv[2]
  if(!out)throw Error('Pass the native resource folder')

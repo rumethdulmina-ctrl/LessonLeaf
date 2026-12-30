@@ -1,5 +1,9 @@
 [
   {
+    "version": "0.16.0",
+    "summary": "Open your last synced library offline. Search saved recordings, revisit your notes and check progress. Use Offline library in settings to remove this device’s copy."
+  },
+  {
     "version": "0.15.2",
     "summary": "Save recordings directly to a unit. Lessons are optional. Try OLED Black, custom colours, fonts and button styles in Appearance."
   },

@@ -14,6 +14,7 @@ function nativeState(){
  document.body.classList.toggle('sheetOpen',d)
  document.documentElement.style.colorScheme=prefs.theme==='light'?'light':'dark'
  notifyPhone(d?'sheet':(prefs.theme!=='light'?'dark':'light')+screenIndex)
+ deviceStore.notify(prefs.theme==='light'?'light':'dark')
 }
 function phoneReconnect(){
  if(offlinePhone){location.href=phoneOrigin+'/phone/app';return}
@@ -23,13 +24,13 @@ function phoneSync(value){
  connection=demo?'Sample library':value
  if($('sync'))$('sync').textContent=connection
  if($('alertState')){
-  const failed=['Sync unavailable','Not saved'].includes(value)
+  const failed=value==='Not saved'
   $('alertState').hidden=!failed
-  if(failed)$('alertState').innerHTML=`${icon('cloud-off',17)} ${esc(value)} <button onclick="pull()">Retry</button><button onclick="phoneReconnect()">Reconnect</button>`
+  if(failed)$('alertState').innerHTML=`${icon('cloud-off',17)} ${esc(value)} <button onclick="pull()">Retry</button>`
  }
 }
 function phoneError(){
- if(ready)return
+ if(ready||deviceStarted)return
  mobileReady=true
  courseMode=true;screenIndex=1
  phoneRender()
@@ -40,6 +41,7 @@ function goTop(){
  enterView(...Array.from(page.children).slice(0,6))
 }
 function phoneTab(index){
+ if(index!==screenIndex)deviceStore.notify('tap')
  if(finderOpen){notifyPhone('sheet');return}
  if(miniActive()&&index===2){leaveMini(()=>phoneTab(2));return}
  if(!miniActive()&&(box.open||writing)){nativeState();return}
@@ -69,10 +71,9 @@ function phoneSettings(){
  ${languageButtons()}
  <div class=settingRows>
  ${!offlinePhone?`<button onclick="closeBox();chooseCourse()">${icon('layers')} Stream and subjects ${icon('chevron-right',17)}</button><button onclick="closeBox();showUpdates()">${icon('refresh-cw')} Dashboard updates ${icon('chevron-right',17)}</button>`:''}
- ${ready?`${themeButton()}${appearanceButton()}<button onclick="box.close();coach()">${icon('sparkles')} Ask LessonLeaf ${icon('chevron-right',17)}</button>
+ ${ready?`${themeButton()}${appearanceButton()}${offlineControl()}<button onclick="box.close();coach()">${icon('sparkles')} Ask LessonLeaf ${icon('chevron-right',17)}</button>
  <button onclick="closeBox();pull()">${icon('refresh-cw')} Sync now</button>`:''}
  <button onclick="closeBox();goCourse(-1,true)">${icon('book-open-check')} ${count} A/L lesson topics</button>
- ${bridge&&!offlinePhone?`<button onclick="box.close();notifyPhone('offline')">${icon('smartphone')} Browse offline syllabus</button>`:''}
  ${!offlinePhone?`<a href="/downloads" target="_blank" rel="noopener">${icon('download')} Download apps</a><a href="/recordings" target="_blank" rel="noopener">${icon('library-big')} Class library</a>`:''}
  ${bridge?`<button onclick="notifyPhone('safari')">${icon('compass')} Open in Safari</button>`:''}
  ${!demo&&!offlinePhone?`<a target="_top" href="/" onclick="event.preventDefault();window.leafSession.signOut()">${icon('log-out')} Sign out</a>`:''}
@@ -275,5 +276,7 @@ async function phoneBoot(){
   window.addEventListener('focus',pull)
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()})
  }
- mobileReady=true;phoneRender();releasePrompt();launchShortcut()
+ mobileReady=true
+ if(ready||!deviceStarted)phoneRender()
+ releasePrompt();launchShortcut()
 }

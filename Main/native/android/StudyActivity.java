@@ -3,8 +3,6 @@ package app.lessonleaf.study;
 import android.app.Activity;
 import android.os.Bundle;
 import android.os.Build;
-import android.net.ConnectivityManager;
-import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.content.Intent;
 import android.content.ActivityNotFoundException;
@@ -25,11 +23,6 @@ import java.nio.charset.StandardCharsets;
 public final class StudyActivity extends Activity {
     private static final String LIBRARY = "https://lessonleaf-study-4r8k.workspace-739348.chatgpt.site/phone";
     private WebView syllabus;
-    private boolean online() {
-        ConnectivityManager cm = getSystemService(ConnectivityManager.class);
-        NetworkCapabilities net = cm == null ? null : cm.getNetworkCapabilities(cm.getActiveNetwork());
-        return net != null && net.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
-    }
     private void openLibrary(String target) {
         if (!target.equals(LIBRARY) && !(target.startsWith(LIBRARY+"?topic=") &&
                 target.substring(LIBRARY.length()+7).matches("[0-3]-[0-9]{1,2}-[0-9]{1,2}"))) return;
@@ -86,7 +79,7 @@ public final class StudyActivity extends Activity {
             help.setOnClickListener(v -> openLibrary(LIBRARY));
             root.addView(help);
         }
-        if(saved == null && Intent.ACTION_MAIN.equals(getIntent().getAction()) && online()) {
+        if(saved == null && Intent.ACTION_MAIN.equals(getIntent().getAction())) {
             openLibrary(LIBRARY);
         }
     }

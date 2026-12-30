@@ -1,0 +1,51 @@
+;(async()=>{
+ // Only the trusted bundled native reader receives a local device payload.
+ const packed='__LOCAL_PAYLOAD__'
+ const native=!!window.webkit?.messageHandlers?.leafStartup
+ let snapshot
+ if(native){
+  try{snapshot=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(packed),c=>c.charCodeAt(0))))}catch{}
+ }else snapshot=await deviceStore.read()
+ localReader(snapshot,()=>readerCourses(syllabus,siLabels,snapshot?.si),true)
+ if(native){
+  window.webkit.messageHandlers.leafStartup.postMessage(document.getElementById('deviceReader').dataset.skin==='light'?'skin-light':'skin-dark')
+  const wake=()=>{if(!document.hidden)window.webkit.messageHandlers.leafStartup.postMessage('poll')}
+  window.addEventListener('online',wake)
+  document.addEventListener('visibilitychange',wake)
+  setInterval(wake,8500)
+  return
+ }
+ let running=false,wait=3000,timer
+ function reload(){
+  if(location.pathname==='/library-offline.html'){location.replace(readerHome);return}
+  const target=new URL(location.href)
+  target.searchParams.set('leafResume','1')
+  location.replace(target.href)
+ }
+ async function check(){
+  if(running||document.hidden)return
+  clearTimeout(timer)
+  running=true
+  const controller=new AbortController(),end=setTimeout(()=>controller.abort(),4500)
+  try{
+   const res=await fetch(readerCheck,{cache:'no-store',redirect:'error',credentials:'same-origin',signal:controller.signal})
+   if(readerCheck==='/api/connected'){
+    if(res.status===401){await deviceStore.clear();reload();return}
+    if(!res.ok)throw Error()
+    const {scope}=await res.json()
+    if(!scope||snapshot&&scope!==snapshot.scope){await deviceStore.clear();reload();return}
+   }else if(!res.ok||!(await res.json()).projectId)throw Error()
+   reload()
+  }catch{
+   timer=setTimeout(check,wait)
+   wait=Math.min(30000,wait*1.6)
+  }finally{clearTimeout(end);running=false}
+ }
+ window.addEventListener('online',()=>check())
+ window.addEventListener('pageshow',e=>{if(e.persisted)reload()})
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})
+ window.addEventListener('storage',()=>{
+  if(snapshot&&(deviceStore.active()!==snapshot.scope||deviceStore.blocked())){document.body.replaceChildren();reload()}
+ })
+ setTimeout(check,new URLSearchParams(location.search).has('leafResume')?12000:1700)
+})()
