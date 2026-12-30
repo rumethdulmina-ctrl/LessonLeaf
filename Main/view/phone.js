@@ -6,6 +6,10 @@ const stockStatus=['All','In progress','Unwatched','Completed']
 let screenIndex=0,phoneStatus='All',courseMode=false,query='',connection='Connecting…',mobileReady=false
 let phoneGroups=[],phoneGroupItems=[],phoneTopics=[],expandedUnits=new Set()
 const bridge=window.webkit?.messageHandlers?.leafTabs
+function phoneBuild(){
+ const handlers=window.webkit?.messageHandlers
+ return handlers?.leafInstant?'iPhone 0.8.0':handlers?.leafEdge?'iPhone 0.7.0':handlers?.leafDevice?'iPhone 0.6.0':bridge?'iPhone 0.5.x':'Mobile web'
+}
 const notifyPhone=value=>{if(bridge)bridge.postMessage(value)}
 function nativeState(){
  if(!mobileReady)return
@@ -67,14 +71,14 @@ function phoneSettings(){
  box.className='phoneSettings'
  const count=subjectOrder().flatMap(s=>syllabus[s]).reduce((sum,u)=>sum+u.length-1,0)
  box.innerHTML=`${topbar('My library')}
- <div class=profileLine>${logo}<div><strong>LessonLeaf ${phoneVersion}</strong><p>${offlinePhone?'Offline syllabus':esc(connection)}</p></div></div>
+ <div class=profileLine>${logo}<div><strong>Dashboard ${phoneVersion}</strong><p>${phoneBuild()} · <span id=copyStatus>${offlinePhone?'Local':esc(copyStatus())}</span></p><p>${offlinePhone?'Offline syllabus':esc(connection)}</p></div></div>
  ${languageButtons()}
  <div class=settingRows>
  ${!offlinePhone?`<button onclick="closeBox();chooseCourse()">${icon('layers')} Stream and subjects ${icon('chevron-right',17)}</button><button onclick="closeBox();showUpdates()">${icon('refresh-cw')} Dashboard updates ${icon('chevron-right',17)}</button>`:''}
  ${ready?`${themeButton()}${appearanceButton()}${offlineControl()}<button onclick="box.close();coach()">${icon('sparkles')} Ask LessonLeaf ${icon('chevron-right',17)}</button>
  <button onclick="closeBox();pull()">${icon('refresh-cw')} Sync now</button>`:''}
  <button onclick="closeBox();goCourse(-1,true)">${icon('book-open-check')} ${count} A/L lesson topics</button>
- ${!offlinePhone?`<a href="/downloads" target="_blank" rel="noopener">${icon('download')} App updates</a>`:''}
+ ${!offlinePhone?`<a href="/downloads#iphone" target="_blank" rel="noopener">${icon('download')} App updates</a>`:''}
  ${bridge?`<button onclick="notifyPhone('safari')">${icon('compass')} Open in Safari</button>`:''}
  ${!demo&&!offlinePhone?`<a target="_top" href="/signout-with-chatgpt?return_to=${bridge?'/phone/app':'/phone'}">${icon('log-out')} Sign out</a>`:''}
  </div><p class=packInfo>${bridge?'Your iPhone includes all four subject outlines, the illustrations, icons and fonts. ':''}Sign in online to sync your private recordings and notes. YouTube requires an internet connection.</p>`
@@ -236,18 +240,18 @@ function phoneExpand(){
  phoneGroups.forEach(k=>all?opened.delete(k):opened.add(k));phoneResults()
 }
 let skipUpgrade=false
-try{skipUpgrade=localStorage.getItem('leaf-skip-ipa')==='0.7.0'}catch{}
+try{skipUpgrade=localStorage.getItem('leaf-skip-ipa')==='0.8.0'}catch{}
 function dismissUpgrade(){
  skipUpgrade=true
  $('nativeUpgrade').hidden=true
- try{localStorage.setItem('leaf-skip-ipa','0.7.0')}catch{}
+ try{localStorage.setItem('leaf-skip-ipa','0.8.0')}catch{}
 }
 function phoneRender(){
  if(!mobileReady)return
  const root=$('leafPhone05')
  root.hidden=false;revealLibrary()
  phoneBar()
- if($('nativeUpgrade'))$('nativeUpgrade').hidden=skipUpgrade||demo||offlinePhone||!(bridge||deviceStore.backed())||!!window.webkit?.messageHandlers?.leafEdge
+ if($('nativeUpgrade'))$('nativeUpgrade').hidden=skipUpgrade||demo||offlinePhone||!(bridge||deviceStore.backed())||!!window.webkit?.messageHandlers?.leafInstant
  $('phonePage').innerHTML=(demo?'<div class=previewNote>Sample library · Changes reset. <a href="/phone">My library</a></div>':'')+(screenIndex===0?phoneHome():phoneLibrary())
  if(screenIndex!==0){
   $('find').oninput=e=>{query=e.target.value;prepared=false;phoneResults()}

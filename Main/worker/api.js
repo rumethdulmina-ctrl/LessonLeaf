@@ -12,7 +12,7 @@ const htmlHeaders={'Content-Type':'text/html; charset=utf-8','Cache-Control':'pr
 function login(path,file=false){
  const title=path.startsWith('/downloads')||file?'Download LessonLeaf':'Your study library'
  const purpose=path.startsWith('/downloads')||file?'Sign in to download LessonLeaf for Windows, Android, Linux, Mac or iPhone.':'Sign in to track your A/L recordings, notes and progress. Each ChatGPT account has its own library.'
- const mobile=path.split('?')[0]==='/phone'
+ const mobile=['/phone','/phone/app'].includes(path.split('?')[0])
  const markup=welcome.replace('</head>',(mobile?'<link rel="apple-touch-icon" sizes="180x180" href="/app-icon.png?v=152"><link rel="manifest" href="/phone.webmanifest"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="LessonLeaf"><meta name="apple-mobile-web-app-capable" content="yes">':'')+'</head>').replace('%%purpose%%',purpose).replace('%%heading%%',title).replace('%%path%%',encodeURIComponent(path))
  return new Response(markup,{headers:htmlHeaders,status:file?401:200})
 }
@@ -68,10 +68,11 @@ export default {async fetch(req,env){
   }
   if(['/manifest.webmanifest','/phone.webmanifest'].includes(url.pathname)){
     const phone=path==='/phone.webmanifest'
-    return new Response(JSON.stringify({name:'LessonLeaf',short_name:'LessonLeaf',start_url:phone?'/phone':'/',scope:'/',display:'standalone',theme_color:'#103f37',background_color:'#f6f8f8',icons:[{src:'/app-icon.png?v=152',sizes:'180x180',type:'image/png'}]}),{headers:{'Content-Type':'application/manifest+json'}})
+    return new Response(JSON.stringify({name:'LessonLeaf',short_name:'LessonLeaf',start_url:phone?'/phone':'/',scope:'/',display:'standalone',theme_color:phone?'#0f201d':'#103f37',background_color:phone?'#0f201d':'#f6f8f8',icons:[{src:'/app-icon.png?v=152',sizes:'180x180',type:'image/png'}]}),{headers:{'Content-Type':'application/manifest+json'}})
   }
-  if(Object.hasOwn(files,url.pathname)){
-    const f=files[url.pathname]
+  const downloadPath=url.pathname==='/iphone'?'/iphone-080':url.pathname
+  if(Object.hasOwn(files,downloadPath)){
+    const f=files[downloadPath]
     if(req.method!=='GET'&&req.method!=='HEAD')return new Response(null,{status:405})
     const headers={'Content-Type':f.type,'Cache-Control':f.filename?'private, no-store':'private, max-age=3600','X-Content-Type-Options':'nosniff'}
     if(f.filename)headers['Content-Disposition']='attachment; filename="'+f.filename+'"'

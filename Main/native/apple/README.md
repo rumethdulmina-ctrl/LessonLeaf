@@ -1,6 +1,6 @@
 # Apple app releases
 
-The 0.7.0 iPhone app and 0.4.0 Mac app load the original LessonLeaf service. Both use a separate, nonpersistent WebKit view for the bundled reader. It opens over the full window at startup. Only the main frame of the production HTTPS library can submit a device snapshot. The snapshot includes a one-way account scope, study labels, notes and progress. It omits session credentials, recording URLs, chats and source lists. The reader loads from the app bundle with no external scripts or account requests.
+The 0.8.0 iPhone app and 0.4.0 Mac app load the original LessonLeaf service. Both use a separate, nonpersistent WebKit view for the bundled reader. It opens over the full window at startup. Only the main frame of the production HTTPS library can submit a device snapshot. The snapshot includes a one-way account scope, study labels, notes and progress. It omits session credentials, recording URLs, chats and source lists. The reader loads from the app bundle with no external scripts or account requests.
 
 Mac keeps one restricted local copy in its cache. iPhone uses Application Support with backup exclusion and complete file protection. It migrates the old copy and falls back to cache if backup exclusion fails. Sign-out, an observed account change or disabling Offline library clears the copy. A person with access to your unlocked device can potentially read the last synced copy until it is cleared. Signing out on a different device cannot remotely erase a disconnected phone.
 

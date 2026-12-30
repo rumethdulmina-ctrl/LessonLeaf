@@ -14,7 +14,10 @@ const env={LESSONLEAF_REVIEW_OWNER:'inbox-owner',DB:{prepare(sql){const q=db.pre
   p.setDefaultTimeout(5000)
   await p.addInitScript(([type,version])=>{
    if(type==='legacy')window.webkit={messageHandlers:{leafTabs:{postMessage(){}}}}
-   if(type==='edge')window.webkit={messageHandlers:{leafDevice:{postMessage(){}},leafEdge:{postMessage(){}}}}
+   if(type==='edge'||type==='previous')window.webkit={messageHandlers:{
+    leafDevice:{postMessage(message){if(message.startsWith('save:'))queueMicrotask(()=>window.leafStored(true))}},
+    leafEdge:{postMessage(){}},...(type==='edge'?{leafInstant:{postMessage(){}}}:{})
+   }}
    localStorage.setItem('lessonleaf-tools',version)
   },[type,JSON.parse(fs.readFileSync('Main/releases.json','utf8'))[0].version])
   await p.route('**/*',async route=>{
@@ -30,7 +33,12 @@ const env={LESSONLEAF_REVIEW_OWNER:'inbox-owner',DB:{prepare(sql){const q=db.pre
   return p
  }
  try{
+  const older=await create('old-ipa',393,'previous')
+  assert(await older.locator('#nativeUpgrade').isVisible())
+  assert.equal(await older.evaluate(()=>window.eval('phoneBuild()')),'iPhone 0.7.0')
+  await older.close()
   const p=await create('new-study')
+  assert.equal(await p.evaluate(()=>window.eval('phoneBuild()')),'iPhone 0.5.x')
   await p.locator('#shareNotice').waitFor()
   assert(await p.locator('#nativeUpgrade').isVisible())
   for(const [width,height] of [[393,852],[320,568],[852,393],[393,852]]){
@@ -64,6 +72,10 @@ const env={LESSONLEAF_REVIEW_OWNER:'inbox-owner',DB:{prepare(sql){const q=db.pre
   assert.equal(await p.locator('#history img').count(),0)
   const owner=await create('inbox-owner',393,'edge')
   assert(!await owner.locator('#nativeUpgrade').isVisible())
+  await owner.evaluate(()=>window.eval('phoneSettings()'))
+  assert.match(await owner.locator('.profileLine').innerText(),/iPhone 0\.8\.0 · Saved on device/)
+  await owner.evaluate(()=>window.eval('closeBox()'))
+  console.log('PASS separate dashboard and native versions, iPhone storage receipt')
   await owner.locator('#reviewNotice button').click()
   await owner.locator('.seeShot').click()
   await owner.locator('#reportQueue img').waitFor()

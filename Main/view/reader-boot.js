@@ -4,7 +4,7 @@
  const native=!!window.webkit?.messageHandlers?.leafStartup
  let snapshot
  if(native){
-  try{snapshot=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(packed),c=>c.charCodeAt(0))))}catch{}
+  try{snapshot=JSON.parse(new TextDecoder().decode(Uint8Array.fromBase64?Uint8Array.fromBase64(packed):Uint8Array.from(atob(packed),c=>c.charCodeAt(0))))}catch{}
  }else snapshot=await deviceStore.read()
  localReader(snapshot,()=>readerCourses(syllabus,siLabels,snapshot?.si),true)
  if(native){
@@ -47,5 +47,6 @@
  window.addEventListener('storage',()=>{
   if(snapshot&&(deviceStore.active()!==snapshot.scope||deviceStore.blocked())){document.body.replaceChildren();reload()}
  })
- setTimeout(check,new URLSearchParams(location.search).has('leafResume')?12000:130)
+ if(new URLSearchParams(location.search).has('leafResume'))setTimeout(check,3000)
+ else check()
 })()

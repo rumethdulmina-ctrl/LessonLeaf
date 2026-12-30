@@ -55,6 +55,7 @@ static void LLExternal(NSURL *url){
     config.allowsInlineMediaPlayback=YES;
     [config.userContentController addScriptMessageHandler:device name:@"leafDevice"];
     [config.userContentController addScriptMessageHandler:device name:@"leafEdge"];
+    [config.userContentController addScriptMessageHandler:device name:@"leafInstant"];
 #ifdef LL_FOCUS_ENABLED
     [config.userContentController addScriptMessageHandler:self name:@"leafFocus"];
 #endif
@@ -120,6 +121,7 @@ static void LLExternal(NSURL *url){
     [self.device dismiss];
     [self.reader.configuration.userContentController removeScriptMessageHandlerForName:@"leafDevice"];
     [self.reader.configuration.userContentController removeScriptMessageHandlerForName:@"leafEdge"];
+    [self.reader.configuration.userContentController removeScriptMessageHandlerForName:@"leafInstant"];
 #ifdef LL_FOCUS_ENABLED
     [self.reader.configuration.userContentController removeScriptMessageHandlerForName:@"leafFocus"];
     [LLScreenTime reset];

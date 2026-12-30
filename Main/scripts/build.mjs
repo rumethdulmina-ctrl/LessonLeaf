@@ -33,6 +33,7 @@ const assets={
  '/assets/landscape.webp':['image/webp','view/hills.webp'],
  '/assets/phone.png':['image/png','downloads/qr.png'],
  '/assets/dashboard.webp':['image/webp','downloads/preview.webp'],
+ '/iphone-080':['application/octet-stream','downloads/LessonLeaf-0.8.0-iPhone.ipa',true],
  '/iphone-070':['application/octet-stream','downloads/LessonLeaf-0.7.0-iPhone.ipa',true],
  '/iphone-060':['application/octet-stream','downloads/LessonLeaf-0.6.0-iPhone.ipa',true],
  '/mac-040':['application/zip','downloads/LessonLeaf-0.4.0-Mac.zip',true],
@@ -41,7 +42,7 @@ const assets={
  '/iphone-050':['application/octet-stream','downloads/LessonLeaf-0.5.0-iPhone.ipa',true],
  '/iphone-032':['application/octet-stream','downloads/LessonLeaf-0.3.2-iPhone.ipa',true],
  '/iphone-test':['application/octet-stream','downloads/LessonLeaf-0.3.1-iPhone-LaunchCheck.ipa',true],
- '/iphone':['application/octet-stream','downloads/LessonLeaf-0.3-iPhone.ipa',true],
+ '/iphone-030':['application/octet-stream','downloads/LessonLeaf-0.3-iPhone.ipa',true],
  '/xcode':['application/zip','downloads/LessonLeaf-0.3-Xcode.zip',true]
 }
 const files=Object.fromEntries(Object.entries(assets).map(([url,[type,path,attachment]])=>[url,{type,body:readFileSync(path).toString('base64'),filename:attachment?path.split('/').pop():null}]))

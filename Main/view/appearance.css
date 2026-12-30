@@ -133,10 +133,6 @@ body[data-oled=yes] #phoneBar{background:#000e!important}
 }
 
 /* Follow the window, including split-screen and rotation, without device lists. */
-body.phone[data-oled=yes] #phoneBar{
- background:linear-gradient(155deg,#112b29f5 0%,#0d191ded 62%,#101c20f0)!important;
- border-bottom:1px solid #213236
-}
 body.phone[data-oled=yes] #phoneTabs{background:#111c20f5!important;box-shadow:0 6px 22px #03171d66!important}
 body.phone[data-oled=yes] .weekStrip{background:transparent!important}
 body.phone[data-oled=yes] #studyStrip{background:#10191e;border-color:#2b3b42}
@@ -186,4 +182,11 @@ body.phone[data-oled=yes] #studyStrip{background:#10191e;border-color:#2b3b42}
 }
 @media(max-width:580px){
  body.phone:not(.inApp) #box.hasMovie:not(.theater,.miniDock){inset:0;margin:0;height:100dvh;max-height:100dvh;width:100%;max-width:none;border:0}
+}
+
+/* One opaque surface from the status area through the header, even during overscroll. */
+body.phone #leafPhone05 #phoneBar{
+ background:var(--leafChrome,#0f201d)!important;transition-property:color!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ border-radius:0!important;border-top:0!important;
 }

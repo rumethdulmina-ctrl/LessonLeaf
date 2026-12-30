@@ -29,7 +29,12 @@ function setAppearance(p){
  b.style.setProperty('--green',dark?'var(--litAccent)':fill)
  b.style.setProperty('--soft','color-mix(in srgb,var(--green) 13%,var(--panel))')
  b.style.setProperty('--ice','color-mix(in srgb,var(--green) 16%,var(--paper))')
- document.querySelector?.('meta[name=theme-color]')?.setAttribute('content',black?'#000000':dark?'#0b121c':'#f4f8f8')
+ const chrome=phoneClient?(black&&!window.webkit?.messageHandlers?.leafTabs?'#000000':dark?'#0f201d':'#f5f7f5'):(black?'#000000':dark?'#0b121c':'#f4f8f8')
+ if(phoneClient){
+  b.style.setProperty('--leafChrome',chrome)
+  if(document.documentElement?.style)document.documentElement.style.backgroundColor=chrome
+ }
+ document.querySelector?.('meta[name=theme-color]')?.setAttribute('content',chrome)
  document.documentElement.style.colorScheme=dark?'dark':'light'
  if(!demo&&p===saved.current&&ready)rememberBlack(black)
 }

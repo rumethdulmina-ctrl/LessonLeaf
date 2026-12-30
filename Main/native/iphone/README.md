@@ -1,6 +1,6 @@
-# iPhone 0.7.0
+# iPhone 0.8.0
 
-Use the arm64 IPA at /iphone-070 with Sideloadly on iOS 16 or later. Reuse the Apple account and bundle identifier of the previous installation. Launch once online. The updated app uses the full window, loads the private library over HTTPS, and stores a read-only study snapshot locally. See ../apple/README.md for build and test details.
+Use the arm64 IPA at /iphone-080 with Sideloadly on iOS 16 or later. Reuse the Apple account and bundle identifier of the previous installation. Launch once online. The updated app uses the full window, loads the private library over HTTPS, and stores a read-only study snapshot locally. See ../apple/README.md for build and test details.
 
 ## iPhone 0.5.1 (archived)
 

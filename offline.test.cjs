@@ -59,7 +59,16 @@ let owner='test-device',slow=0
   assert(!store.includes('M7lc1UVf-VE')&&!store.includes('test-device'))
   assert(!await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))
   if(width===393){
-   await page.evaluate(()=>window.eval("usePrefs({...prefs,theme:'oled'})"))
+   for(const [theme,tone] of [['light','#f5f7f5'],['dark','#0f201d'],['oled','#000000']]){
+    const same=await page.evaluate(([theme,tone])=>{
+     window.eval("usePrefs({...prefs,theme:'"+theme+"'})")
+     const bar=getComputedStyle(document.getElementById('phoneBar'))
+     return bar.backgroundColor===getComputedStyle(document.documentElement).backgroundColor&&
+      bar.backgroundImage==='none'&&document.querySelector('meta[name=theme-color]').content===tone
+    },[theme,tone])
+    assert(same,'Matching status area in '+theme)
+   }
+   console.log('PASS light, dark, OLED header colour matches viewport')
    await safe(59,34,0);await screen('online')
    const tabs=await page.locator('#phoneTabs').boundingBox();assert(tabs.y+tabs.height<=852-34)
    assert((await page.locator('.barTools button').first().boundingBox()).y>=59)
@@ -73,15 +82,21 @@ let owner='test-device',slow=0
   await page.locator('#deviceReader').waitFor()
   await page.waitForTimeout(690)
   if(width===393)await safe(59,34,0)
+  assert(await page.evaluate(()=>{
+   const panel=document.querySelector('#deviceReader')
+   return getComputedStyle(panel.shadowRoot.querySelector('header')).backgroundColor===getComputedStyle(panel).backgroundColor
+  }))
   await screen('offline')
   assert.equal(await page.locator('details').count(),4)
+  assert.equal(await page.locator('#recent details').count(),1)
+  assert.equal(await page.getByRole('button',{name:/Reconnect|Offline syllabus|Browser mode|Open library/}).count(),0)
   assert.equal(await page.getByText('Vectors · Day 03').count(),1)
   await page.getByRole('button',{name:'Notes',exact:true}).click()
   assert.equal(await page.locator('details').count(),1)
   assert.match(await page.locator('.note').innerText(),/Resume here <script>/)
   await page.getByRole('button',{name:'Saved',exact:true}).click()
   assert.match(await page.locator('summary em').innerText(),/39:00/)
-  await page.getByRole('button',{name:'Syllabus',exact:true}).click()
+  await page.getByRole('button',{name:'Lessons',exact:true}).click()
   assert(await page.locator('details').count()>30)
   await page.getByRole('button',{name:'Library',exact:true}).click()
   await page.getByRole('searchbox').fill('thermal')

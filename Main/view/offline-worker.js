@@ -18,6 +18,11 @@ self.addEventListener('fetch',event=>{
  if(req.method!=='GET'||req.mode!=='navigate'||url.origin!==self.location.origin||!entries.has(url.pathname))return
  if([...url.searchParams.keys()].some(key=>!['action','topic','leafResume'].includes(key)))return
  event.respondWith((async()=>{
+  const resume=url.searchParams.has('leafResume')
+  if((url.pathname==='/phone'&&!resume)||self.navigator.onLine===false){
+   const shell=await (await caches.open(release)).match(fallback)
+   if(shell)return shell
+  }
   const live=fetch(req).catch(()=>null)
   const timeout=url.searchParams.has('leafResume')?12000:(self.navigator.onLine===false?0:85)
   const response=await Promise.race([live,new Promise(resolve=>setTimeout(()=>resolve(null),timeout))])

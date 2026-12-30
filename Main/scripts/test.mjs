@@ -61,12 +61,12 @@ for(const [,path] of downloadHtml.matchAll(/(?:src="|href="|url\()(\/[^"\s)]*)/g
 }
 assert(downloadHtml.includes('id="iphone"'))
 assert(downloadHtml.includes('Ready to study')&&downloadHtml.includes('Sideloadly'))
-assert(downloadHtml.indexOf('href="/iphone-test"')<downloadHtml.indexOf('href="/iphone"'))
+assert(downloadHtml.indexOf('href="/iphone-test"')<downloadHtml.indexOf('href="/iphone-030"'))
 assert(downloadHtml.indexOf('href="/iphone-032"')<downloadHtml.indexOf('href="/iphone-test"'))
 assert(downloadHtml.includes('id="reportHelp"'))
 assert(downloadHtml.indexOf('href="/iphone-050"')<downloadHtml.indexOf('href="/iphone-032"'))
-for(const [path,file] of [['/focus-extension','LessonLeaf-Focus-0.6.zip'],['/windows','LessonLeaf-0.5.0-Windows-Setup.exe'],['/android','LessonLeaf-0.5.0-Android.apk'],['/linux','LessonLeaf-0.5.0-Linux-all.deb'],['/linux-portable','LessonLeaf-0.5.0-Linux.tar.gz'],['/iphone-070','LessonLeaf-0.7.0-iPhone.ipa'],['/iphone-060','LessonLeaf-0.6.0-iPhone.ipa'],['/mac-040','LessonLeaf-0.4.0-Mac.zip'],['/iphone-051','LessonLeaf-0.5.1-iPhone.ipa'],['/iphone-050','LessonLeaf-0.5.0-iPhone.ipa'],['/iphone-032','LessonLeaf-0.3.2-iPhone.ipa'],['/mac','LessonLeaf-0.3-Mac.zip'],['/iphone-test','LessonLeaf-0.3.1-iPhone-LaunchCheck.ipa'],['/iphone','LessonLeaf-0.3-iPhone.ipa'],['/xcode','LessonLeaf-0.3-Xcode.zip']]){
- assert(downloadHtml.includes('href="'+path+'" download="'+file+'"'))
+for(const [path,file] of [['/focus-extension','LessonLeaf-Focus-0.6.zip'],['/windows','LessonLeaf-0.5.0-Windows-Setup.exe'],['/android','LessonLeaf-0.5.0-Android.apk'],['/linux','LessonLeaf-0.5.0-Linux-all.deb'],['/linux-portable','LessonLeaf-0.5.0-Linux.tar.gz'],['/iphone','LessonLeaf-0.8.0-iPhone.ipa'],['/iphone-080','LessonLeaf-0.8.0-iPhone.ipa'],['/iphone-070','LessonLeaf-0.7.0-iPhone.ipa'],['/iphone-060','LessonLeaf-0.6.0-iPhone.ipa'],['/mac-040','LessonLeaf-0.4.0-Mac.zip'],['/iphone-051','LessonLeaf-0.5.1-iPhone.ipa'],['/iphone-050','LessonLeaf-0.5.0-iPhone.ipa'],['/iphone-032','LessonLeaf-0.3.2-iPhone.ipa'],['/mac','LessonLeaf-0.3-Mac.zip'],['/iphone-test','LessonLeaf-0.3.1-iPhone-LaunchCheck.ipa'],['/iphone-030','LessonLeaf-0.3-iPhone.ipa'],['/xcode','LessonLeaf-0.3-Xcode.zip']]){
+ assert(downloadHtml.includes('href="'+(path==='/iphone'?'/iphone-080':path)+'" download="'+file+'"'))
  const res=await getFile(path)
  assert.equal(res.status,200)
  assert.equal(res.headers.get('Content-Disposition'),'attachment; filename="'+file+'"')

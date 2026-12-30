@@ -193,7 +193,7 @@ function issueAdvice(message){
  const msg=message.toLowerCase()
  if(/friend|leaderboard|rankings?|study time/.test(msg))return 'In Rankings → My sharing, allow friend requests. Search Everyone by nickname and tap Add. Accept requests in Chat. You can also exchange private codes.'
  if(/left (strip|bar|edge|side)|sidebar/.test(msg))return 'Install dashboard 0.18.0 or newer to fix the iPhone update banner overlapping the left edge. Reopen Home after updating.'
- if(/bezel|gap at the top|black bar|toolbar|splash|boot/.test(msg))return 'On iPhone, install the 0.7.0 IPA from Downloads with Sideloadly. An in-app dashboard update cannot replace the installed startup screen.'
+ if(/bezel|gap at the top|black bar|toolbar|splash|boot/.test(msg))return 'On iPhone, install the 0.8.0 IPA from Downloads with Sideloadly. An in-app dashboard update cannot replace the installed startup screen.'
  if(/offline|no signal|slow|loading|stuck|data speed|connection/.test(msg))return 'Open your library online once. Check that device storage is enabled in Settings. Saved notes and recording details can open offline. Playing a YouTube video still needs a connection.'
  if(/rotation|rotat|screen|quality|video|playback/.test(msg))return 'Turn off Portrait Orientation Lock in Control Center, then turn the phone sideways. For quality, tap the video and use YouTube’s settings when available.'
  if(/not working|didn.t work|error|crash|broken|bug/.test(msg))return 'Include your device, which button you tapped and what you saw. Attach a cropped screenshot so the reviewer can check the same screen.'

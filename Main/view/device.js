@@ -1,5 +1,15 @@
 // A single last-synced copy per browser profile or native app installation.
 let deviceView=null,deviceLive=false,deviceRevoked=false,deviceStarted=false
+let deviceSaved=null
+function copyStatus(){
+ if(demo)return 'Sample'
+ if(!deviceStarted||deviceStore.blocked())return 'Offline copy off'
+ return deviceSaved===null?'Checking storage…':deviceSaved?'Saved on device':'Storage unavailable'
+}
+function updateCopyStatus(){
+ const label=document.getElementById?.('copyStatus')
+ if(label)label.textContent=copyStatus()
+}
 function offlineControl(){
  if(demo||!deviceStarted)return ''
  return '<button type="button" class="switch offlineControl" onclick="offlineChoice(this)">'+icon('cloud-check',18)+'<span>Offline library · '+(deviceStore.blocked()?'Off':'On')+'</span></button>'
@@ -13,6 +23,7 @@ async function offlineChoice(button){
   await deviceStore.clear(true)
   say('Offline copy removed.')
  }
+ updateCopyStatus()
  button.querySelector('span').textContent='Offline library · '+(deviceStore.blocked()?'Off':'On')
 }
 function clearPrivateView(){
@@ -27,12 +38,18 @@ function cacheLibrary(){
   subject:lessonLabel(branches[r.s]),unit:lessonLabel(r.unit),lesson:lessonLabel(r.lesson),
   title:recordingLabel(r.title),note:r.note,t:r.t,d:r.d,at:r.at,done:r.done,mark:r.mark
  }))
- return deviceStore.save(libraryScope,rows,saved.current.theme,sinhala)
+ const {theme,typeface,corners,text}=saved.current
+ return deviceStore.save(libraryScope,rows,theme,sinhala,{typeface,corners,text}).then(ok=>{deviceSaved=ok;updateCopyStatus();return ok})
 }
 function restoredConnection(){
  if(!deviceStarted||deviceRevoked||deviceLive)return
  clearTimeout(launchTimer)
- deviceStore.notify('ready')
+ if(phoneClient&&deviceStore.backed()&&typeof requestAnimationFrame==='function'){
+  let sent=false
+  const release=()=>{if(!sent&&deviceLive&&!deviceRevoked){sent=true;deviceStore.notify('ready')}}
+  requestAnimationFrame(()=>requestAnimationFrame(release))
+  setTimeout(release,450)
+ }else deviceStore.notify('ready')
  if(deviceView){deviceView.dispose();deviceView=null}
  if(phoneClient)deviceStore.notify(prefs.theme==='light'?'light':'dark')
  deviceLive=true
@@ -56,6 +73,7 @@ function startDevice(){
  if(!libraryScope||demo||location.protocol!=='https:'&&location.hostname!=='127.0.0.1'||phoneClient&&offlinePhone)return
  if(!deviceStore.begin(libraryScope))return
  deviceStarted=true
+ if(phoneClient&&!deviceStore.backed()&&deviceStore.active()===libraryScope)showDeviceView(true)
  if(new URLSearchParams(location.search).has('leafResume')){
   const clean=new URL(location.href);clean.searchParams.delete('leafResume');history.replaceState(history.state,'',clean.href)
  }
