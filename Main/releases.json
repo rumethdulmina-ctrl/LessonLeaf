@@ -1,5 +1,9 @@
 [
   {
+    "version": "0.18.0",
+    "summary": "Fixed the iPhone sidebar strip. New accounts share time under a nickname, with a private switch in Rankings. Bug reports now get an immediate automated check."
+  },
+  {
     "version": "0.17.0",
     "summary": "See friends in Rankings, share study time and report bugs with screenshots. Install iPhone 0.7.0 with Sideloadly for a faster offline start and a full-window layout."
   },

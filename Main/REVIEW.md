@@ -1,6 +1,8 @@
-# Daily LessonLeaf review
+# LessonLeaf report review
 
-Check the linked LessonLeaf Site as its owner using Sites get_site. Confirm the project ID matches .openai/hosting.json in the latest published source. Reuse the existing site, audience, database, automation and permissions. Every signed-in person may submit suggestions in Ask LessonLeaf → Daily review. Each person can read only their own requests and replies in the app.
+Check the linked LessonLeaf Site as its owner using Sites get_site. Confirm the project ID matches .openai/hosting.json in the latest published source. Reuse the existing site, audience, database, automation and permissions. Every signed-in person may submit suggestions in Ask LessonLeaf → Report a bug. Each person can read only their own requests and replies in the app.
+
+The app runs an immediate automated text check on submission. It leaves open reports for the owner. Treat any previous automated guidance as a suggestion. Run these steps on demand when asked to review reports.
 
 ## Check the inbox
 

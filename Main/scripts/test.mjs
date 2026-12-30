@@ -128,6 +128,35 @@ const oneUseKey=id=>raw.prepare('SELECT review_key FROM improvements WHERE id=?'
  await api(service,null,payload,403)
  assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM review_images').get().n,0)
 }
+{
+ const mine={'X-LessonLeaf-Library':html.match(/name="leaf-library" content="([^"]+)"/)[1]}
+ const other=await(await worker.fetch(new Request('https://localhost/',{headers:{'oai-authenticated-user-id':'other'}}),env)).text()
+ const theirs={'X-LessonLeaf-Library':other.match(/name="leaf-library" content="([^"]+)"/)[1]}
+ const issue={op:'send',id:crypto.randomUUID(),detail:'A strip on the left side',version:'0.17.0',screenshot:'data:image/jpeg;base64,/9j/4AAQ/9k='}
+ const receipt=await api(tickets,'other',issue,200,theirs)
+ assert.equal(receipt.requests[0].check.area,'Display')
+ assert.equal(receipt.requests[0].check.build,'0.17.0')
+ const url='/api/reports',attachment={op:'attachment',id:issue.id}
+ await api(url,null,null,401)
+ await api(url,'a',null,403)
+ await api(url,'other',null,403,theirs)
+ await api(url,'other',attachment,403,theirs)
+ await api(url,'other',attachment,409,mine)
+ const reports=await api(url,'a',null,200,mine)
+ assert(!JSON.stringify(reports).includes('review_key')&&!JSON.stringify(reports).includes('base64'))
+ assert(reports.reports.some(r=>r.id===issue.id&&r.attached))
+ assert((await call('a')).reviewCount>=2)
+ assert.equal((await call('other')).reviewCount,undefined)
+ assert.equal((await api(url,'a',attachment,200,mine)).image,issue.screenshot)
+ const respond={op:'respond',id:issue.id,answer:'Fixed the banner.'}
+ await api(url,'other',respond,403,theirs)
+ await api(url,'a',respond,200,mine)
+ await api(url,'a',respond,409,mine)
+ await api(url,'a',attachment,404,mine)
+ assert.equal((await api(tickets,'other')).requests[0].answer,respond.answer)
+ raw.prepare('DELETE FROM improvements WHERE id=?').run(issue.id)
+ console.log('PASS immediate report check, owner gate, reply isolation and attachment disposal')
+}
 const probeId='00000000-0000-4000-8000-000000000005'
 const probe={id:probeId,op:'reply',replyKey:oneUseKey(probeId),status:'reviewed',answer:'Verified'}
 await api(service,null,probe)

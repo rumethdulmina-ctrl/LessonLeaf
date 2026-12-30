@@ -237,13 +237,35 @@ function applyDraftTopic(){
  if(!profile.ids.includes(s)){say('Choose '+lessonLabel(subjects[s])+' in My subjects to add this recording.');return}
  edit('','',{s,unit:unitName(row,u),lesson:row[l+1]})
 }
+let sharingStarted=false
+async function setupRankings(){
+ if(sharingStarted||!libraryScope||demo||!$('shareNotice'))return
+ sharingStarted=true
+ const notice=$('shareNotice')
+ try{
+  const {joined}=await request({op:'initialize'},'/api/study')
+  if(!joined)return
+  notice.innerHTML=`<span><b>Sharing as ${esc(joined)}</b>Students can see your watch and study totals in Rankings. Notes stay private.</span>
+   <button type="button" onclick="stopSharing(this)">Keep private</button>
+   <button type="button" aria-label="Dismiss sharing notice" class="dismissInline" onclick="this.parentNode.hidden=true">×</button>`
+  notice.hidden=false
+ }catch{sharingStarted=false}
+}
+async function stopSharing(button){
+ button.disabled=true
+ try{
+  await request({op:'visibility',show:false},'/api/study')
+  $('shareNotice').hidden=true
+  say('Your study and watch time are private.')
+ }catch{button.disabled=false;say('Couldn’t turn off sharing. Reconnect and try again.')}
+}
 async function pull(){
  if(demo||writing||box.open||finderOpen||phoneClient&&offlinePhone)return
  const start=++serial
  const controller=typeof AbortController!=='undefined'?new AbortController():null
  const deadline=controller?setTimeout(()=>controller.abort(),10000):null
  try{
-  const {personalFolder,items,plan,week,videoSearch,watchTotals:totals,preferences,release,canReview:reviewEnabled,profile:course}=await request(undefined,'/api/recordings',controller?.signal)
+  const {personalFolder,reviewCount:pendingReports,items,plan,week,videoSearch,watchTotals:totals,preferences,release,canReview:reviewEnabled,profile:course}=await request(undefined,'/api/recordings',controller?.signal)
   const coursesChanged=course&&profile.rev!==course.rev
   if(start!==serial||box.open||finderOpen)return
   const folderChanged=hasPersonalFolder!==(personalFolder===true)
@@ -255,6 +277,7 @@ async function pull(){
   const reportChanged=syncReport(plan,week,videoSearch)
   watchTotals=totals||{}
   canReview=reviewEnabled===true
+  reportBadge(pendingReports)
   if(release&&release!==dashboardVersion)nextRelease=release
   const changed=preferences&&preferences.rev!==saved.rev
   if(changed){saved=preferences;if(active){usePrefs(saved.current);prepared=false;opened.clear()}}
@@ -265,6 +288,7 @@ async function pull(){
   if(refresh){db=selectedItems;ready=true;render()}
   if(refresh||!deviceLive)cacheLibrary()
   restoredConnection()
+  setupRankings()
   releasePrompt()
   showSync('Synced')
   prepareResume()

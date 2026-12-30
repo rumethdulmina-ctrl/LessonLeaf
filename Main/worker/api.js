@@ -79,20 +79,28 @@ export default {async fetch(req,env){
     for(let i=0;i<bytes.length;i++)bytes[i]=binary.charCodeAt(i)
     return new Response(req.method==='HEAD'?null:bytes,{headers})
   }
-  if (!['/api/personal-folder','/api/recordings','/api/preferences','/api/requests','/api/study','/api/profile','/api/chat','/api/video','/api/discover','/api/plan','/internal/review'].includes(url.pathname))return new Response(null,{status:404})
+  if (!['/api/personal-folder','/api/recordings','/api/preferences','/api/requests','/api/reports','/api/study','/api/profile','/api/chat','/api/video','/api/discover','/api/plan','/internal/review'].includes(url.pathname))return new Response(null,{status:404})
   const post=req.method==='POST'&&req.headers.get('X-LessonLeaf')==='1'&&req.headers.get('content-type')?.startsWith('application/json')
   if(url.pathname==='/internal/review'){
     if(owner||!post||req.headers.has('origin')||!env.LESSONLEAF_REVIEW_OWNER)return reply({},403)
     try{return await review(env.DB,await req.json()||{})}catch{return reply({},503)}
   }
   if (!owner)return reply({message:'Sign in with ChatGPT to access this library.'},401)
-  if(path==='/api/requests'&&!canReview)return reply({message:'Daily review is unavailable.'},403)
+  if(path==='/api/requests'&&!canReview)return reply({message:'Reports are unavailable.'},403)
   const expected=req.headers.get('X-LessonLeaf-Library')
   if(expected&&expected!==await scopeFor(owner))return reply({code:'ACCOUNT_CHANGED',message:'Sign-in changed. Reload your library.'},409)
-  // This library is tied to the original per-site account ID. Daily review
+  // This library is tied to the original per-site account ID. Report inbox
   // permissions, public aliases and client-provided flags never grant access.
   const personalFolder=!!env.LESSONLEAF_FOLDER_0&&owner===env.LESSONLEAF_REVIEW_OWNER
   try {
+    if(path==='/api/reports'){
+      if(!expected||owner!==env.LESSONLEAF_REVIEW_OWNER)return reply({},403)
+      if(req.method==='GET')return await ownerReports(env.DB,url)
+      if(!post)return reply({},403)
+      const body=await req.json().catch(()=>null)
+      if(!body||typeof body!=='object')return reply({},400)
+      return await ownerReports(env.DB,url,body)
+    }
     if(path==='/api/personal-folder'){
       if(!personalFolder||!expected||req.method!=='GET')return reply({},404)
       let encoded=''
@@ -133,7 +141,8 @@ export default {async fetch(req,env){
       const {results}=await db.prepare('SELECT id,revision,body FROM recordings WHERE owner=? ORDER BY updated DESC, id').bind(owner).all()
       const watched=(await db.prepare('SELECT recording,sum(millis) AS ms FROM video_days WHERE owner=? GROUP BY recording').bind(owner).all()).results
       const [plan,week]=await Promise.all([getPlan(db,owner),weekReport(db,owner)])
-      return reply({...(personalFolder?{personalFolder:true}:{}),release:dashboardVersion,plan,week,videoSearch:!!env.YOUTUBE_API_KEY,watchTotals:Object.fromEntries(watched.map(r=>[r.recording,r.ms])),profile:await subjectProfile(db,owner),canReview,preferences:await settingsFor(db,owner),items:results.map(r=>({...JSON.parse(r.body),id:r.id,rev:r.revision}))})
+      const reviewCount=owner===env.LESSONLEAF_REVIEW_OWNER?await reportCount(db).catch(()=>null):null
+      return reply({...(reviewCount===null?{}:{reviewCount}),...(personalFolder?{personalFolder:true}:{}),release:dashboardVersion,plan,week,videoSearch:!!env.YOUTUBE_API_KEY,watchTotals:Object.fromEntries(watched.map(r=>[r.recording,r.ms])),profile:await subjectProfile(db,owner),canReview,preferences:await settingsFor(db,owner),items:results.map(r=>({...JSON.parse(r.body),id:r.id,rev:r.revision}))})
     }
     if(!post)return reply({},403)
     const input=await req.json().catch(()=>null)

@@ -22,6 +22,17 @@ async function api(id,path,input,expected=200){
 }
 for(const path of ['chat','profile','study'])await api(null,path,null,401)
 const a='alice',b='bob',c='charlie'
+const initialize=id=>api(id,'study',{op:'initialize'})
+const fresh=await initialize(c)
+assert.match(fresh.joined,/^Leaf [0-9A-F]{8}$/)
+assert.equal((await api(c,'study?metric=study')).me.totalShared,true)
+assert.equal((await api(c,'study')).me.openToRequests,false)
+assert.equal((await initialize(c)).joined,null)
+await api(c,'study',{op:'visibility',show:false})
+assert.equal((await initialize(c)).joined,null)
+assert.equal((await api(c,'study')).me.alias,null)
+assert.equal((await api(c,'study')).me.totalShared,false)
+console.log('PASS new-library defaults, private switch and repeat login')
 const old=Date.now
 let t=Date.parse('2026-12-31T18:29:54.000Z')
 Date.now=()=>t
@@ -35,6 +46,8 @@ assert(!JSON.stringify(await ranking(b)).includes('alice'))
 const lesson={s:1,unit:'Unit 02 · Mechanics',lesson:'Motion',title:'Motion',note:'',y:'M7lc1UVf-VE',mark:false,at:0,done:false,rev:0,t:0,d:0,id:crypto.randomUUID()}
 await api(a,'recordings',lesson)
 await api(b,'recordings',lesson)
+assert.equal((await initialize(b)).joined,null)
+assert.equal((await initialize(a)).joined,null)
 const watch=(token,seq,elapsed,active=true)=>({op:'watch',id:lesson.id,y:lesson.y,token,seq,elapsed,active})
 const first=crypto.randomUUID(),second=crypto.randomUUID()
 const report=(id,...args)=>api(id,'study',watch(...args))
@@ -70,7 +83,7 @@ assert.equal((await ranking(a)).me.seconds,13)
 await api(a,'study',watch(first,8,-1),400)
 await api(a,'study',{op:'pulse',seconds:10000},400)
 await api(a,'study?period=all',undefined,400)
-console.log('PASS daily, Monday week, month, year, Sri Lanka midnight, overlapping clocks, offline gap, capped work, private default and opt-out')
+console.log('PASS daily, Monday week, month, year, Sri Lanka midnight, overlapping clocks, offline gap, capped work, legacy privacy and opt-out')
 Date.now=old
 for(const id of users)await api(id,'chat',{op:'join'})
 const code=(await api(b,'chat')).code

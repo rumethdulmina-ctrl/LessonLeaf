@@ -271,7 +271,7 @@ function rankPrompt(publicTime){
  <div><b>No shared time yet</b><small>${publicTime?'Watch a saved recording to take the first spot.':'You can watch privately or join the rankings above.'}</small></div>
  ${mainButton('studyNow',icon(next?'play':'arrow-right',16)+cta)}</div>`
 }
-let metric='watch',audience='all',queryName='',boardOffset=0
+let metric='study',audience='all',queryName='',boardOffset=0
 function paintBoard(node,data,seq){
  const {me,rows}=data
  const total=metric==='study',friends=audience==='friends'
@@ -353,7 +353,9 @@ function paintBoard(node,data,seq){
    visibilityWrite=saving.catch(()=>{})
    await saving
    if(seq===generation){
-    if(input.op==='totalVisibility'&&input.show)metric='study'
+    if(input.op==='totalVisibility')metric=input.show?'study':'watch'
+    if((input.op==='visibility'||input.op==='totalVisibility')&&by('shareNotice'))by('shareNotice').hidden=true
+    if(input.op==='visibility'&&input.show)metric='watch'
     if(input.op==='nickname')node.querySelector('.rankIdentity').open=false
     queryName='';boardOffset=0;await reload()
    }

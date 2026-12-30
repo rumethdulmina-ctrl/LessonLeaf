@@ -129,3 +129,14 @@ body[data-theme=dark] ::placeholder{color:#9eb5af}
 #shotPreview{display:flex;align-items:center;gap:14px}
 #shotPreview img{width:auto;max-width:68%;max-height:150px;border-radius:10px}
 #ideaForm #problem:not(:empty){padding:12px;background:var(--hover);color:var(--text);line-height:1.5;border-radius:14px}
+
+.inboxHead{display:flex;align-items:center;justify-content:space-between}
+#reportQueue article{padding:16px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+#reportQueue .reportDetail{white-space:pre-wrap;color:var(--ink)}
+#reportQueue img{display:block;max-width:100%;height:auto;margin:12px auto;border-radius:8px}
+#reportQueue form{margin-top:16px}
+#reportQueue textarea{display:block;width:100%;margin:8px 0;min-height:88px}
+#reportQueue button{min-height:42px}
+.reportCheck{padding:12px 14px;background:var(--hover);font-size:14px;margin:10px 0;border-radius:12px}
+.reportCheck b{color:var(--green)}
+#conversation .reportCheck p{margin:6px 0 0;line-height:1.45}

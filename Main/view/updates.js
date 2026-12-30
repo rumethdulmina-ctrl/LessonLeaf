@@ -192,6 +192,7 @@ let proposed=null,requestToken=null,session=0,lastMessage='',reviewDraft=''
 function issueAdvice(message){
  const msg=message.toLowerCase()
  if(/friend|leaderboard|rankings?|study time/.test(msg))return 'In Rankings → My sharing, allow friend requests. Search Everyone by nickname and tap Add. Accept requests in Chat. You can also exchange private codes.'
+ if(/left (strip|bar|edge|side)|sidebar/.test(msg))return 'Install dashboard 0.18.0 or newer to fix the iPhone update banner overlapping the left edge. Reopen Home after updating.'
  if(/bezel|gap at the top|black bar|toolbar|splash|boot/.test(msg))return 'On iPhone, install the 0.7.0 IPA from Downloads with Sideloadly. An in-app dashboard update cannot replace the installed startup screen.'
  if(/offline|no signal|slow|loading|stuck|data speed|connection/.test(msg))return 'Open your library online once. Check that device storage is enabled in Settings. Saved notes and recording details can open offline. Playing a YouTube video still needs a connection.'
  if(/rotation|rotat|screen|quality|video|playback/.test(msg))return 'Turn off Portrait Orientation Lock in Control Center, then turn the phone sideways. For quality, tap the video and use YouTube’s settings when available.'
@@ -218,6 +219,78 @@ async function shrinkShot(file){
   throw Error()
  }finally{URL.revokeObjectURL(url)}
 }
+let reviewCount=null
+function reportBadge(count){
+ reviewCount=Number.isSafeInteger(count)?count:null
+ const row=$('reviewNotice')
+ if(!row)return
+ row.hidden=!reviewCount
+ row.innerHTML=reviewCount?`<span><b>Report inbox</b>${reviewCount} open ${reviewCount===1?'report':'reports'} to review</span><button type="button" onclick="coach('inbox')">View inbox</button>`:''
+}
+function checkedText(r){
+ const check=r.check
+ return check?`<div class="reportCheck"><b>Automated check · ${esc(check.area)}</b><p>${esc(check.advice)}</p></div>`:''
+}
+async function ownerInbox(page=0){
+ if(reviewCount===null||demo)return
+ const turn=++session
+ const destination=$('conversation')
+ const current=()=>turn===session&&box.open&&destination===$('conversation')
+ destination.innerHTML='<h3>Report inbox</h3><p role="status">Loading…</p>'
+ try{
+  const data=await request(null,'/api/reports?page='+page)
+  if(!current())return
+  destination.innerHTML=`<div class="inboxHead"><h3>Report inbox</h3><button class="minor" id="refreshInbox">Refresh</button></div>
+   <p>Private reports, with urgent issues first. Verify each issue before replying.</p>
+   <div id="reportQueue"></div>
+   <div class="fields">${page?'<button class="minor" id="prevPage">Previous</button>':''}${data.more?'<button class="minor" id="nextPage">Next</button>':''}</div>`
+  $('refreshInbox').onclick=()=>ownerInbox(page)
+  if(page)$('prevPage').onclick=()=>ownerInbox(page-1)
+  if(data.more)$('nextPage').onclick=()=>ownerInbox(page+1)
+  if(!data.reports.length){
+   $('reportQueue').textContent='No open reports here.'
+   if(!page)reportBadge(0)
+  }
+  for(const r of data.reports){
+   const card=document.createElement('article')
+   card.innerHTML=`<small>${r.check?.priority===2?'High priority · ':''}${new Date(r.created).toLocaleString()}${r.check?.build?' · v'+esc(r.check.build):''}</small>
+    <p class="reportDetail" dir="auto">${esc(r.detail)}</p>${checkedText(r)}
+    ${r.attached?'<button type="button" class="minor seeShot">View screenshot</button>':''}
+    <form><label>Private reply<textarea maxlength="2000" required placeholder="Explain the fix or ask for more detail."></textarea></label>
+    <button class="primary">Reply and close</button></form><small role="status"></small>`
+   const status=card.querySelector('[role=status]'),file=card.querySelector('.seeShot')
+   if(file)file.onclick=async()=>{
+    const img=card.querySelector('img')
+    if(img){img.remove();file.textContent='View screenshot';return}
+    file.disabled=true
+    try{
+     const {image}=await request({op:'attachment',id:r.id},'/api/reports')
+     if(!current())return
+     const photo=new Image()
+     photo.src=image;photo.alt='Screenshot attached by the reporter'
+     file.after(photo);file.textContent='Hide screenshot'
+    }catch{status.textContent='Attachment unavailable. Refresh the inbox.'}
+    finally{file.disabled=false}
+   }
+   const form=card.querySelector('form')
+   form.onsubmit=async e=>{
+    e.preventDefault()
+    if(writing||!current())return
+    const button=form.querySelector('button'),answer=form.querySelector('textarea').value.trim()
+    if(!answer)return
+    writing++;button.disabled=true
+    try{
+     const data=await request({op:'respond',id:r.id,answer},'/api/reports')
+     reportBadge(data.pending)
+     if(current()){card.replaceChildren('Private reply sent.');say('Report closed')}
+    }catch(e){status.textContent=e.message;button.disabled=false}
+    finally{writing--}
+   }
+   $('reportQueue').appendChild(card)
+  }
+ }catch(e){if(current())destination.textContent=e.message}
+}
+
 function coach(tab='instant'){
  requestToken=null
  if(!canReview)tab='instant'
@@ -229,6 +302,7 @@ function coach(tab='instant'){
  <div class=seg ${canReview?'':'hidden'}><button onclick="coach()" aria-pressed="${tab==='instant'}">${icon('sparkles',16)} Instant</button><button onclick="coach('review')" aria-pressed="${tab==='review'}">${icon('messages-square',16)} Report a bug</button></div>
  <div id=conversation></div>`
  if(!box.open)box.showModal()
+ if(tab==='inbox'&&reviewCount!==null)return ownerInbox()
  if(tab==='review')return reviewPanel()
  $('conversation').innerHTML=`<p>Try a quick command or describe a problem for instant tips.</p><div class="externalChat"><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open ChatGPT ↗</a><small>For a live answer, attach your screenshot in ChatGPT. Nothing is sent automatically.</small></div>
  <div class=bubble>What would you like to change?</div><div class=chips>${shortcuts.map((c,i)=>`<button onclick="ask(${i})">${c}</button>`).join('')}</div>
@@ -258,7 +332,7 @@ function ask(index){
   const r=db.filter(x=>!x.done&&x.y).sort((a,b)=>b.at-a.at)[0]
   $('answer').innerHTML=r?`${esc(recordingLabel(r.title))} · ${esc(lessonLabel(r.lesson||r.unit))}<br><button class=minor onclick="box.close();watch('${r.id}')">${r.t?'Resume at '+clock(r.t):'Start watching'}</button>`:'No unfinished YouTube links. Add a recording to a unit to get started.'
  }else if(!canReview)$('answer').textContent='I don’t recognise that command. Try one of the suggestions above.'
- else $('answer').innerHTML=`I don’t have that command. You can send it to ChatGPT for the daily review.<br><button class=minor onclick="reviewDraft=lastMessage;coach('review')">Review draft</button>`
+ else $('answer').innerHTML=`I don’t have that command. Send a report for an immediate check.<br><button class=minor onclick="reviewDraft=lastMessage;coach('review')">Review draft</button>`
  box.scrollTop=box.scrollHeight
 }
 function swatch(p){
@@ -296,18 +370,18 @@ async function confirmChange(){
  }finally{writing--}
 }
 function drawInbox(requests){
- const states={pending:'Waiting for review',reviewed:'Reviewed',updated:'Updated',clarify:'More detail needed'}
+ const states={pending:'Open for follow-up',reviewed:'Reviewed',updated:'Updated',clarify:'More detail needed'}
  $('history').innerHTML=requests.length?requests.map(r=>`<article>
  <div><strong>${states[r.status]}</strong> · ${new Date(r.created).toLocaleDateString()}</div>
- <p>${esc(r.detail)}</p>${r.attached?'<small>Screenshot attached</small>':''}${r.status==='pending'?`<button class=minor onclick="withdraw('${r.id}')">Withdraw</button>`:`<div class=bubble>${esc(r.answer)}</div>`}</article>`).join(''):'<p>No requests yet.</p>'
+ <p>${esc(r.detail)}</p>${r.status==='pending'?checkedText(r):''}${r.attached?'<small>Screenshot attached</small>':''}${r.status==='pending'?`<button class=minor onclick="withdraw('${r.id}')">Withdraw</button>`:`<div class=bubble>${esc(r.answer)}</div>`}</article>`).join(''):'<p>No requests yet.</p>'
 }
 async function reviewPanel(){
  const turn=session
- $('conversation').innerHTML=`<form id=ideaForm><label>What happened or what should change?<textarea id=idea required maxlength=1500 placeholder="Which screen, what you tapped and what went wrong…">${esc(reviewDraft)}</textarea></label>
+ $('conversation').innerHTML=`${reviewCount!==null?`<button type="button" class="minor" onclick="coach('inbox')">Owner inbox · ${reviewCount} open</button>`:''}<form id=ideaForm><label>What happened or what should change?<textarea id=idea required maxlength=1500 placeholder="Which screen, what you tapped and what went wrong…">${esc(reviewDraft)}</textarea></label>
  <div class="shotBox"><label>Screenshot (optional)<input type="file" id="issueShot" accept="image/*"></label>
- <div id="shotPreview"></div><small>Crop out passwords, names and private information. The app owner and scheduled ChatGPT review can read your report and screenshot. The attachment is removed when your request closes.</small></div>
+ <div id="shotPreview"></div><small>Crop out passwords, names and private information. The app owner can review your report and screenshot. We include the dashboard version. The attachment is removed when your request closes.</small></div>
  <div class=fields><button class=primary id=submitIdea ${demo?'disabled':''}>${icon('send',16)} Send report</button></div><div id=problem role=status></div></form>
- <p>Get a quick tip now for common issues. ChatGPT reviews reports daily at 9 am in Sri Lanka. Check here for replies and tested fixes.</p>
+ <p>LessonLeaf checks your text as soon as you send it. The owner receives the report for follow-up. Look here for replies.</p>
  <h3>My requests</h3><div id=history aria-live=polite>Loading…</div>`
  if(demo){$('history').textContent='Open your own library to send requests.';return}
  const file=$('issueShot'),preview=$('shotPreview'),send=$('submitIdea')
@@ -335,7 +409,7 @@ async function reviewPanel(){
   e.preventDefault()
   const detail=$('idea').value.trim()
   if(!detail||processing||writing)return
-  if(requestToken?.detail!==detail)requestToken={op:'send',detail,id:crypto.randomUUID(),...(image?{screenshot:image}:{})}
+  if(requestToken?.detail!==detail)requestToken={op:'send',version:dashboardVersion,detail,id:crypto.randomUUID(),...(image?{screenshot:image}:{})}
   file.disabled=true
   await updateInbox(requestToken)
   if(!requestToken)reset()
@@ -358,7 +432,8 @@ async function updateInbox(data){
   if(turn!==session||!$('history'))return
   drawInbox(result.requests)
   if(data.op==='send')$('idea').value=''
-  $('problem').textContent=data.op==='withdraw'?'Request withdrawn.':'Report received. '+(issueAdvice(data.detail)||'Your reply will appear in My requests after review.')
+  const check=result.requests.find(r=>r.id===data.id)?.check
+  $('problem').textContent=data.op==='withdraw'?'Request withdrawn.':check?'Report received. Automated check · '+check.area+'. '+check.advice:'Report received. Check My requests for replies.'
  }catch(e){if(turn===session&&$('problem'))$('problem').textContent=e.message}
  finally{
   writing--

@@ -6,7 +6,7 @@ This repository contains the original application and its independent Netlify an
 
 | Folder | Contents |
 | --- | --- |
-| Main | Original Sites dashboard 0.17.0, Worker, D1 migrations, native apps and published downloads |
+| Main | Original Sites dashboard 0.18.0, Worker, D1 migrations, native apps and published downloads |
 | Beta | Independent Netlify and Firebase dashboard 0.16.0 build, server and functions, launchers 0.14.0 and migration rehearsals |
 | Netlify-package | Optional reduced dependency manifests for staging the public build. The full project uses the manifests inside Beta. |
 
@@ -77,3 +77,5 @@ gpg --decrypt "$HOME/Downloads/LessonLeaf-data.json.gpg" | python3 recover_datab
 The reconstruction script accepts the decrypted JSON on standard input, refuses overwrites and checks tables, constraints and integrity. Keep the resulting plaintext SQLite database on encrypted storage, outside repositories. This helper creates an offline file only. Keep the original encrypted snapshot unchanged. For exact source or earlier revisions use the separately encrypted main tarball or Git history bundle inside secure storage.
 
 Rehearse any migration on synthetic accounts first. Establish verified links between each original account and its new Google identity before releasing private libraries. Reconcile recordings, notes, watch position, preferences and social data separately, verify access boundaries and keep a rollback copy. A matching display name or an email typed into a form is insufficient proof of ownership.
+
+Run `node reporting.test.cjs` after building Main, with Node 24, Playwright and Chromium. This checks the phone banner, default sharing, opting out, automatic report checks and owner replies using synthetic accounts.

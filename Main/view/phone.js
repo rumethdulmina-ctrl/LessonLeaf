@@ -235,12 +235,19 @@ function phoneExpand(){
  const all=phoneGroups.every(k=>opened.has(k))
  phoneGroups.forEach(k=>all?opened.delete(k):opened.add(k));phoneResults()
 }
+let skipUpgrade=false
+try{skipUpgrade=localStorage.getItem('leaf-skip-ipa')==='0.7.0'}catch{}
+function dismissUpgrade(){
+ skipUpgrade=true
+ $('nativeUpgrade').hidden=true
+ try{localStorage.setItem('leaf-skip-ipa','0.7.0')}catch{}
+}
 function phoneRender(){
  if(!mobileReady)return
  const root=$('leafPhone05')
  root.hidden=false;revealLibrary()
  phoneBar()
- if($('nativeUpgrade'))$('nativeUpgrade').hidden=demo||offlinePhone||!(bridge||deviceStore.backed())||!!window.webkit?.messageHandlers?.leafEdge
+ if($('nativeUpgrade'))$('nativeUpgrade').hidden=skipUpgrade||demo||offlinePhone||!(bridge||deviceStore.backed())||!!window.webkit?.messageHandlers?.leafEdge
  $('phonePage').innerHTML=(demo?'<div class=previewNote>Sample library · Changes reset. <a href="/phone">My library</a></div>':'')+(screenIndex===0?phoneHome():phoneLibrary())
  if(screenIndex!==0){
   $('find').oninput=e=>{query=e.target.value;prepared=false;phoneResults()}

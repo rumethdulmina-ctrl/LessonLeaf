@@ -1,5 +1,20 @@
 async function study(db,owner,url,input){
  const now=Math.floor(Date.now()/1000)
+ // A scoped first launch may enroll only a new library. An existing row
+ // with a NULL alias is a privacy choice, including on another device.
+ if(input?.op==='initialize'){
+  const alias='Leaf '+crypto.randomUUID().slice(0,8).toUpperCase()
+  const change=await db.prepare(`INSERT OR IGNORE INTO study_clock(owner,alias,share_total)
+   SELECT account,?,1 FROM (SELECT ? AS account)
+   WHERE NOT EXISTS(SELECT 1 FROM study_clock WHERE owner=account)
+    AND NOT EXISTS(SELECT 1 FROM study_days WHERE owner=account)
+    AND NOT EXISTS(SELECT 1 FROM video_days WHERE owner=account)
+    AND NOT EXISTS(SELECT 1 FROM recordings WHERE owner=account)
+    AND NOT EXISTS(SELECT 1 FROM dashboard_settings WHERE owner=account)
+    AND NOT EXISTS(SELECT 1 FROM course_profile WHERE owner=account)
+    AND NOT EXISTS(SELECT 1 FROM chat_people WHERE owner=account)`).bind(alias,owner).run()
+  return reply({joined:change.meta.changes===1?alias:null})
+ }
  if(input?.op==='watch')return countPlayback(db,owner,input)
  if(input?.op==='pulse'){
   const remain=input.seconds
