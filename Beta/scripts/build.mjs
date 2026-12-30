@@ -42,6 +42,7 @@ for(const layout of ['desktop','phone']){
 }
 put('release/'+version+'.js',js('study'))
 // Keep study tools available for previous dashboards until they reload.
+put('release/0.15.1.js',js('study'))
 put('release/0.15.0.js',js('study'))
 put('release/0.14.1.js',js('study'))
 put('release/0.14.0.js',js('study'))

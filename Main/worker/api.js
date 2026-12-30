@@ -2,7 +2,8 @@ const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Contro
 const validText=(s,n)=>typeof s==='string'&&s.length<=n
 function validate(r){
   if (!r||!Number.isInteger(r.s)||r.s<0||r.s>=4+extraSubjects.length) return false
-  for(const k of ['lesson','title','unit'])if(!validText(r[k],180)||!r[k].trim())return false
+  if(r.lesson!==undefined&&(!validText(r.lesson,180)||(r.lesson&&!r.lesson.trim())))return false
+  for(const k of ['title','unit'])if(!validText(r[k],180)||!r[k].trim())return false
   for(const k of ['d','t','at'])if(!Number.isSafeInteger(r[k])||r[k]<0)return false
   if (r.t>864000||r.d>864000||(r.d&&r.t>r.d))return false
   return validText(r.note,12000)&&typeof r.done==='boolean'&&typeof r.mark==='boolean'&&validText(r.y,11)&&(!r.y||/^[A-Za-z0-9_-]{11}$/.test(r.y))
@@ -11,7 +12,8 @@ const htmlHeaders={'Content-Type':'text/html; charset=utf-8','Cache-Control':'pr
 function login(path,file=false){
  const title=path.startsWith('/downloads')||file?'Download LessonLeaf':'Your study library'
  const purpose=path.startsWith('/downloads')||file?'Sign in to download LessonLeaf for Windows, Android, Linux, Mac or iPhone.':'Sign in to track your A/L recordings, notes and progress. Each ChatGPT account has its own library.'
- const markup=welcome.replace('%%purpose%%',purpose).replace('%%heading%%',title).replace('%%path%%',encodeURIComponent(path))
+ const mobile=path.split('?')[0]==='/phone'
+ const markup=welcome.replace('</head>',(mobile?'<link rel="apple-touch-icon" sizes="180x180" href="/app-icon.png?v=152"><link rel="manifest" href="/phone.webmanifest"><meta name="apple-mobile-web-app-title" content="LessonLeaf"><meta name="apple-mobile-web-app-capable" content="yes">':'')+'</head>').replace('%%purpose%%',purpose).replace('%%heading%%',title).replace('%%path%%',encodeURIComponent(path))
  return new Response(markup,{headers:htmlHeaders,status:file?401:200})
 }
 async function scopeFor(owner){
@@ -59,8 +61,9 @@ export default {async fetch(req,env){
     const hints='<link rel="preconnect" href="https://www.youtube.com"><link rel="preconnect" href="https://i.ytimg.com">'
     return new Response(body.replace('<head>','<head>'+meta+hints),{headers:htmlHeaders})
   }
-  if(url.pathname==='/manifest.webmanifest'){
-    return new Response(JSON.stringify({name:'LessonLeaf',short_name:'LessonLeaf',start_url:'/',scope:'/',display:'standalone',theme_color:'#103f37',background_color:'#f6f8f8',icons:[{src:'/app-icon.png',sizes:'180x180',type:'image/png'}]}),{headers:{'Content-Type':'application/manifest+json'}})
+  if(['/manifest.webmanifest','/phone.webmanifest'].includes(url.pathname)){
+    const phone=path==='/phone.webmanifest'
+    return new Response(JSON.stringify({name:'LessonLeaf',short_name:'LessonLeaf',start_url:phone?'/phone':'/',scope:'/',display:'standalone',theme_color:'#103f37',background_color:'#f6f8f8',icons:[{src:'/app-icon.png?v=152',sizes:'180x180',type:'image/png'}]}),{headers:{'Content-Type':'application/manifest+json'}})
   }
   if(Object.hasOwn(files,url.pathname)){
     const f=files[url.pathname]
@@ -139,7 +142,7 @@ export default {async fetch(req,env){
       statement=db.prepare('DELETE FROM recordings WHERE owner=? AND id=? AND revision=?').bind(owner,id,rev)
     }else{
       if(!validate(input))return reply({message:'Check the recording fields and time.'},400)
-      const {s,unit,lesson,title,y,t,d,done,note,mark,at}=input
+      const {s,unit,lesson='',title,y,t,d,done,note,mark,at}=input
       const body=JSON.stringify({s,unit,lesson,title,y,t,d,done,note,mark,at})
       statement=rev===0
         ? db.prepare('INSERT INTO recordings (owner,id,body,updated) VALUES (?,?,?,?) ON CONFLICT(owner,id) DO NOTHING').bind(owner,id,body,Date.now())

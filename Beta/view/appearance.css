@@ -43,3 +43,54 @@ body #box.lookPanel{box-sizing:border-box;width:min(530px,calc(100vw - 24px));pa
 #box #looks .colorLine label:focus-within{outline:2px solid var(--green);outline-offset:2px}
 #box #looks .colorLine label:has(input)::before{content:"+";display:grid;place-content:center;background:var(--panel);color:var(--ink);border-radius:50%;width:70%;height:70%;font-size:16px;line-height:1}
 body.phone #studyStrip:has(button:nth-child(3):last-child){grid-template-columns:repeat(3,1fr)}
+/* Keep text, outlines and subject markers visible while OLED panels are off. */
+.appMark{border-radius:25%;display:inline-block;vertical-align:middle;flex:none}
+.leafLogo{display:inline-flex;align-items:center}
+.leafLogo .appMark{max-height:34px;max-width:34px}
+body.phone[data-oled=yes],body[data-oled=yes]{
+ --paper:#000;--panel:#000;--ink:#f6f6f8;--field:#0b0b0c;--hover:#161618;--text:#c1c1c7;--muted:#ababaf;
+ --line:#29292e;--hair:var(--line);--rim:#313136;--shine:transparent;--glass:#000;--blur:#000;
+ --sky:#000;--depth:none;--lift:none;--cast:none;--soft:color-mix(in srgb,var(--green) 11%,black);
+ background:#000!important;color-scheme:dark
+}
+body[data-oled=yes] :is(#side,#lists section,#lists .row,#phoneBar,#phoneTabs,#phonePage,.mobileLesson,.mobileRow,.groupRows,.tile,.card,.hero,.spot,.bar,.tools,.phoneFind,.segments,.phoneChips,.lookPreview,.release,.settingRows,.weekStrip,#launch,#box,#studio,#finder,.filmStage,.filmBody,.notePane,.transport){
+ background:#000!important;box-shadow:none!important
+}
+body[data-oled=yes] :is(.tile,.card,.groupRows,.hero,.spot,.lookPreview,.release,.settingRows,#side .switch,#phoneTabs,#lists section,.phoneFind,.segments,dialog){border:1px solid var(--line)}
+body[data-oled=yes] :is(.hero,.spot,.tile,.card,.lookPreview,#launch)::before,
+body[data-oled=yes] :is(.hero,.spot,.tile,.card,.lookPreview,#launch)::after{display:none}
+body[data-oled=yes] :is(#side nav button.active,#phoneTabs button[aria-current=page],.phoneChips button[aria-pressed=true]){background:var(--soft);color:var(--green)}
+body[data-oled=yes] :is(.tile,.card) :is(b,strong){color:var(--ink)}
+body[data-oled=yes] :is(.hero,.spot,.lookPreview) :is(small,.tag,.heroTag){color:var(--green)}
+body[data-oled=yes] #box.lookPanel{border-color:#36363b}
+body[data-oled=yes] :is(.filmPane,.filmCaption,.filmControls,#phoneMovie,.movieShell,.filmTop){background-color:#000;background-image:none}
+#looks .tonePicker{display:grid;grid-template-columns:.9fr .9fr 1.2fr;padding:4px;background:var(--field);border:1px solid var(--line);border-radius:17px;gap:4px}
+#looks .tonePicker button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;padding:0 2px;border:1px solid transparent;border-radius:12px;color:var(--text);background:none;font-weight:630;white-space:nowrap}
+#looks .tonePicker button[aria-pressed=true]{color:var(--green);background:var(--soft);border-color:var(--green)}
+.tonePicker span{width:15px;height:15px;border-radius:50%;background:white;border:1px solid #9b9ba0;flex:none}
+.tonePicker [data-tone=dark] span{background:linear-gradient(135deg,#495d77,#1a2436)}
+.tonePicker [data-tone=oled] span{background:#000}
+#looks .lookPreview{min-width:0;overflow:hidden}
+#looks .lookPreview b{display:inline-flex;align-items:center;gap:6px;flex:none}
+#looks .lookGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#looks .colorLine label[data-active=yes]{outline:2px solid var(--green);outline-offset:2px}
+#looks .colorLine label[data-active=yes]:before{content:"";background:var(--rawAccent)}
+#looks .lookFoot{bottom:-1px;padding:12px 0 max(10px,env(safe-area-inset-bottom));z-index:1}
+#looks .lookFoot button{min-height:44px}
+body #box.lookPanel{padding-bottom:0;scroll-padding-bottom:80px}
+#looks .colorLine button{position:relative}
+#looks .colorLine button:after{content:"";position:absolute;inset:-5px -3px}
+@media(max-width:480px){
+ body #box.lookPanel{padding-bottom:0}
+ #looks .tonePicker button{font-size:13px;gap:4px}
+ #looks .lookGrid select{font-size:16px}
+ #looks .lookFoot button{font-size:14px;padding-inline:12px}
+ .tonePicker span{width:12px;height:12px}
+ #looks .colorLine{gap:12px}
+}
+@media(max-width:365px){
+ #looks .tonePicker button{font-size:12px}
+ #looks .tonePicker span{display:none}
+ #looks .lookPreview b{font-size:13px;padding:9px}
+ #looks .lookFoot button{padding-inline:8px;font-size:13px}
+}

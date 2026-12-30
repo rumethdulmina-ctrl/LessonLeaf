@@ -1,5 +1,9 @@
 [
   {
+    "version": "0.15.2",
+    "summary": "Save recordings directly to a unit. Lessons are optional. Try OLED Black, custom colours, fonts and button styles in Appearance."
+  },
+  {
     "version": "0.15.1",
     "summary": "Copy your original study library into an empty Google library. Review the destination and recording count before saving. Your original stays in place."
   },

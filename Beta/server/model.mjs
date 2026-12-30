@@ -1,7 +1,7 @@
-const releaseNotes=[{version:"0.15.1"},{version:"0.15.0"},{version:"0.14.1"},{version:"0.14.0"}]
+const releaseNotes=[{version:"0.15.2"},{version:"0.15.1"},{version:"0.15.0"},{version:"0.14.1"},{version:"0.14.0"}]
 const dashboardVersion=releaseNotes[0].version
 const choices={
- theme:['light','dark'],
+ theme:['light','dark','oled'],
  density:['comfortable','compact'],
  text:['normal','larger'],
  completed:['show','hide'],

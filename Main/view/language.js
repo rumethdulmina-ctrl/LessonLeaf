@@ -3,7 +3,12 @@
 let sinhala=false
 const studyKey=v=>String(v??'').normalize('NFKC').toLowerCase().replace(/[\u200b-\u200d\ufeff]/g,'').replace(/[–—−]/g,'-').replace(/\s+/g,' ').trim()
 const siIndex=new Map(),enIndex=new Map()
+function groupLabel(lesson){
+ return lesson?lessonLabel(lesson):sinhala?'ඒකකයේ පටිගත කිරීම්':'Unit recordings'
+}
 const courseAliases=new Map([
+ ['Thermal physics','Heat තාපය'],
+ ['Heat capacity and calorimetry','තාපමිතිය කැලරිමිතිය'],
  ['Gaseous state of matter','Gas laws වායු නියම'],
  ['Redox equations by the half-reaction method','Redox රෙඩොක්ස් ඔක්සිකරණ ඔක්සිහරණ'],
  ['Chemistry of s, p and d block elements','Inorganic chemistry අකාබනික රසායනය'],

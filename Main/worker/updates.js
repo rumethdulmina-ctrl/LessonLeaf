@@ -6,7 +6,11 @@ async function settingsFor(db,owner){
 async function changeSettings(db,owner,input){
  const {rev,current:old,previous}=await settingsFor(db,owner)
  if(input.rev!==rev)return conflict()
- const target=input.undo===true?previous:input.settings
+ let target=input.undo===true?previous:input.settings
+ if(target&&typeof target==='object'&&Object.keys(target).length===8&&
+   ['theme','density','text','completed','charts','accent','first','expand'].every(k=>Object.hasOwn(target,k))){
+  target={...old,...target}
+ }
  if(!validSettings(target))return reply({message:'This setting is unavailable.'},400)
  const previousValue=input.undo===true?null:JSON.stringify(old)
  const next=JSON.stringify(target)

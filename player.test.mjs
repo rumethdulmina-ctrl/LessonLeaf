@@ -3,6 +3,7 @@ import {readFileSync as read,readdirSync} from 'node:fs'
 import {DatabaseSync} from 'node:sqlite'
 import {JSDOM,VirtualConsole} from 'jsdom'
 import app from './Main/dist/server/index.js'
+const release=JSON.parse(read('./Main/releases.json','utf8'))[0].version
 const root='./Main/',site='https://lessonleaf.test'
 const db=new DatabaseSync(':memory:')
 for (const f of readdirSync(root+'drizzle').sort())db.exec(read(root+'drizzle/'+f,'utf8'))
@@ -21,7 +22,7 @@ const seed={s:1,title:'Study velocity',unit:'Unit 02 · Mechanics',lesson:'Motio
 assert.equal((await req('/api/recordings','owner',{method:'POST',headers:{'X-LessonLeaf':'1','Content-Type':'application/json'},body:JSON.stringify(seed)})).status,200)
 const readSaved=async()=> (await (await req('/api/recordings')).json()).items[0]
 async function open(path,user='owner',installed=false,fail=false){
- const V='0.15.0'
+ const V=release
  const phone=path.startsWith('/phone')
  const html=await (await req(path,user)).text()
  const addon=await(await req('/release/'+V+'.js',user)).text()
@@ -73,12 +74,13 @@ for(const path of ['/phone/app','/desktop','/phone','/']){
  assert.equal(q('iframe'),null)
  const phone=path.startsWith('/phone')
  {
-  assert.match(q('#releaseBar').textContent,/Update available.*0\.15\.0.*Install update/)
+  assert(q('#releaseBar').textContent.includes(release))
+  assert.match(q('#releaseBar').textContent,/Update available.*Install update/)
   click('#releaseBar .primary')
   await sleep()
 
  }
- assert.equal(w.localStorage.getItem('lessonleaf-tools'),'0.15.0')
+ assert.equal(w.localStorage.getItem('lessonleaf-tools'),release)
  assert.equal(q('#releaseBar').textContent,'')
  assert.equal(q('#studio').open,false)
  assert.deepEqual(await readSaved(),previous)
@@ -170,7 +172,7 @@ for(const path of ['/phone/app','/desktop','/phone','/']){
  const saved=await readSaved()
  assert.equal(saved.t,previous.t+5)
  assert.equal(saved.note,seed.note)
- console.log('PASS',path,'0.15.0 installation, rotation + seek, no pre-play, autoplay blocked, controls, single iframe, save, note retention at',saved.t)
+ console.log('PASS',path,release,'installation, rotation + seek, no pre-play, autoplay blocked, controls, single iframe, save, note retention at',saved.t)
  assert.deepEqual(issues,[])
  a.close()
 }

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 128 128">
+ <defs>
+  <linearGradient id="ll-slate" x1="0" y1="0" x2=".75" y2="1">
+   <stop stop-color="#103b39"/><stop offset=".64" stop-color="#05201f"/><stop offset="1" stop-color="#041516"/>
+  </linearGradient>
+  <linearGradient id="ll-petal" x1=".1" y1=".2" x2=".96" y2=".83">
+   <stop stop-color="#edff99"/><stop offset=".45" stop-color="#92fac4"/><stop offset="1" stop-color="#27dfc9"/>
+  </linearGradient>
+  <linearGradient id="ll-fold" x1="0" y1="0" x2=".91" y2=".9">
+   <stop stop-color="#34efc5"/><stop offset="1" stop-color="#069b91"/>
+  </linearGradient>
+ </defs>
+ <rect width="128" height="128" fill="url(#ll-slate)"/>
+ <path d="M24 96V69C24 40 42 23 70 23h30c3 0 5 2 5 5v29c0 31-18 48-47 48H29c-6 0-8-4-5-9Z" fill="url(#ll-petal)"/>
+ <path d="M24 96c9-20 22-26 46-35 17-6 28-16 35-33v29c0 31-18 48-47 48H29c-6 0-8-4-5-9Z" fill="url(#ll-fold)"/>
+ <path d="M24 96c9-20 22-26 46-35 17-6 28-16 35-33-5 19-19 31-34 37-24 8-39 15-47 31Z" fill="#bdfff3" opacity=".53"/>
+ <path d="M51 47a4 4 0 0 1 6-3.5l29 17a4 4 0 0 1 0 7l-29 17A4 4 0 0 1 51 81Z" fill="#052321"/>
+</svg>

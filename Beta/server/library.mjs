@@ -132,7 +132,7 @@ export async function libraryAction(db,key,url,p,features){
    if(p.remove===true){check(snap.exists,409,conflict);tx.delete(row)}
    else{
     check(validate(p))
-    const {s,unit,lesson,title,y,t,d,done,note,mark,at}=p
+    const {s,unit,lesson='',title,y,t,d,done,note,mark,at}=p
     tx.set(row,{s,unit,lesson,title,y,t,d,done,note,mark,at,rev:p.rev+1,updated:Date.now()})
    }
    if(!root)return {rev:p.rev+1}

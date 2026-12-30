@@ -74,3 +74,6 @@ try{
  assert.equal((await(await lookup({id})).json()).title,'')
 }finally{globalThis.fetch=network}
 console.log('PASS link parsing, subject and lesson matching, account scope, title lookup, duration and fallback, synchronized version')
+
+assert(runner.studySearch(['Unit 04 · Thermal physics'],'තාපය'))
+assert(runner.studySearch(['Heat capacity and calorimetry'],'තාපමිතිය'))

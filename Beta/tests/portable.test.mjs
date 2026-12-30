@@ -18,7 +18,7 @@ async function send(path,data,scope=key,auth=token){
  return {status:r.status,body:await r.json()}
 }
 const id=randomUUID(),day=Math.floor((Date.now()+19800000)/86400000)
-const lesson={s:1,unit:'Mechanics',lesson:'Motion',title:'වේගය',y:'M7lc1UVf-VE',t:588,d:9150,mark:true,at:1000,done:false,note:'Halfway • නැවත බලන්න'}
+const lesson={s:1,unit:'Mechanics',lesson:'',title:'වේගය',y:'M7lc1UVf-VE',t:588,d:9150,mark:true,at:1000,done:false,note:'Halfway • නැවත බලන්න'}
 const input={format:'lessonleaf-personal-1',data:{
  recordings:[{id,revision:2,body:JSON.stringify(lesson),updated:1234}],
  study_plan:[{rev:2,goal:150,sources:'[]'}],
@@ -53,4 +53,13 @@ test('Personal copy requires Google, scopes reads, rejects unsafe files, commits
  assert.equal((await send('recordings',{...lesson,id,rev:2,note:'Edited elsewhere'})).status,200)
  assert.equal((await send('transfer',input)).status,409)
  assert.equal((await send('recordings')).body.items[0].note,'Edited elsewhere')
+ assert.equal((await send('recordings',{...lesson,id,rev:3,lesson:'Motion'})).status,200)
+ assert.equal((await send('recordings',{...lesson,id,rev:4,unit:''})).status,400)
+ assert.equal((await send('recordings',{...lesson,id,rev:4,lesson:null})).status,400)
+ assert.equal((await send('recordings',{...lesson,id,rev:4,lesson:undefined})).status,200)
+ const latest=(await send('recordings')).body
+ assert.equal(latest.items[0].lesson,'')
+ const settings={...latest.preferences.current,theme:'oled',accent:'custom',custom:'#e728cb'}
+ assert.equal((await send('preferences',{settings,rev:latest.preferences.rev})).status,200)
+ assert.equal((await send('recordings')).body.preferences.current.theme,'oled')
 })

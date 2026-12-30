@@ -8,7 +8,7 @@ function usePrefs(p){
  setAppearance(p)
 }
 function themeButton(){
- const dark=prefs.theme==='dark'
+ const dark=prefs.theme!=='light'
  const moon='<svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13.4A9 9 0 0 1 10.6 3.1a7.5 7.5 0 0 0 10.3 10.3Z"/></svg>'
  return `<button type="button" class="switch themeSwitch" onclick="switchTheme()">${dark?icon('sun',18):moon}${dark?'Light mode':'Dark mode'}</button>`
 }
@@ -70,11 +70,11 @@ function pickers(x){
   const visible=$(k).value===otherKey
   $('own'+field).hidden=!visible
   const f=$('custom'+field)
-  f.disabled=!visible;f.required=visible
+  f.disabled=!visible;f.required=visible&&k==='unit'
   if(visible){f.value='';f.focus()}
  }
  function options(items,current,key){
-  return option('',current,'Choose a '+key+'…')+unique([...items,current]).map(v=>option(v,current)).join('')+option(otherKey,current,'Add a custom '+key+'…')
+  return option('',current,key==='lesson'?(sinhala?'ඒකකය පමණයි':'Unit only'):'Choose a unit…')+unique([...items,current]).map(v=>option(v,current)).join('')+option(otherKey,current,'Add a custom '+key+'…')
  }
  function populateLessons(current){
   const s=+subject.value
@@ -82,7 +82,7 @@ function pickers(x){
   const existing=db.filter(r=>r.s===s&&r.unit===unit.value).map(r=>r.lesson)
   lesson.innerHTML=options([...predefined,...existing],current,'lesson')
   lesson.disabled=!unit.value
-  lesson.value=unit.value===otherKey?otherKey:current
+  lesson.value=current||''
   custom('lesson','Lesson')
  }
  function populateUnits(current,topic){
@@ -129,12 +129,14 @@ function browseArea(s,selected=''){
   units.forEach(([name,...lessons],i)=>{
    if(filter.value&&name!==filter.value)return
    let content=''
-   lessons.forEach((lesson,j)=>{
+   const topics=['',...lessons]
+   topics.forEach((lesson,idx)=>{
+    const j=idx-1, label=groupLabel(lesson), destination=lessonLabel(lesson||name)
     if(q&&!studySearch([name,lesson],q))return
     const count=counts.get(key({s,unit:name,lesson}))||0
-    content+=`<div class=topic><span>${esc(lessonLabel(lesson))}${count?`<small>${count} recording${count===1?'':'s'}</small>`:''}</span>
-    ${count?`<button class=mini title="Show recordings" aria-label="Show recordings for ${esc(lessonLabel(lesson))}" onclick="openTopic(${s},${i},${j},true)">${icon('list-video')}</button>`:''}
-    <button class=plus onclick="openTopic(${s},${i},${j})" aria-label="Add recording to ${esc(lessonLabel(lesson))}">${icon('plus',16)} Add</button></div>`
+    content+=`<div class=topic><span>${esc(label)}${count?`<small>${count} recording${count===1?'':'s'}</small>`:''}</span>
+    ${count?`<button class=mini title="Show recordings" aria-label="Show recordings for ${esc(destination)}" onclick="openTopic(${s},${i},${j},true)">${icon('list-video')}</button>`:''}
+    <button class=plus onclick="openTopic(${s},${i},${j})" aria-label="Add recording to ${esc(destination)}">${icon('plus',16)} Add</button></div>`
    })
    if(content)output.push(`<details style="${theme(s)}" ${filter.value||q||!output.length?'open':''}><summary>${esc(lessonLabel(name))}</summary>${content}</details>`)
   })
@@ -145,20 +147,21 @@ function browseArea(s,selected=''){
  results()
 }
 function openTopic(s,i,j,show=false){
- const [unit,...lessons]=catalogue(s)[i],step={s,unit,lesson:lessons[j]}
+ const [unit,...lessons]=catalogue(s)[i],step={s,unit,lesson:j===-1?'':lessons[j]}
  box.close()
  if(!show){edit('','',step);return}
  navigate(0,s);chosenUnit=unit;opened.add(key(step));$('find').value=step.lesson;prepared=false;render()
 }
 
-const shortcuts=['Dark mode','Light mode','Larger text','Normal text','Compact layout','Comfortable layout','Hide completed','Show completed','Physics first','Applied Maths first','Purple accent','Blue accent','Green accent','Expand all lessons','Auto expand','Hide charts','Show charts','My progress','What should I watch next?','Reset appearance']
+const shortcuts=['OLED Black','Dark mode','Light mode','Larger text','Normal text','Compact layout','Comfortable layout','Hide completed','Show completed','Physics first','Applied Maths first','Purple accent','Blue accent','Green accent','Expand all lessons','Auto expand','Hide charts','Show charts','My progress','What should I watch next?','Reset appearance']
 const settingNames={custom:'Custom colour',typeface:'Font',corners:'Buttons',surface:'Style',motion:'Motion',theme:'Theme',density:'Spacing',text:'Text size',completed:'Completed recordings',charts:'Progress charts',accent:'Accent',first:'First subject',expand:'Open lessons'}
 function interpret(message){
  const q=message.toLowerCase().trim().replace(/[.,!?]/g,' ').replace(/\s+/g,' ').trim()
  const change={}
  if(/^(?:please )?reset (?:appearance|layout|settings)$/.test(q))return {...initialSettings}
  if(/\b(delete|remove|erase|reset|never|don’t|don't|not|except|without)\b/.test(q))return null
- if(/\bdark\b/.test(q))change.theme='dark'
+ if(/\boled\b|\b(?:true|deep|pure) black\b/.test(q))change.theme='oled'
+ else if(/\bdark\b/.test(q))change.theme='dark'
  else if(/\blight\b/.test(q))change.theme='light'
  if(/\b(compact|dense|tighter)\b/.test(q))change.density='compact'
  else if(/\b(roomier|comfortable|spacious)\b/.test(q))change.density='comfortable'
@@ -221,7 +224,7 @@ function ask(index){
   }).join('')
  }else if(/\b(next|resume|continue)\b/.test(text)){
   const r=db.filter(x=>!x.done&&x.y).sort((a,b)=>b.at-a.at)[0]
-  $('answer').innerHTML=r?`${esc(recordingLabel(r.title))} · ${esc(lessonLabel(r.lesson))}<br><button class=minor onclick="box.close();watch('${r.id}')">${r.t?'Resume at '+clock(r.t):'Start watching'}</button>`:'No unfinished YouTube links. Add a recording under a lesson to get started.'
+  $('answer').innerHTML=r?`${esc(recordingLabel(r.title))} · ${esc(lessonLabel(r.lesson||r.unit))}<br><button class=minor onclick="box.close();watch('${r.id}')">${r.t?'Resume at '+clock(r.t):'Start watching'}</button>`:'No unfinished YouTube links. Add a recording to a unit to get started.'
  }else if(!canReview)$('answer').textContent='I don’t recognise that command. Try one of the suggestions above.'
  else $('answer').innerHTML=`I don’t have that command. You can leave a suggestion in the beta.<br><button class=minor onclick="reviewDraft=lastMessage;coach('review')">Review draft</button>`
  box.scrollTop=box.scrollHeight
@@ -229,7 +232,7 @@ function ask(index){
 function swatch(p){
  const order=!profile.ids.includes(p.first)?profile.ids:[p.first,...profile.ids.filter(s=>s!==p.first)]
  const button=accentColor(p)
- return `<div class=swatch style="--highlight:${button};--swatchBg:${p.theme==='dark'?'#10221f':'#f7f9f9'};--swatchInk:${p.theme==='dark'?'white':'#192e2b'};font-size:${p.text==='larger'?16:14}px">
+ return `<div class=swatch style="--highlight:${button};--swatchBg:${p.theme==='oled'?'#000':p.theme==='dark'?'#10221f':'#f7f9f9'};--swatchInk:${p.theme!=='light'?'white':'#192e2b'};font-size:${p.text==='larger'?16:14}px">
  <div><strong>My lessons</strong><span>Add recording</span></div>
  ${order.map(s=>`<div style="padding-block:${p.density==='compact'?2:6}px">${p.charts==='show'?'<i style="border-color:'+tones[s]+'"></i>':''}${lessonLabel(subjects[s])}</div>`).join('')}</div>`
 }

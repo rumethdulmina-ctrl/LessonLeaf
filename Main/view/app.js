@@ -13,7 +13,7 @@ subjects.push(...extraSubjects);branches.push(...extraSubjects)
   tones.push(tones[i%4]);strong.push(strong[i%4]);tints.push(tints[i%4])
  }
 const theme=i=>'--tone:'+tones[i]+';--tint:'+tints[i]+';--strong:'+strong[i]
-const logo='<svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><path d="M3 36V20C3 9 11 3 21 3H37V18C37 31 28 36 18 36Z" fill="#b9f29e"/><path d="M3 36L37 3V18C37 31 28 36 18 36Z" fill="#75d7a5"/><path d="M15 12.8Q15 11 17 12L28 18.7Q30 20 28 21.3L17 28Q15 29 15 27Z" fill="#103e35"/></svg>'
+const logo='<img class="appMark" alt="" width="36" height="36" src="/app-icon.png?v=152">'
 const group=x=>x.s, key=x=>JSON.stringify([x.s,x.unit,x.lesson])
 const collate=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'}).compare
 const clock=t=>(t>=3600?Math.floor(t/3600)+':':'')+[Math.floor(t/60)%60,Math.floor(t%60)].map(v=>String(v).padStart(2,'0')).join(':')
@@ -63,7 +63,7 @@ function sidebar(){
  $('side').innerHTML=`<div class="brand">${logo}LessonLeaf</div><nav>${tabs.map((t,i)=>`<button class="${mode===i&&sub<0?'active':''}" onclick="navigate(${i})">${icon(navIcons[i],20)}${t}${i===1?'<em>'+num+'</em>':''}</button>`).join('')}${studyShortcuts()}</nav>
  <h3>SUBJECTS</h3><nav>${subjectOrder().map(i=>`<button class="${sub===i?'active':''}" onclick="navigate(0,${i})"><span style="color:${['#7be1b3','#c1acff','#ffbe79','#91d0ff'][i%4]}">${icon(symbols[i],20)}</span>${lessonLabel(subjects[i])}</button>`).join('')}</nav>
   <div class=vine>${frond()}</div>
- ${ready?languageButtons()+themeButton():''}
+ ${ready?languageButtons()+themeButton()+appearanceButton():''}
  <button class="switch" onclick="menu(false);showUpdates()">${icon('refresh-cw',17)} Dashboard updates</button>
  <a class="getapp"  href="/downloads" target="_blank" rel="noopener">${icon('download',17)} Download apps</a>
  <button class="switch" onclick="location.assign('${demo?'/':'/?demo=1'}')">${icon(demo?'library':'monitor-play',17)}${demo?'Open my library':'Preview sample library'}</button>
@@ -100,7 +100,7 @@ function render(){
  const next=last||(home&&db.find(x=>!x.done&&x.y))
  const spot=next?`<div class="spot">
  <div class=heroHead><div class="tag">${icon(next.t?'history':'circle-play',16)}${next.t?'Continue watching':'Up next'}</div>${watchPercent(next)}</div>
- <h2>${esc(recordingLabel(next.title))}</h2><p>${lessonLabel(branches[next.s])} <span>·</span> ${esc(lessonLabel(next.lesson))}</p>
+ <h2>${esc(recordingLabel(next.title))}</h2><p>${lessonLabel(branches[next.s])} <span>·</span> ${esc(lessonLabel(next.lesson||next.unit))}</p>
  <div class="spotActions"><button class="primary" onclick="watch('${next.id}')">${icon('play',14,true)} ${next.t?'Resume at '+clock(next.t):'Start watching'}</button>
  ${next.d?'<span class="spotLength">'+clock(next.d)+' total</span>':''}</div>
  ${next.d&&next.t?'<div class="spotProgress" aria-hidden="true"><i style="width:'+stamp(next)+'%"></i></div>':''}</div>`:
@@ -155,12 +155,12 @@ function list(){
    html+=`<div class=unit style="${theme(group(x))}"><b>${icon(symbols[group(x)],19)} ${lessonLabel(branches[x.s])}</b>${icon('chevron-right',15)}<span>${esc(lessonLabel(x.unit))}</span></div>`;prev=x
   }
   const open=opened.has(k)
-  html+=`<section><div class=lessonHead><button class=title onclick="toggle(${visible.length})" aria-expanded="${open}">${icon('chevron-right',18)}${esc(lessonLabel(x.lesson))}</button><span class=tally>${g.filter(y=>y.done).length}/${g.length} completed</span><button class=plus onclick="edit('', '${x.id}')" aria-label="Add recording under ${esc(lessonLabel(x.lesson))}">${icon('plus',16)}<span>Add recording</span></button></div>${open?renderRows(rows):''}</section>`
+  html+=`<section><div class=lessonHead><button class=title onclick="toggle(${visible.length})" aria-expanded="${open}">${icon('chevron-right',18)}${esc(groupLabel(x.lesson))}</button><span class=tally>${g.filter(y=>y.done).length}/${g.length} completed</span><button class=plus onclick="edit('', '${x.id}')" aria-label="Add recording under ${esc(lessonLabel(x.lesson||x.unit))}">${icon('plus',16)}<span>Add recording</span></button></div>${open?renderRows(rows):''}</section>`
   visible.push(k)
  }
  prepared=true
  updateFoldButton()
- $('lists').innerHTML=html||(!db.length&&ready?`<div class=blank><span class="blankIcon">${icon('layers',23)}</span><h2>Recordings stay with their lesson</h2><p>Browse your syllabus or try the sample library to see how it works.</p><button class=minor onclick="browse()">Browse syllabus</button> <button class=minor onclick="location.assign('/?demo=1')">Preview with samples</button></div>`:`<div class=blank><h2>No matching recordings</h2><p>${['Try a different search or add a recording.','Start a recording to see it here.','Add notes to a recording to see them here.','Use the bookmark icon next to a recording to save it here.'][mode]}</p><button class=minor onclick="navigate(0)">All recordings</button></div>`)
+ $('lists').innerHTML=html||(!db.length&&ready?`<div class=blank><span class="blankIcon">${icon('layers',23)}</span><h2>Save recordings by unit</h2><p>Browse your syllabus or try the sample library to see how it works.</p><button class=minor onclick="browse()">Browse syllabus</button> <button class=minor onclick="location.assign('/?demo=1')">Preview with samples</button></div>`:`<div class=blank><h2>No matching recordings</h2><p>${['Try a different search or add a recording.','Start a recording to see it here.','Add notes to a recording to see them here.','Use the bookmark icon next to a recording to save it here.'][mode]}</p><button class=minor onclick="navigate(0)">All recordings</button></div>`)
 }
 function updateFoldButton(){
  const full=visible.every(k=>opened.has(k))
@@ -258,6 +258,7 @@ async function pull(){
   if(changed){saved=preferences;if(active){usePrefs(saved.current);prepared=false;opened.clear()}}
   const selectedItems=items.filter(x=>profile.ids.includes(x.s))
   const revisions=new Map(db.map(item=>[item.id,item.rev]))
+  if(!ready&&!demo)rememberBlack(prefs.theme==='oled')
   if(!ready||folderChanged||changed||reportChanged||coursesChanged||selectedItems.length!==db.length||selectedItems.some(x=>revisions.get(x.id)!==x.rev)){db=selectedItems;ready=true;render()}
   releasePrompt()
   showSync('Synced')
@@ -335,15 +336,15 @@ function edit(id='',parent='',preset=null){
  <div id=fallbackConsent hidden><p>For a public video, you can share just its video ID with Noembed to look up the title.</p><button type=button id=publicLookup>Look up public title</button></div></div>
  <label>Subject<select id=subject>${subjectOrder().map(i=>'<option value="'+i+'" '+(x.s===i?'selected':'')+'>'+lessonLabel(branches[i])+'</option>').join('')}</select></label>
  ${active?`<label>Unit<select id=unit required></select></label><label hidden id=ownUnit>Unit name<input id=customUnit disabled maxlength=180></label>
- <label>Lesson<select id=lesson required></select></label><label hidden id=ownLesson>Lesson name<input id=customLesson disabled maxlength=180></label>`:`<label>Unit<input required maxlength=180 id=unit list=units placeholder="Unit 02 · Mechanics" value="${esc(x.unit)}"><datalist id=units></datalist></label>
- <label>Lesson<input required maxlength=180 id=lesson list=lessons placeholder="Motion in a straight line" value="${esc(x.lesson)}"><datalist id=lessons></datalist></label>`}
- <label>Recording title (optional)<input maxlength=180 id=title placeholder="Auto-numbered under this lesson" value="${esc(x.title)}"><small id=titleTranslation hidden></small></label>
+ <label>Lesson (optional)<select id=lesson></select></label><label hidden id=ownLesson>Lesson name<input id=customLesson disabled maxlength=180></label>`:`<label>Unit<input required maxlength=180 id=unit list=units placeholder="Unit 02 · Mechanics" value="${esc(x.unit)}"><datalist id=units></datalist></label>
+ <label>Lesson (optional)<input maxlength=180 id=lesson list=lessons placeholder="Motion in a straight line" value="${esc(x.lesson)}"><datalist id=lessons></datalist></label>`}
+ <label>Recording title (optional)<input maxlength=180 id=title placeholder="Auto-numbered if left blank" value="${esc(x.title)}"><small id=titleTranslation hidden></small></label>
  <div class=recordTimes><label>Duration<input id=length placeholder="Auto on playback" value="${x.d?clock(x.d):''}"></label><label>Resume at<input id=stamp value="${clock(x.t)}" placeholder="mm:ss"></label></div>
  <label>Short note<textarea maxlength=12000 id=note placeholder="Where did you leave off?">${esc(x.note)}</textarea></label>
  <div role=alert id=problem></div><div class=fields>${id?'<button type=button id=del>Remove</button>':''}<button class=minor type=button onclick="closeBox()">Cancel</button><button class=primary>Save recording</button></div></form>`
  function hints(){
  const items=db.filter(y=>y.s===+$('subject').value)
- for(let k of ['unit','lesson'])$(k+'s').innerHTML=[...new Set(items.filter(y=>k==='unit'||y.unit===$('unit').value.trim()).map(y=>y[k]))].map(str=>'<option value="'+esc(str)+'"></option>').join('')
+ for(let k of ['unit','lesson'])$(k+'s').innerHTML=[...new Set(items.filter(y=>k==='unit'||y.unit===$('unit').value.trim()).map(y=>y[k]).filter(Boolean))].map(str=>'<option value="'+esc(str)+'"></option>').join('')
  }
  if(active)pickers(x)
  else{$('subject').onchange=$('unit').oninput=hints;hints()}
@@ -354,7 +355,7 @@ function edit(id='',parent='',preset=null){
  try{
  const read=k=>active&&(k==='unit'||k==='lesson')?picked(k):$(k).value.trim()
  let y=youtube(read('link')),t=secs(read('stamp')),d=secs(read('length'))
- if(!read('unit')||!read('lesson'))throw Error('Choose a unit and a lesson.')
+ if(!read('unit'))throw Error('Choose a unit.')
  if(!read('title')&&!y&&!read('note'))throw Error('Add a YouTube link, a title or a note.')
  const title=read('title')||autoTitle(+$('subject').value,read('unit'),read('lesson'))
  if(d&&t>d)throw Error('Resume time is longer than the recording.')
@@ -375,7 +376,7 @@ function edit(id='',parent='',preset=null){
 function watch(id){
  editor={...get(id)}; const x=editor
  box.className=x.y?'viewer hasMovie':'viewer'
- box.innerHTML=`${topbar(recordingLabel(x.title),'finish()')}<p>${lessonLabel(branches[x.s])} · ${esc(lessonLabel(x.unit))} · ${esc(lessonLabel(x.lesson))}</p>
+ box.innerHTML=`${topbar(recordingLabel(x.title),'finish()')}<p>${lessonLabel(branches[x.s])} · ${esc(lessonLabel(x.unit))}${x.lesson?' · '+esc(lessonLabel(x.lesson)):''}</p>
  <div class=studyDesk>${x.y?playbackSurface(x):emptyPlayer(x)}<section class=notePane>
  <details class=manualTime ${x.y?'':'open'}><summary>Time controls</summary><div class=fields><label>Resume at<input id=watchTime value="${clock(x.t)}"></label><label>Duration<input id=duration value="${x.d?clock(x.d):''}" placeholder="hh:mm:ss"></label>
  <button class=minor onclick="half()">Watched half</button><button class=minor id=markDone onclick="complete()"></button></div>
@@ -568,4 +569,5 @@ if(demo&&new URLSearchParams(location.search).get('panel')==='rankings'){
  saved.current=prefs={...prefs,theme:'dark'}
 }
 loadStudyLang()
+launchAppearance()
 if(phoneClient)phoneBoot();else boot().finally(revealLibrary)

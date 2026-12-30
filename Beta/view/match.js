@@ -4,6 +4,8 @@ function suggestCourse(title,channel='',lock={}){
  const simplify=s=>String(s||'').normalize('NFKC').toLowerCase()
   .replace(/['’]s\b/g,'').replace(/[^\p{L}\p{N}\p{M}\u200c\u200d]+/gu,' ').trim()
  const terms=[
+  [/තාපමිතිය|කැලරිමිතිය/g,'thermal physics heat capacity and calorimetry'],
+  [/තාපය/g,'thermal physics'],
   [/වායු නියම|\bgas laws\b/g,'gaseous state of matter gas laws'],
   [/\bredox\b|ඔක්සිකරණ ඔක්සිහරණ/g,'redox equations by the half reaction method'],
   [/\balkenes?\b/g,'alkenes electrophilic addition'],
@@ -62,7 +64,7 @@ function suggestCourse(title,channel='',lock={}){
   const grouped=new Map(catalogue(s).map(([key,...lesson])=>[key,new Set(lesson)]))
   for(const r of db)if(r.s===s){
    if(!grouped.has(r.unit))grouped.set(r.unit,new Set())
-   grouped.get(r.unit).add(r.lesson)
+   if(r.lesson)grouped.get(r.unit).add(r.lesson)
   }
   for(const [unit,lessons] of grouped){
    if(lock.unit&&unit!==lock.unit)continue

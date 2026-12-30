@@ -34,7 +34,8 @@ function crashSummary(raw){
   if(match){location=match[1]+' + '+(f.imageOffset-match[0]);break}
  }
  const v=r.bundleInfo?.CFBundleShortVersionString||meta.app_version
- if(!version&&['0.3','0.3.1','0.3.2','0.5.0'].includes(v))version=v
+ if(version==='0.5.0'&&v==='0.5.1')version=v
+ if(!version&&['0.3','0.3.1','0.3.2','0.5.0','0.5.1'].includes(v))version=v
  // Only known categories and numeric codes enter the copyable summary.
  const groups=['DYLD','CODESIGNING','SIGNAL','FRONTBOARD','SPRINGBOARD','RUNNINGBOARD','TCC','WATCHDOG','JETSAM','LIBSYSTEM','GUARD','ASSERTIOND','FAULT','WEBKIT','CAROUSEL']
  const kinds=['EXC_BAD_ACCESS','EXC_CRASH','EXC_BREAKPOINT','EXC_BAD_INSTRUCTION','EXC_RESOURCE','EXC_GUARD','EXC_SOFTWARE','EXC_ARITHMETIC']

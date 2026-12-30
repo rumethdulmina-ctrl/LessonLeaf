@@ -1,18 +1,23 @@
 const dashboardVersion=releaseNotes[0].version
 const choices={
- theme:['light','dark'],
+ theme:['light','dark','oled'],
  density:['comfortable','compact'],
  text:['normal','larger'],
  completed:['show','hide'],
  charts:['show','hide'],
- accent:['green','blue','purple'],
+ accent:['green','blue','purple','rose','amber','slate','custom'],
+ custom:['#086b58'],
+ typeface:['dm','system','serif','mono'],
+ corners:['soft','square','round'],
+ surface:['glass','plain'],
+ motion:['smooth','reduce'],
  first:[-1,0,1,2,3],
  expand:['auto','all']
 }
 const initialSettings=Object.fromEntries(Object.entries(choices).map(([k,v])=>[k,v[0]]))
 function validSettings(obj){
  return obj&&typeof obj==='object'&&Object.keys(obj).length===Object.keys(choices).length&&
- Object.entries(choices).every(([k,options])=>Object.hasOwn(obj,k)&&options.includes(obj[k]))
+ Object.entries(choices).every(([k,options])=>Object.hasOwn(obj,k)&&(k==='custom'?typeof obj[k]==='string'&&/^#[a-f0-9]{6}$/i.test(obj[k]):options.includes(obj[k])))
 }
 
 // Stable subject indexes. Combined Maths retains its two original sections.

@@ -65,7 +65,7 @@ assert(downloadHtml.indexOf('href="/iphone-test"')<downloadHtml.indexOf('href="/
 assert(downloadHtml.indexOf('href="/iphone-032"')<downloadHtml.indexOf('href="/iphone-test"'))
 assert(downloadHtml.includes('id="reportHelp"'))
 assert(downloadHtml.indexOf('href="/iphone-050"')<downloadHtml.indexOf('href="/iphone-032"'))
-for(const [path,file] of [['/focus-extension','LessonLeaf-Focus-0.6.zip'],['/windows','LessonLeaf-0.5.0-Windows-Setup.exe'],['/android','LessonLeaf-0.5.0-Android.apk'],['/linux','LessonLeaf-0.5.0-Linux-all.deb'],['/linux-portable','LessonLeaf-0.5.0-Linux.tar.gz'],['/iphone-050','LessonLeaf-0.5.0-iPhone.ipa'],['/iphone-032','LessonLeaf-0.3.2-iPhone.ipa'],['/mac','LessonLeaf-0.3-Mac.zip'],['/iphone-test','LessonLeaf-0.3.1-iPhone-LaunchCheck.ipa'],['/iphone','LessonLeaf-0.3-iPhone.ipa'],['/xcode','LessonLeaf-0.3-Xcode.zip']]){
+for(const [path,file] of [['/focus-extension','LessonLeaf-Focus-0.6.zip'],['/windows','LessonLeaf-0.5.0-Windows-Setup.exe'],['/android','LessonLeaf-0.5.0-Android.apk'],['/linux','LessonLeaf-0.5.0-Linux-all.deb'],['/linux-portable','LessonLeaf-0.5.0-Linux.tar.gz'],['/iphone-051','LessonLeaf-0.5.1-iPhone.ipa'],['/iphone-050','LessonLeaf-0.5.0-iPhone.ipa'],['/iphone-032','LessonLeaf-0.3.2-iPhone.ipa'],['/mac','LessonLeaf-0.3-Mac.zip'],['/iphone-test','LessonLeaf-0.3.1-iPhone-LaunchCheck.ipa'],['/iphone','LessonLeaf-0.3-iPhone.ipa'],['/xcode','LessonLeaf-0.3-Xcode.zip']]){
  assert(downloadHtml.includes('href="'+path+'" download="'+file+'"'))
  const res=await getFile(path)
  assert.equal(res.status,200)
@@ -220,3 +220,31 @@ assert.notEqual((await call('a')).items[0].note,'Separate account')
 await call('other',{...existing,remove:true,rev:1})
 assert.equal((await call('a')).items.length,1)
 console.log('PASS: signed-out gates, cross-account session check, same recording ID safely isolated')
+
+// Saving to a unit is the default. A lesson name can still be added or cleared.
+const unitItem={...x,id:crypto.randomUUID(),s:1,unit:'තාපය',lesson:'',note:'unit note'}
+await call('unit-user',{...unitItem,unit:'  '},400)
+await call('unit-user',{...unitItem,lesson:42},400)
+await call('unit-user',{...unitItem,lesson:'a'.repeat(181)},400)
+await call('unit-user',unitItem)
+assert.equal((await call('unit-user')).items[0].lesson,'')
+await call('unit-user',{...unitItem,rev:1,lesson:'තාපමිතිය'})
+assert.equal((await call('unit-user')).items[0].lesson,'තාපමිතිය')
+await call('unit-user',{...unitItem,rev:2,lesson:undefined})
+const unitRead=(await call('unit-user')).items[0]
+assert.equal(unitRead.lesson,'')
+assert.equal(unitRead.unit,'තාපය')
+assert.equal(unitRead.note,unitItem.note)
+const oled={...original,theme:'oled',accent:'custom',custom:'#da66e1',typeface:'system',motion:'reduce'}
+await api(prefs,'unit-user',{settings:{...oled,custom:'bad'},rev:0},400)
+await api(prefs,'unit-user',{settings:oled,rev:0})
+assert.deepEqual((await call('unit-user')).preferences.current,oled)
+await api(prefs,'unit-user',{undo:true,rev:1})
+assert.deepEqual((await call('unit-user')).preferences.current,original)
+for(const user of [true,false]){
+ const phoneHTML=await (await getFile('/phone',user)).text()
+ assert(phoneHTML.includes('/phone.webmanifest')&&phoneHTML.includes('apple-touch-icon'))
+}
+assert.equal((await (await getFile('/phone.webmanifest',false)).json()).start_url,'/phone')
+assert(html.includes('Made by Rumeth Dulmina'))
+console.log('PASS optional lesson, unit notes, synced OLED appearance, undo and phone home screen')

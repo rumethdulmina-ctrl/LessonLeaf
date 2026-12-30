@@ -1,4 +1,8 @@
-# iPhone 0.5.0
+# iPhone 0.5.1
+
+Version 0.5.1 at /iphone-051 updates the icons, local dashboard and offline syllabus using the existing arm64 executable. Run `bash native/iphone/package-update.sh` from Main with rcodesign and the sharp Node module installed to package it. Sideloadly must sign the IPA before installation. Use /phone in Safari for the free Home Screen web app.
+
+## Previous build
 
 The public download at /iphone-050 is an arm64 iOS 16+ development IPA. Sideloadly needs to sign and provision it for the device. Keep the same app identifier. Version 0.3.2 stays available for rollback. Its working scene setup and optional Safari mode have been retained.
 

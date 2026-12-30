@@ -1,6 +1,6 @@
 const dashboardVersion=releaseNotes[0].version
 const choices={
- theme:['light','dark'],
+ theme:['light','dark','oled'],
  density:['comfortable','compact'],
  text:['normal','larger'],
  completed:['show','hide'],

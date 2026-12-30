@@ -8,12 +8,12 @@ const view=f=>read('view/'+f)
 const shell=view('phone.html').replace('%%launchView%%',view('launch.html')).replace('%%launchCSS%%',view('launch.css'))
 const icons=JSON.parse(view('icons.json'))
 const data=JSON.parse(view('subjects.json'))
-const script=['const icons='+JSON.stringify(icons)+';', 'const syllabus='+JSON.stringify(data)+';',shared,view('courses.js'),language,view('language.js'),view('updates.js'),view('release.js'),view('match.js'),view('lookup.js'),view('watching.js'),view('player.js'),view('directory.js'),view('folder.js'),view('find.js'),view('progress.js'),view('phone-player.js'),view('phone.js'),view('app.js')].join('\n')
+const script=['const icons='+JSON.stringify(icons)+';', 'const syllabus='+JSON.stringify(data)+';',shared,view('courses.js'),language,view('language.js'),view('updates.js'),view('appearance.js'),view('release.js'),view('match.js'),view('lookup.js'),view('watching.js'),view('player.js'),view('directory.js'),view('folder.js'),view('find.js'),view('progress.js'),view('phone-player.js'),view('phone.js'),view('app.js')].join('\n')
 const css=(local)=>{
  const asset=(f,m,href)=>local?'data:'+m+';base64,'+readFileSync('view/'+f).toString('base64'):href
  const font=asset('dm.ttf','font/ttf','/assets/study.ttf')
  const art=asset('hills.webp','image/webp','/assets/landscape.webp')
- return '@font-face{font-family:DM;src:url("'+font+'") format("truetype");font-weight:100 1000;font-display:swap}:root{--mountain:url("'+art+'")}\n'+view('style.css').replace('url(data:image/webp;base64,%%art%%)','var(--mountain)')+'\n'+view('updates.css')+'\n'+view('phone.css')+'\n'+view('study.css')+view('lookup.css')+view('desk.css')+view('polish.css')+view('folder.css')+view('directory.css')+view('player.css')+view('refine.css')+view('phone-player.css')
+ return '@font-face{font-family:DM;src:url("'+font+'") format("truetype");font-weight:100 1000;font-display:swap}:root{--mountain:url("'+art+'")}\n'+view('style.css').replace('url(data:image/webp;base64,%%art%%)','var(--mountain)')+'\n'+view('updates.css')+'\n'+view('phone.css')+'\n'+view('study.css')+view('lookup.css')+view('desk.css')+view('polish.css')+view('folder.css')+view('directory.css')+view('player.css')+view('refine.css')+view('phone-player.css')+view('appearance.css')
 }
 const insert=s=>shell.replace('%%boot%%',()=>s)
 const licence='\n<!-- '+view('font-license.txt')+'\n'+view('lucide-license.txt')+' -->'
@@ -30,7 +30,7 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  if(window!==window.top||window.leafMounted||!document.getElementById('leafPhone05'))return;
  if(!(location.origin===${JSON.stringify(origin)}&&location.pathname==='/phone/app')&&!(location.protocol==='file:'&&location.pathname.endsWith('/Offline.html')))return;
  const css=document.createElement('style');css.textContent=${JSON.stringify(css(true))};document.head.appendChild(css);
- const client=document.createElement('script');client.textContent=${JSON.stringify(script)};document.body.appendChild(client);
+ const client=document.createElement('script');client.textContent=${JSON.stringify(script.replace('/app-icon.png?v=152','data:image/png;base64,'+readFileSync('downloads/icon.png').toString('base64')))};document.body.appendChild(client);
  return !!window.leafMounted;
 })()`
  writeFileSync(out+'/Client.js',mount)

@@ -1,6 +1,6 @@
 # LessonLeaf Beta
 
-Dashboard 0.15.1 and launchers 0.14.0
+Dashboard 0.15.2 and launchers 0.14.0
 
 [Public downloads](https://lessonleaf-google-beta.netlify.app/downloads) · [Demo](https://lessonleaf-google-beta.netlify.app/app?demo=1) · [Class library](https://lessonleaf-google-beta.netlify.app/recordings) · [Private library](https://lessonleaf-google-beta.netlify.app/app)
 
@@ -49,7 +49,7 @@ The deployment build runs `npm run build` with Netlify's environment. Set `LEAF_
 
 ## Copy a personal library
 
-Once the Netlify dashboard shows 0.15.1, use these steps.
+Once the Netlify dashboard shows 0.15.2, use these steps.
 
 1. Open [Download my library](https://lessonleaf-study-4r8k.workspace-739348.chatgpt.site/transfer) and sign in to the original service. Save the readable JSON file privately on your device. It contains your personal notes. Never post it to GitHub or send it through chat.
 2. Open [Copy your library](https://lessonleaf-google-beta.netlify.app/app?transfer=1), sign in with Google and check the account shown. Select your saved file. Review the recording, note and bookmark counts before choosing **Copy to this Google account**.

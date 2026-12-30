@@ -32,3 +32,8 @@
  #launch b{font-size:26px;margin-top:6px}
  #launch .dawnLine{margin:14px 0 9px}
 }
+
+#launch .maker{display:block;font:500 12px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;letter-spacing:.025em;margin:8px 0 0;color:#c5dedf}
+#launch[data-oled=yes],body[data-oled=yes] #launch{background:#000}
+#launch[data-oled=yes] :is(.dawn),#launch[data-oled=yes]:before,#launch[data-oled=yes]:after,body[data-oled=yes] #launch .dawn{display:none}
+#launch[data-oled=yes] .dawnMark{filter:none}

@@ -54,12 +54,12 @@ function wireLookup(record,editing){
   if(Number.isInteger(match.s))set('subject',String(match.s))
   if(match.unit&&selected('unit')!==otherKey){
    set('unit',match.unit)
-   if(match.lesson&&selected('unit')===match.unit)set('lesson',match.lesson)
+   if(match.lesson&&!dirty.has('unit')&&selected('unit')===match.unit)set('lesson',match.lesson)
   }
-  const full=selected('unit')&&selected('lesson')
-  const message=match.outside?'This looks like '+match.outside+'. Check My subjects or select a lesson below.':
+  const full=!!picked('unit')
+  const message=match.outside?'This looks like '+match.outside+'. Check My subjects or select a unit below.':
    full?'Review the details and save when ready.':
-   selected('unit')?'Check the unit and choose a lesson.':'Choose any missing details below.'
+   'Choose a unit below. A lesson is optional.'
   notice(message+(latest.seconds?'':' Duration loads from the player.'),full?'good':'check')
  }
  function onChange(e){

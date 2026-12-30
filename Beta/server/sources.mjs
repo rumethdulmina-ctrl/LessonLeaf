@@ -3,7 +3,8 @@ const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Contro
 const validText=(s,n)=>typeof s==='string'&&s.length<=n
 function validate(r){
   if (!r||!Number.isInteger(r.s)||r.s<0||r.s>=4+extraSubjects.length) return false
-  for(const k of ['lesson','title','unit'])if(!validText(r[k],180)||!r[k].trim())return false
+  if(r.lesson!==undefined&&(!validText(r.lesson,180)||(r.lesson&&!r.lesson.trim())))return false
+  for(const k of ['title','unit'])if(!validText(r[k],180)||!r[k].trim())return false
   for(const k of ['d','t','at'])if(!Number.isSafeInteger(r[k])||r[k]<0)return false
   if (r.t>864000||r.d>864000||(r.d&&r.t>r.d))return false
   return validText(r.note,12000)&&typeof r.done==='boolean'&&typeof r.mark==='boolean'&&validText(r.y,11)&&(!r.y||/^[A-Za-z0-9_-]{11}$/.test(r.y))

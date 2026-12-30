@@ -12,8 +12,8 @@ function nativeState(){
  const d=box.open&&!miniActive()
  document.body.classList.toggle('docked',miniActive())
  document.body.classList.toggle('sheetOpen',d)
- document.documentElement.style.colorScheme=prefs.theme
- notifyPhone(d?'sheet':(prefs.theme==='dark'?'dark':'light')+screenIndex)
+ document.documentElement.style.colorScheme=prefs.theme==='light'?'light':'dark'
+ notifyPhone(d?'sheet':(prefs.theme!=='light'?'dark':'light')+screenIndex)
 }
 function phoneReconnect(){
  if(offlinePhone){location.href=phoneOrigin+'/phone/app';return}
@@ -106,7 +106,7 @@ function phoneHome(){
  return `<div class=day><b>${date}</b><span>${icon(demo?'monitor-play':'cloud-check',15)}<span id=sync>${esc(connection)}</span></span></div>
  <button class=hero onclick="${current?`watch('${current.id}')`:topics?'edit()':'goCourse(-1,true)'}">
  <div class=heroHead><span class=heroTag>${icon(current?'circle-play':'book-open',15)} ${current?(current.t?'Continue watching':'Up next'):topics?'Welcome to LessonLeaf':'All caught up'}</span>${watchPercent(current)}</div>
- <div class=focusLine><div>${current?`<small>${lessonLabel(subjects[current.s])} · ${esc(lessonLabel(current.lesson))}</small><strong>${esc(recordingLabel(current.title))}</strong><span>${current.t?'Resume at '+clock(current.t):'Start watching'}${current.d?' · '+clock(current.d):''}</span>`:`<strong>${topics?'Add your first recording':'Find a new lesson'}</strong><span>${topics?'Paste a link to save your place and take notes.':'Explore the A/L syllabus'}</span>`}</div><i>${icon(current?'play':topics?'plus':'book-open',23,!!current)}</i></div>
+ <div class=focusLine><div>${current?`<small>${lessonLabel(subjects[current.s])} · ${esc(lessonLabel(current.lesson||current.unit))}</small><strong>${esc(recordingLabel(current.title))}</strong><span>${current.t?'Resume at '+clock(current.t):'Start watching'}${current.d?' · '+clock(current.d):''}</span>`:`<strong>${topics?'Add your first recording':'Find a new lesson'}</strong><span>${topics?'Paste a link to save your place and take notes.':'Explore the A/L syllabus'}</span>`}</div><i>${icon(current?'play':topics?'plus':'book-open',23,!!current)}</i></div>
  ${current?.d?`<div class=heroTrack><div style="width:${stamp(current)}%"></div></div>`:''}</button>
  <button class="findSource phoneDiscover" onclick="openFinder()">${icon('search',19)} Find recordings <span>YouTube · Telegram</span>${icon('chevron-right',15)}</button>
  ${studyShortcuts(true)}
@@ -121,7 +121,7 @@ function phoneRow(r,home=false){
  const note=screenIndex===3
  return `<div class="mobileRow ${note?'withNote':''}" style="${theme(r.s)}">
  <button class=recordBtn onclick="watch('${r.id}')"><div class=playBadge>${icon(note?'sticky-note':r.done?'check':r.y?'play':'file-text',18,!note&&!!r.y&&!r.done)}</div>
- <div class=recordCaption>${home?`<small>${lessonLabel(subjects[r.s])} · ${esc(lessonLabel(r.lesson))}</small>`:''}<b>${esc(recordingLabel(r.title))}</b>
+ <div class=recordCaption>${home?`<small>${lessonLabel(subjects[r.s])} · ${esc(lessonLabel(r.lesson||r.unit))}</small>`:''}<b>${esc(recordingLabel(r.title))}</b>
  ${r.note&&!home?`<span class=excerpt>${esc(r.note)}</span>`:''}
  <div class=recordState>${!r.done&&r.t&&r.d?`<i><span style="width:${pct}%"></span></i>`:''}${status}</div></div></button>
  <button class="rowAction ${r.mark?'kept':''}" onclick="bookmark('${r.id}')" aria-label="${r.mark?'Unsave':'Save'} ${esc(recordingLabel(r.title))}">${icon('bookmark',18,r.mark)}</button>
@@ -164,11 +164,11 @@ function syllabusResults(){
   const content=[]
   for(const [unit,...lessons] of catalogue(s)){
    let rows=''
-   for(const lesson of lessons){
+   for(const lesson of (ready?['',...lessons]:lessons)){
     if(q&&!studySearch([subjects[s],branches[s],unit,lesson],q))continue
     const v={unit,s,lesson},idx=phoneTopics.push(v)-1,n=counts.get(key(v))||0
-    rows+=`<div class=courseItem><div>${esc(lessonLabel(lesson))}${n?`<button onclick="viewGroup(${idx})">${n} recording${n===1?'':'s'}</button>`:''}</div>
-    ${ready?`<button class=round aria-label="Add to ${esc(lessonLabel(lesson))}" onclick="phoneAdd(${idx})">${icon('plus',17)}</button>`:''}</div>`
+    rows+=`<div class=courseItem><div>${esc(groupLabel(lesson))}${n?`<button onclick="viewGroup(${idx})">${n} recording${n===1?'':'s'}</button>`:''}</div>
+    ${ready?`<button class=round aria-label="Add to ${esc(lessonLabel(lesson||unit))}" onclick="phoneAdd(${idx})">${icon('plus',17)}</button>`:''}</div>`
    }
    const id=s+'-'+unit
    if(rows)content.push(`<details data-id="${esc(id)}" ${q||expandedUnits.has(id)||sub===s&&!content.length&&!expandedUnits.size?'open':''}><summary>${esc(lessonLabel(unit))}${icon('chevron-down',17)}</summary>${rows}</details>`)
@@ -201,15 +201,15 @@ function recordingResults(){
   }
   const open=opened.has(k),completed=rows.filter(r=>r.done).length
   html+=`<div class=groupRows><div class=mobileLesson>
-  <button aria-expanded="${open}" onclick="phoneToggle(${idx})">${icon('chevron-right',18)}<div>${esc(lessonLabel(x.lesson))}<small>${completed} of ${rows.length} completed</small></div></button>
-  <button class=round aria-label="Add recording to ${esc(lessonLabel(x.lesson))}" onclick="edit('','${x.id}')">${icon('plus',18)}</button></div>
+  <button aria-expanded="${open}" onclick="phoneToggle(${idx})">${icon('chevron-right',18)}<div>${esc(groupLabel(x.lesson))}<small>${completed} of ${rows.length} completed</small></div></button>
+  <button class=round aria-label="Add recording to ${esc(lessonLabel(x.lesson||x.unit))}" onclick="edit('','${x.id}')">${icon('plus',18)}</button></div>
   ${open?phoneRows(rows):''}</div>`
  }
  prepared=true
  if(html)return html
  const title=q||phoneStatus!=='All'?'Nothing matches':mode===2?'No notes yet':mode===3?'No saved recordings':'No recordings here yet'
  return `<div class=quiet>${icon(mode===2?'notebook-pen':mode===3?'bookmark':'list-video',29)}<b>${title}</b>
- <p>${q?'Try another name or keyword.':mode===3?'Tap the bookmark beside a recording to save it here.':mode===2?'Save a short note under a recording to see it here.':'Pick a lesson from the syllabus or add a recording.'}</p>
+ <p>${q?'Try another name or keyword.':mode===3?'Tap the bookmark beside a recording to save it here.':mode===2?'Save a short note under a recording to see it here.':'Choose a unit or add a recording.'}</p>
  <button class=minor onclick="goCourse(${sub},${!mode})">${mode?'View recordings':'Browse syllabus'}</button></div>`
 }
 function phoneResults(){

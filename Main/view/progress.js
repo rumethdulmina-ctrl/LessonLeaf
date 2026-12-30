@@ -80,7 +80,7 @@ function openQueue(){
   const rows=db.filter(x=>!x.done&&(!resume||x.t)&&(s<0||s===x.s)&&(!limit||x.d&&x.d-x.t<=limit))
   rows.sort((a,b)=>limit?(a.d-a.t)-(b.d-b.t):b.at-a.at)
   $('queueResults').innerHTML=(limit?'<p>Shortest first. Only recordings with known durations are shown.</p>':'')+
-  (rows.map(r=>`<button class=queueItem onclick="watch('${r.id}')" style="${theme(r.s)}"><span>${icon('play',17,true)}</span><div><small>${lessonLabel(subjects[r.s])} · ${esc(lessonLabel(r.lesson))}</small><b>${esc(recordingLabel(r.title))}</b><span>${r.t?'Resume at '+clock(r.t):'Not started'}${r.d?' · '+clock(r.d-r.t)+' left':''}</span></div></button>`).join('')||'<p>No unfinished recordings match these filters.</p>')
+  (rows.map(r=>`<button class=queueItem onclick="watch('${r.id}')" style="${theme(r.s)}"><span>${icon('play',17,true)}</span><div><small>${lessonLabel(subjects[r.s])} · ${esc(lessonLabel(r.lesson||r.unit))}</small><b>${esc(recordingLabel(r.title))}</b><span>${r.t?'Resume at '+clock(r.t):'Not started'}${r.d?' · '+clock(r.d-r.t)+' left':''}</span></div></button>`).join('')||'<p>No unfinished recordings match these filters.</p>')
  }
  $('queueTime').onchange=$('queueSub').onchange=show
  show()

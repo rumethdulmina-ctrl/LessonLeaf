@@ -8,7 +8,7 @@ function queueBar(){
  if(!q)return ''
  return `<div class=batchHead><span>Recording ${q.index+1} of ${q.items.length}</span>
  <button type=button onclick="advanceQueue()">${q.index+1===q.items.length?'Finish without saving':'Skip'}</button>
- ${q.index+1<q.items.length?'<label><input type=checkbox id=keepTopic '+(q.keep?'checked':'')+'>Use this lesson for the next link</label>':''}</div>`
+ ${q.index+1<q.items.length?'<label><input type=checkbox id=keepTopic '+(q.keep?'checked':'')+'>Keep this unit and any lesson for the next link</label>':''}</div>`
 }
 function advanceQueue(record){
  const q=linkQueue
@@ -130,7 +130,7 @@ function openFinder(queryText=''){
    return `<article class="sourceResult ${tg?'tg':''}">
     <span class=sourceIcon>${icon(symbol,19)}</span><div><small>${esc(source)}</small>
     <b>${esc(displayTitle)}</b>${displayTitle===title?'':'<small>'+esc(title)+'</small>'}
-    ${saved?'<p>'+esc(lessonLabel(saved.lesson))+' · '+(saved.done?'Completed':saved.t?'Resume at '+clock(saved.t):'Already saved')+'</p>':r.caption&&r.caption!==title?'<p>'+esc(r.caption)+'</p>':''}
+    ${saved?'<p>'+esc(lessonLabel(saved.lesson||saved.unit))+' · '+(saved.done?'Completed':saved.t?'Resume at '+clock(saved.t):'Already saved')+'</p>':r.caption&&r.caption!==title?'<p>'+esc(r.caption)+'</p>':''}
     <div class=sourceActions>
     ${saved&&!inDraft?'<button data-watch="'+i+'">'+(saved.t&&!saved.done?'Resume':'Open recording')+'</button>':r.y?'<button data-use="'+i+'">'+(inDraft?'Use this link':'Review & add')+'</button>':''}
     ${tg&&!r.y&&!inDraft&&!saved?'<button data-file="'+i+'">Review post</button>':''}
@@ -398,7 +398,7 @@ function openPostDraft(r){
  if(Number.isInteger(m.s)){$('subject').value=String(m.s);$('subject').onchange()}
  if(m.unit){$('unit').value=m.unit;$('unit').onchange()}
  if(m.lesson){$('lesson').value=m.lesson;$('lesson').onchange()}
- $('lookupStatus').textContent='The Telegram post link is in your notes. Review the lesson before saving.'
+ $('lookupStatus').textContent='The Telegram post link is in your notes. Check the unit before saving.'
 }
 function emptyPlayer(x){
  const link=telegramPost(x.note.split('\n')[0])

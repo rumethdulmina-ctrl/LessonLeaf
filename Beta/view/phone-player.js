@@ -32,7 +32,7 @@ function enterPhoneTheater(record){
  const desk=box.querySelector('.studyDesk'),pane=box.querySelector('.screenPane')
  const exit=$('theater'),quality=$('qualityHelp'),more=$('qualityInfo')
  const exitGraphic=exit.innerHTML
- const tag=lessonLabel(subjects[record.s]),title=recordingLabel(record.title),lesson=lessonLabel(record.lesson)
+ const tag=lessonLabel(subjects[record.s]),title=recordingLabel(record.title),lesson=lessonLabel(record.lesson||record.unit)
  const orientation=window.screen?.orientation
  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||!!bridge
  const canLock=!ios&&typeof orientation?.lock==='function'
