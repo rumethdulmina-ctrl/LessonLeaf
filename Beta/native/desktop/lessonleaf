@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+library='https://lessonleaf-google-beta.netlify.app/desktop'
+if [ "${1:-}" = "--syllabus" ]; then
+    here=$(CDPATH= cd -P -- "$(dirname -- "$0")" && pwd)
+    file="$here/Syllabus.html"
+    if [ ! -r "$file" ]; then file=/usr/share/lessonleaf-beta/Syllabus.html; fi
+    exec xdg-open "$file"
+fi
+case "${1:-}" in
+ --resume|--add|--find|--focus) library="$library?action=${1#--}" ;;
+esac
+for browser in google-chrome-stable google-chrome chromium chromium-browser microsoft-edge-stable microsoft-edge brave-browser; do
+    if command -v "$browser" >/dev/null 2>&1; then
+        if "$browser" "--app=$library"; then exit 0; fi
+        break
+    fi
+done
+exec xdg-open "$library"

@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+library='https://lessonleaf-study-4r8k.workspace-739348.chatgpt.site/desktop'
+if [ "${1:-}" = "--syllabus" ]; then
+    here=$(CDPATH= cd -P -- "$(dirname -- "$0")" && pwd)
+    file="$here/Syllabus.html"
+    if [ ! -r "$file" ]; then file=/usr/share/lessonleaf/Syllabus.html; fi
+    exec xdg-open "$file"
+fi
+for browser in google-chrome-stable google-chrome chromium chromium-browser microsoft-edge-stable microsoft-edge brave-browser; do
+    if command -v "$browser" >/dev/null 2>&1; then
+        if "$browser" "--app=$library"; then exit 0; fi
+        break
+    fi
+done
+exec xdg-open "$library"

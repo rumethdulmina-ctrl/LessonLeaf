@@ -1,0 +1,8 @@
+7f92b91e1d73fb9e8e9226f49674bfefa05358b84fec61f58a627bf5f9d1fb0c  LessonLeafBeta-0.14.0-Android.apk
+39132088ad3ed56d9cfe7fcb076e721e6e5f545035058d64299e9964c325ae76  LessonLeafBeta-0.14.0-Focus.zip
+2e18a1b84237efbb9b41a575330121691b883a6c215f38f2b453e51c994d240a  LessonLeafBeta-0.14.0-Linux-all.deb
+3e8b04d962f3241121cbeae36dda4d95e019d1fe4f1e71bb198675efcaa77d39  LessonLeafBeta-0.14.0-Linux.tar.gz
+94c6a8a1d3df352e3d57d0c035cc231a0368bbffd756ba9dc735e377dc29a1a6  LessonLeafBeta-0.14.0-Mac.dmg
+1fdd01f724eb58e243b61db9f9d9c5c850e33c1b903da2510bfc4dad64099a38  LessonLeafBeta-0.14.0-Mac.zip
+472e3ed2f078d483b4d6ed935e1adae7324f59ce7f5ca042521e31cf56ba5f92  LessonLeafBeta-0.14.0-Windows-Setup.exe
+55e06ff3d13a80e827093ed59fc66cba04e1f275507a9c8c322c29e1756a891c  LessonLeafBeta-0.14.0-iPhone.ipa

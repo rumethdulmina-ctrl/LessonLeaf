@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#113f36">
+<title>Class library · LessonLeaf</title><link rel="icon" href="/app-icon.png">
+<style>%%libraryStyles%%</style></head>
+<body class="publicDirectory">
+<header class=libraryNav><div><a class=libraryBrand href="/"><img src="/app-icon.png" width="34" height="34" alt="">LessonLeaf</a><a href="/downloads">Download app</a><a id=openLibrary href="/">My library ↗</a></div></header>
+<main id=finder><div class=publicIntro><div class=publicKicker>SRI LANKA · GCE A/L</div>
+<h1>Class library</h1><p>Find a recording by topic or teacher. Open it on YouTube or sign in to save your place in LessonLeaf.</p></div>
+<div id=sourceArea></div></main>
+<script>
+const libraryScope='public-catalogue'
+const $=id=>document.getElementById(id)
+const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+function render(){}
+%%libraryScript%%
+const params=new URLSearchParams(location.search)
+const libraryPath=matchMedia('(max-width: 760px)').matches?'/phone':'/'
+$('openLibrary').href=libraryPath
+loadStudyLang()
+const filter={query:(params.get('q')||'').slice(0,120),group:params.get('teacher')||'',subject:/^[0-3]$/.test(params.get('subject'))?params.get('subject'):''}
+classLibrary($('sourceArea'),filter,{publicPage:true,current:()=>true,choose:item=>location.assign(libraryPath+'?classVideo='+item.y)})
+</script>
+</body></html>

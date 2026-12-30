@@ -1,0 +1,25 @@
+{
+  "name": "lessonleaf-beta",
+  "version": "0.15.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "emulators": "firebase emulators:start --only firestore,auth --project demo-lessonleaf",
+    "check": "npm run build && firebase emulators:exec --only firestore,auth --project demo-lessonleaf \"npm test\"",
+    "preview": "npm run build && node local/preview.mjs"
+  },
+  "dependencies": {
+    "firebase-admin": "14.7.0",
+    "jose": "6.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "firebase": "13.5.1",
+    "firebase-tools": "14.27.0"
+  }
+}

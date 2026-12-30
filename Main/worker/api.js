@@ -1,0 +1,151 @@
+const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}})
+const validText=(s,n)=>typeof s==='string'&&s.length<=n
+function validate(r){
+  if (!r||!Number.isInteger(r.s)||r.s<0||r.s>=4+extraSubjects.length) return false
+  for(const k of ['lesson','title','unit'])if(!validText(r[k],180)||!r[k].trim())return false
+  for(const k of ['d','t','at'])if(!Number.isSafeInteger(r[k])||r[k]<0)return false
+  if (r.t>864000||r.d>864000||(r.d&&r.t>r.d))return false
+  return validText(r.note,12000)&&typeof r.done==='boolean'&&typeof r.mark==='boolean'&&validText(r.y,11)&&(!r.y||/^[A-Za-z0-9_-]{11}$/.test(r.y))
+}
+const htmlHeaders={'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store','Referrer-Policy':'strict-origin-when-cross-origin','X-Content-Type-Options':'nosniff'}
+function login(path,file=false){
+ const title=path.startsWith('/downloads')||file?'Download LessonLeaf':'Your study library'
+ const purpose=path.startsWith('/downloads')||file?'Sign in to download LessonLeaf for Windows, Android, Linux, Mac or iPhone.':'Sign in to track your A/L recordings, notes and progress. Each ChatGPT account has its own library.'
+ const markup=welcome.replace('%%purpose%%',purpose).replace('%%heading%%',title).replace('%%path%%',encodeURIComponent(path))
+ return new Response(markup,{headers:htmlHeaders,status:file?401:200})
+}
+async function scopeFor(owner){
+ const sum=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('LessonLeaf/1/'+owner))
+ return [...new Uint8Array(sum).slice(0,16)].map(n=>n.toString(16).padStart(2,'0')).join('')
+}
+export default {async fetch(req,env){
+  const url=new URL(req.url),path=url.pathname
+  // The public catalogue contains curated YouTube links and class labels only.
+  // It is served without cookies, private bindings, study history or account IDs.
+  if(['/recordings','/recordings/','/api/class-recordings'].includes(path)){
+    if(!['GET','HEAD'].includes(req.method))return new Response(null,{status:405})
+    const isJSON=path==='/api/class-recordings'
+    const headers={...htmlHeaders,'Content-Type':isJSON?'application/json; charset=utf-8':htmlHeaders['Content-Type'],'Cache-Control':'public, max-age=60, must-revalidate','Referrer-Policy':'no-referrer'}
+    return new Response(req.method==='HEAD'?null:isJSON?classData:classPage,{headers})
+  }
+  const owner=req.headers.get('oai-authenticated-user-id')
+  const canReview=!!owner&&!!env.LESSONLEAF_REVIEW_OWNER
+  if(releaseNotes.some(r=>path==='/release/'+r.version+'.js')){
+    if(!owner)return reply({},401)
+    return new Response(studioScript,{headers:{'Content-Type':'text/javascript; charset=utf-8','X-Content-Type-Options':'nosniff','Cache-Control':'private, max-age=3600'}})
+  }
+  if(['/','/desktop','/phone','/phone/app','/downloads','/downloads/'].includes(path)){
+    const downloads=path.startsWith('/downloads')
+    if(downloads)return new Response(downloadPage,{headers:htmlHeaders})
+    if(!owner){
+      const classId=url.searchParams.get('classVideo')
+      if(/^[A-Za-z0-9_-]{11}$/.test(classId||''))return login(path+'?classVideo='+classId)
+      if(url.searchParams.get('folder')==='1')return login(path+'?folder=1')
+      const video=url.searchParams.get('video'),title=url.searchParams.get('title')||''
+      if(['/','/desktop','/phone'].includes(path)&&/^[a-zA-Z0-9_-]{11}$/.test(video||'')){
+       const params=new URLSearchParams({video})
+       if(title.trim())params.set('title',title.trim().slice(0,180))
+       return login(path+'?'+params.toString())
+      }
+      const topic=url.searchParams.get('topic')
+      if((path==='/desktop'||path==='/phone')&&/^[0-3]-[0-9]{1,2}-[0-9]{1,2}$/.test(topic))return login(path+'?topic='+topic)
+      return login(path+(!downloads&&url.searchParams.has('demo')?'?demo=1'+(url.searchParams.get('panel')==='rankings'?'&panel=rankings':''):''))
+    }
+    const body=path==='/phone'||path==='/phone/app'?phonePage:page
+    const google=/^[a-z0-9-]+\.apps\.googleusercontent\.com$/i.test(env.GOOGLE_CLIENT_ID||'')?env.GOOGLE_CLIENT_ID:''
+    const meta='<meta name="leaf-google" content="'+google+'"><meta name="leaf-library" content="'+await scopeFor(owner)+'">'
+    // Connection hints have no recording ID or account details.
+    const hints='<link rel="preconnect" href="https://www.youtube.com"><link rel="preconnect" href="https://i.ytimg.com">'
+    return new Response(body.replace('<head>','<head>'+meta+hints),{headers:htmlHeaders})
+  }
+  if(url.pathname==='/manifest.webmanifest'){
+    return new Response(JSON.stringify({name:'LessonLeaf',short_name:'LessonLeaf',start_url:'/',scope:'/',display:'standalone',theme_color:'#103f37',background_color:'#f6f8f8',icons:[{src:'/app-icon.png',sizes:'180x180',type:'image/png'}]}),{headers:{'Content-Type':'application/manifest+json'}})
+  }
+  if(Object.hasOwn(files,url.pathname)){
+    const f=files[url.pathname]
+    if(req.method!=='GET'&&req.method!=='HEAD')return new Response(null,{status:405})
+    const headers={'Content-Type':f.type,'Cache-Control':f.filename?'private, no-store':'private, max-age=3600','X-Content-Type-Options':'nosniff'}
+    if(f.filename)headers['Content-Disposition']='attachment; filename="'+f.filename+'"'
+    const binary=atob(f.body), bytes=new Uint8Array(binary.length)
+    for(let i=0;i<bytes.length;i++)bytes[i]=binary.charCodeAt(i)
+    return new Response(req.method==='HEAD'?null:bytes,{headers})
+  }
+  if (!['/api/personal-folder','/api/recordings','/api/preferences','/api/requests','/api/study','/api/profile','/api/chat','/api/video','/api/discover','/api/plan','/internal/review'].includes(url.pathname))return new Response(null,{status:404})
+  const post=req.method==='POST'&&req.headers.get('X-LessonLeaf')==='1'&&req.headers.get('content-type')?.startsWith('application/json')
+  if(url.pathname==='/internal/review'){
+    if(owner||!post||req.headers.has('origin')||!env.LESSONLEAF_REVIEW_OWNER)return reply({},403)
+    try{return await review(env.DB,await req.json()||{})}catch{return reply({},503)}
+  }
+  if (!owner)return reply({message:'Sign in with ChatGPT to access this library.'},401)
+  if(path==='/api/requests'&&!canReview)return reply({message:'Daily review is unavailable.'},403)
+  const expected=req.headers.get('X-LessonLeaf-Library')
+  if(expected&&expected!==await scopeFor(owner))return reply({code:'ACCOUNT_CHANGED',message:'Sign-in changed. Reload your library.'},409)
+  // This library is tied to the original per-site account ID. Daily review
+  // permissions, public aliases and client-provided flags never grant access.
+  const personalFolder=!!env.LESSONLEAF_FOLDER_0&&owner===env.LESSONLEAF_REVIEW_OWNER
+  try {
+    if(path==='/api/personal-folder'){
+      if(!personalFolder||!expected||req.method!=='GET')return reply({},404)
+      let encoded=''
+      for(let i=0;i<20;i++){
+        const piece=env['LESSONLEAF_FOLDER_'+i]
+        if(!piece)break
+        encoded+=piece
+      }
+      const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))
+      return reply(JSON.parse(new TextDecoder().decode(bytes)))
+    }
+    const db=env.DB
+    if(path==='/api/plan'||path==='/api/discover'){
+      if(!post||!expected)return reply({},403)
+      const input=await req.json().catch(()=>null)
+      return path==='/api/plan'?await savePlan(db,owner,input):await discover(db,owner,input,env)
+    }
+    if(path==='/api/video'){
+      if(!post||!expected)return reply({},403)
+      return await videoInfo(env,await req.json().catch(()=>null))
+    }
+    if(path==='/api/chat'){
+      if(req.method==='GET')return await chat(db,owner,url)
+      if(!post||!expected)return reply({},403)
+      return await chat(db,owner,url,await req.json().catch(()=>null))
+    }
+    if(path==='/api/profile'){
+      if(!post||!expected)return reply({},403)
+      return await setProfile(db,owner,await req.json().catch(()=>null))
+    }
+    if(path==='/api/study'){
+      if(req.method==='GET')return await study(db,owner,url)
+      if(!post||!expected)return reply({},403)
+      return await study(db,owner,url,await req.json().catch(()=>null))
+    }
+    if(url.pathname==='/api/requests'&&req.method==='GET')return await inbox(db,owner)
+    if(url.pathname==='/api/recordings'&&req.method==='GET'){
+      const {results}=await db.prepare('SELECT id,revision,body FROM recordings WHERE owner=? ORDER BY updated DESC, id').bind(owner).all()
+      const watched=(await db.prepare('SELECT recording,sum(millis) AS ms FROM video_days WHERE owner=? GROUP BY recording').bind(owner).all()).results
+      const [plan,week]=await Promise.all([getPlan(db,owner),weekReport(db,owner)])
+      return reply({...(personalFolder?{personalFolder:true}:{}),release:dashboardVersion,plan,week,videoSearch:!!env.YOUTUBE_API_KEY,watchTotals:Object.fromEntries(watched.map(r=>[r.recording,r.ms])),profile:await subjectProfile(db,owner),canReview,preferences:await settingsFor(db,owner),items:results.map(r=>({...JSON.parse(r.body),id:r.id,rev:r.revision}))})
+    }
+    if(!post)return reply({},403)
+    const input=await req.json().catch(()=>null)
+    if(!input||typeof input!=='object')return reply({},400)
+    if(url.pathname==='/api/preferences')return await changeSettings(db,owner,input)
+    if(url.pathname==='/api/requests')return await inbox(db,owner,input)
+    if(!input||typeof input.id!=='string'||!/^[a-f0-9-]{36}$/.test(input.id)||!Number.isSafeInteger(input.rev)||input.rev<0)return reply({},400)
+    const {id,rev,remove}=input
+    let statement
+    if(remove===true){
+      statement=db.prepare('DELETE FROM recordings WHERE owner=? AND id=? AND revision=?').bind(owner,id,rev)
+    }else{
+      if(!validate(input))return reply({message:'Check the recording fields and time.'},400)
+      const {s,unit,lesson,title,y,t,d,done,note,mark,at}=input
+      const body=JSON.stringify({s,unit,lesson,title,y,t,d,done,note,mark,at})
+      statement=rev===0
+        ? db.prepare('INSERT INTO recordings (owner,id,body,updated) VALUES (?,?,?,?) ON CONFLICT(owner,id) DO NOTHING').bind(owner,id,body,Date.now())
+        : db.prepare('UPDATE recordings SET body=?,updated=?,revision=revision+1 WHERE owner=? AND id=? AND revision=?').bind(body,Date.now(),owner,id,rev)
+    }
+    const result=await statement.run()
+    if(result.meta.changes!==1)return reply({message:'This recording changed on another device. Copy unsaved notes, then reopen it to see the latest version.'},409)
+    return reply({rev:rev+1})
+  } catch(e){return reply({message:'Could not sync. Please try again.'},503)}
+}}

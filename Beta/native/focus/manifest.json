@@ -1,0 +1,11 @@
+{
+ "manifest_version":3,
+ "name":"LessonLeaf Beta Focus",
+ "version":"0.6.0",
+ "description":"Pause navigation to social sites during a LessonLeaf focus session. Click the toolbar icon to lift the block.",
+ "permissions":["declarativeNetRequest","alarms","storage"],
+ "background":{"service_worker":"focus.js"},
+ "action":{"default_title":"End social site blocking"},
+ "icons":{"128":"leaf.png"},
+ "content_scripts":[{"matches":["https://lessonleaf-google-beta.netlify.app/*"],"js":["bridge.js"],"run_at":"document_start","all_frames":false}]
+}

@@ -1,0 +1,76 @@
+/* Keep the embedded controls exposed. All LessonLeaf controls sit outside the video. */
+#box.hasMovie{width:min(1140px,96vw);max-height:94dvh;padding:24px;border-radius:24px;background:var(--panel);color:var(--ink)}
+#box.hasMovie .dialoghead{padding:0;border:0;background:transparent;position:static}
+#box.hasMovie .dialoghead:before{display:none}
+#box.hasMovie .dialoghead h2{font-size:clamp(18px,2vw,24px);line-height:1.36;letter-spacing:-.025em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#box.hasMovie>.dialoghead+p{margin:0 32px 18px 0;color:var(--text);font-size:14px;line-height:1.5}
+.hasMovie .studyDesk{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(305px,1fr);gap:22px}
+.screenPane,.notePane{min-width:0}
+.videoStage{position:relative;width:100%;aspect-ratio:16/9;min-height:200px;max-height:62dvh;border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at bottom left,#144638,#0d1719 75%)}
+.videoStage img,.videoStage #movie{position:absolute;inset:0;width:100%;height:100%;max-height:none;background:transparent;object-fit:contain;border:0;border-radius:0}
+#playLoad:not([hidden]),.transport,.seekGroup,.playMeta{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#playLoad:not([hidden]),#playerHelp{font-size:14px;color:var(--green);font-weight:580;margin:10px 0 0}
+#retryMovie:not([hidden]){display:inline-flex;align-items:center;color:var(--green);background:var(--soft);padding:8px 15px;border-radius:10px}
+#box .transport{margin:12px 0 4px;padding:7px 9px;background:var(--hover);color:var(--ink);border-radius:16px;font-size:14px;font-weight:640}
+.transport button,.rateBox{border:0;min-height:42px;min-width:42px;border-radius:12px;gap:6px;font-weight:620;position:relative;display:inline-flex;align-items:center;justify-content:center}
+.seekGroup{gap:4px}
+#togglePlay{background:var(--button);color:white;border-radius:50%}
+.jump.forward svg{transform:scaleX(-1)}
+.jump span{position:absolute;font-size:10px;line-height:1;font-weight:760}
+#box .rateBox{margin:0 2px 0 auto;padding:0;flex:0 0 auto}
+#box #playSpeed{font:inherit;line-height:1.2;appearance:none;min-height:42px;width:78px;border:none;background:transparent;padding:6px 18px 6px 7px;text-align:center;cursor:pointer;color:inherit}
+.rateBox svg{position:absolute;right:5px;pointer-events:none}
+#qualityHelp{padding:0 10px}
+.transport button[aria-expanded=true],#box #theater[aria-pressed=true]{background:var(--soft);color:var(--green)}
+@media(hover:hover){.transport button:hover,.rateBox:hover{background:var(--panel)}}
+#qualityInfo{background:var(--soft);border-radius:14px;padding:15px;margin:10px 0;line-height:1.5}
+#qualityInfo p{margin:5px 0 9px}
+#qualityInfo a,.externalHelp a{display:inline-flex;align-items:center;gap:3px;text-decoration:none;font-weight:660}
+#qualityInfo small{display:block;margin-top:4px}
+.playMeta{flex-wrap:wrap;margin:12px 0 8px;line-height:1.5;font-variant-numeric:tabular-nums}
+.playMeta #autoProgress,.playMeta #watchCredit{margin:0;padding:0;font-size:13px}
+.playMeta #watchCredit{color:var(--text)}
+.watchProgress{height:5px;background:var(--line);border-radius:8px;overflow:hidden}
+.watchProgress i{height:100%;display:block;background:var(--green);border-radius:inherit}
+#box .externalHelp{font-size:13px;line-height:1.6;color:var(--text);margin:12px 0 0}
+#box.hasMovie #viewerStudy{margin:10px 0 0}
+.hasMovie .notePane{border:1px solid var(--line);padding:16px;border-radius:18px;display:flex;flex-direction:column}
+.hasMovie .markerBar{margin:0 0 8px}
+.hasMovie .markerBar label{font-weight:700;font-size:16px;flex:auto}
+.hasMovie .markerBar button{padding:8px 9px;background:var(--soft);color:var(--green);font-size:13px;gap:5px;border-radius:10px}
+#box.hasMovie #notes{flex:1;min-height:152px;line-height:1.6;padding:13px;margin:0;background:var(--hover);border:1px solid transparent}
+#box #notes:focus{outline:2px solid var(--green);outline-offset:2px}
+.hasMovie .manualTime{order:1;border-top:1px solid var(--line);margin:12px 0 0}
+.hasMovie .manualTime summary{padding:12px 0 5px;min-height:38px;font-weight:620}
+.hasMovie .manualTime .fields{display:grid;grid-template-columns:1fr 1fr;margin:0}
+.hasMovie .notePane>#problem,.hasMovie .notePane>.fields{order:2}
+.hasMovie .notePane>.fields{display:grid;grid-template-columns:auto auto;gap:8px;margin-top:12px}
+.hasMovie .notePane .fields button{font-size:14px;min-height:42px;padding:8px 10px}
+#box.hasMovie .notePane>#problem:empty{display:none}
+@media(max-width:950px){
+ #box.hasMovie{width:min(760px,96vw);padding:18px}
+ .hasMovie .studyDesk{display:block}
+ .hasMovie .notePane{border:0;border-top:1px solid var(--line);border-radius:0;margin-top:15px;padding:15px 0 0}
+ #box.hasMovie #notes{min-height:116px}
+}
+@media(max-width:580px){
+ #box.hasMovie{width:100%;max-width:100%;max-height:97dvh;border-radius:22px 22px 0 0;margin:auto auto 0;padding:16px 14px max(20px,env(safe-area-inset-bottom))}
+ #box.hasMovie>.dialoghead+p{font-size:13px;margin:3px 0 12px}
+ #box .transport{gap:2px;padding:4px;margin-top:8px}
+ .seekGroup{gap:0}
+ #box #playSpeed{width:68px;padding:5px 17px 5px 3px;font-size:14px}
+ #qualityHelp{padding:0 6px;gap:4px}
+ .playMeta{gap:2px 6px}
+ .playMeta #watchCredit{font-size:12px}
+ .hasMovie .notePane>.fields{grid-template-columns:1fr 1fr}
+}
+@media(max-width:385px){#qualityHelp svg{display:none}.transport button{min-width:38px}.rateBox svg{right:2px}#box #playSpeed{width:61px;font-size:13px;padding-right:13px}}
+#box.hasMovie.theater{position:fixed;inset:0;margin:0;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));height:100dvh;max-height:none;width:100%;max-width:none;border-radius:0;background:#080e10;--panel:#101b1e;--ink:#eef9f4;--text:#bdcfc9;--hover:#172323;--green:#84e3bc;--soft:#184437;--button:#147355;color:var(--ink)}
+.theater>.dialoghead,.theater>p,.theater .notePane,.theater #playStudy,.theater .watchProgress,.theater .playMeta,.theater .externalHelp,.theater .previewNote{display:none}
+.hasMovie.theater .studyDesk{display:flex;align-items:center;min-height:100%;justify-content:center}
+.theater .screenPane{width:100%}
+.theater .videoStage{max-height:calc(100dvh - 92px - env(safe-area-inset-top) - env(safe-area-inset-bottom));background:#080e10;border-radius:0}
+#box.theater .transport{max-width:720px;margin:8px auto 0}
+.theater #qualityInfo,.theater #playLoad{max-width:720px;margin-inline:auto}
+.theater #playSpeed option{background:#172323;color:#eef9f4}
+@media(prefers-reduced-motion:no-preference){.watchProgress i{transition:width .25s ease}.transport button{transition:background .16s ease,transform .16s ease}}

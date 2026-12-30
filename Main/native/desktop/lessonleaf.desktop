@@ -1,0 +1,15 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=LessonLeaf
+Comment=Resume lessons and keep recording notes
+Exec=lessonleaf
+Icon=lessonleaf
+Terminal=false
+Categories=Education;
+Keywords=Study;Recording;Syllabus;Revision;
+Actions=Syllabus;
+
+[Desktop Action Syllabus]
+Name=Browse offline syllabus
+Exec=lessonleaf --syllabus

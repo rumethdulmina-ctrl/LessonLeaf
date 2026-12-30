@@ -1,0 +1,20 @@
+.linkReview{background:var(--hover);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:14px}
+#entry .linkReview label{margin:0;gap:8px;font-size:15px}
+#entry .linkReview label>span,.lookupRow{display:flex;align-items:center;gap:8px}
+.linkReview label svg{color:var(--green)}
+.lookupRow{margin-top:9px;justify-content:space-between}
+#lookupStatus{font-size:14px;line-height:1.4;color:var(--text);overflow-wrap:anywhere}
+#lookupStatus[data-state=good]{color:var(--green)}
+#lookupStatus[data-state=busy]:before{content:'';display:inline-block;margin-right:7px;border-radius:50%;width:9px;height:9px;border:2px solid var(--line);border-top-color:var(--green);animation:lookupSpin .8s linear infinite}
+@keyframes lookupSpin{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){#lookupStatus:before{animation:none!important}}
+#lookupAgain{font-size:14px;font-weight:650;flex:none;color:var(--green);padding:4px}
+#lookupAgain[hidden],#linkPreview[hidden]{display:none}
+#linkPreview{margin-top:12px}
+#lessonPreview{width:100%;aspect-ratio:16/9;height:auto;min-height:200px;display:block;border:0;border-radius:10px;background:#112e2b}
+#entry .recordTimes{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+#entry .fields:last-child{position:sticky;bottom:-1px;background:var(--panel);padding-block:12px 2px;z-index:1}
+#entry .linkReview #chooseVideo{display:block;font-size:14px;margin-top:8px}
+#watchCredit{font-size:14px;color:var(--text);font-weight:570;display:block;margin:6px 0}
+#fallbackConsent p{margin:9px 0;font-size:14px;color:var(--text)}
+#publicLookup{color:var(--green);font-weight:650;padding-block:6px}

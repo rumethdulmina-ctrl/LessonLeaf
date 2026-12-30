@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.netlify/
+.firebase/
+.firebaserc
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.log
+*credentials*.json
+*service-account*.json
+*admin*.json
+secret*
+backups/
+.DS_Store

@@ -1,0 +1,43 @@
+/* Keep the display preference independent of the study tool language. */
+.studyLang{display:flex;align-items:center;gap:4px;padding:4px 5px 4px 12px;border-radius:14px;background:var(--hover);margin:11px 0 15px;line-height:1.5;color:var(--text);font-size:14px;font-weight:600}
+.studyLang>span{margin-right:auto}
+.studyLang>button{display:inline-flex;align-items:center;justify-content:center;min-width:65px;min-height:36px;padding:5px 11px;border-radius:10px;color:inherit;font:inherit;line-height:1.6}
+.studyLang button[aria-pressed=true]{background:var(--panel);color:var(--green);box-shadow:0 1px 4px #0001}
+#side .studyLang{flex-wrap:wrap;gap:4px;padding:4px;background:#ffffff12;color:#e1efeb;margin:14px 0 6px}
+#side .studyLang>span{padding:2px 7px;font-size:13px;flex-basis:100%;opacity:.9}
+#side .studyLang button{flex:1}
+#side .studyLang button[aria-pressed=true]{background:#ccf2da;color:#104032}
+body[data-syllabus=si],.studyLang [lang=si],#finder [lang=si]{font-family:DM,"Sinhala Sangam MN","Noto Sans Sinhala","Iskoola Pota",sans-serif}
+body[data-syllabus=si] :is(.card b,.tile b,.subjectTiles b,.title,.info b,.mobileLesson b,.recordCaption b,.courseItem,.sourceResult b,.focusLine strong,.seg button,#side nav button,.topic>span,.courseName,.barName,.phoneChips button,summary,.unit,.unitLine,.spot h2,#box option){line-height:1.62;letter-spacing:normal;overflow-wrap:anywhere;white-space:normal}
+body[data-syllabus=si] :is(.card,.tile,.phoneChips button,.seg button,#side nav button){height:auto}
+body[data-syllabus=si] :is(.seg,.phoneChips){align-items:stretch}
+body[data-syllabus=si] :is(select,option){line-height:1.5;min-height:46px}
+#finder .privateHeader,#folderRows summary,.privateTopic,.privateHeader span,#folderRows summary span,#finder .groupLinks a,.privateTopic a,.classVideos button{display:flex;align-items:center;justify-content:space-between;gap:9px}
+#finder .privateHeader{margin:19px 0 7px;font-size:18px}
+.privateHeader span,#folderRows summary span{background:var(--soft);color:var(--green);flex:none;border-radius:12px;font-size:13px;font-weight:650;padding:6px 10px}
+.privateSearch{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px}
+#finder .privateSearch :is(select,input){width:100%;min-width:0;margin:0;min-height:46px;line-height:1.6}
+#finder .groupLinks summary,#folderRows summary{cursor:pointer;padding:12px 0;color:var(--ink);font-weight:650;list-style:none}
+#finder .groupLinks summary{font-size:14px;color:var(--green);list-style:revert}
+#finder .groupLinks>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(195px,100%),1fr));gap:7px}
+#finder .groupLinks a,.privateTopic a{color:var(--green);font-size:14px;font-weight:650;background:var(--soft);border-radius:11px;padding:10px 12px;text-decoration:none;line-height:1.4;min-height:42px}
+#folderTotal{color:var(--green);font-size:14px;font-weight:650;padding:7px 0 12px}
+#folderRows summary::-webkit-details-marker{display:none}
+#folderRows details,.privateTopic{border-top:1px solid var(--line)}
+#folderRows small{display:block;font-weight:500;line-height:1.5;font-size:13px;color:var(--text)}
+#folderRows b{display:block;font-size:16px;line-height:1.55;overflow-wrap:anywhere;font-weight:660;margin:2px 0}
+.privateTopic{padding:13px 0;flex-wrap:wrap}
+.privateTopic>div{flex:1 1 195px}
+#folderRows details[open] summary svg{transform:rotate(180deg)}
+@media (prefers-reduced-motion:no-preference){
+ @keyframes folderSlide{from{opacity:.2;transform:translateY(-3px)}to{opacity:1;transform:none}}
+}
+@media(max-width:540px){
+ .privateSearch{grid-template-columns:1fr}
+ .studyLang>button{min-height:40px;padding-inline:9px}
+ #finder .finderTabs button{font-size:13px;min-height:44px}
+ .phone .studyLang{margin:7px 0 13px}
+ .privateTopic a{width:100%}
+}
+#titleTranslation{display:block;color:var(--green);font-size:14px;line-height:1.6;overflow-wrap:anywhere;margin-top:5px}
+#titleTranslation[hidden]{display:none}

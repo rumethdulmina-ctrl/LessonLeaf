@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f9f7">
+<title>Downloads · LessonLeaf</title>
+<link rel="icon" href="/app-icon.png">
+<link rel="apple-touch-icon" href="/app-icon.png">
+<style>
+@font-face{font-family:Study;src:url(/assets/study.ttf) format('truetype');font-weight:100 1000;font-display:swap}
+:root{--ink:#133a32;--muted:#516961;--green:#12674f;--line:#dfe9e4}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f9f7;color:var(--ink);font:16px/1.45 Study,-apple-system,system-ui,sans-serif;letter-spacing:-.012em}
+a{color:var(--green);font-weight:640;text-underline-offset:3px}
+a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #3482aa;outline-offset:4px}
+header,main,footer{width:min(1040px,92%);margin:auto}
+header,footer,.brand,.link,.row,.cta,.platform,.safari,summary,.cmd,.command,.result{display:flex;align-items:center}
+header{height:84px;border-bottom:1px solid var(--line);justify-content:space-between}
+.brand{gap:11px;font-size:24px;letter-spacing:-.05em;font-weight:750;color:var(--ink);text-decoration:none}
+.brand img{border-radius:10px}
+.link{gap:8px;font-size:15px;text-decoration:none}
+.mac{width:72%;max-width:345px;position:relative;filter:drop-shadow(0 13px 9px #122e3536)}
+.lid{width:84%;margin:auto;padding:2.15% 2.15% 2.5%;border-radius:10px 10px 2px 2px;background:#141a1c;box-shadow:0 0 0 1.4px #768185,0 0 0 2.4px #d6e0e0}
+.lid img{width:100%;display:block;border-radius:4px 4px 0 0}
+.base{height:10px;border-radius:2px 2px 24px 24px/2px 2px 9px 9px;background:linear-gradient(#d8dedf 0%,#c5cecc 40%,#616966 95%);position:relative}
+.base:before{content:"";background:#9ea9a7;display:block;margin:auto;width:15%;height:5px;border-radius:0 0 9px 9px}
+.phone{position:absolute;top:10%;width:172px;height:342px;background:#f6f9f7;box-shadow:0 0 0 2px #89878f,0 0 0 3px #c2c0cc,0 16px 25px #28234844;border:6px solid #19181d;border-radius:27px;overflow:hidden;padding:0 7px;color:#182f28;line-height:1.2}
+.island{background:#131217;width:46px;height:13px;border-radius:11px;margin:4px auto 10px}
+.miniBrand{display:flex;align-items:center;font-size:10px;font-weight:730;gap:4px;letter-spacing:-.4px}
+.miniBrand img{border-radius:4px}.miniBrand span{margin-left:auto}.miniBrand svg{width:12px;height:12px}
+.miniHero{margin:7px 0;height:80px;border-radius:10px;padding:7px 8px;display:flex;align-items:start;flex-direction:column;color:white;background:linear-gradient(transparent,#082e27dc),url('/assets/landscape.webp') 81% center/cover}
+.miniHero span{background:#f7fff3;color:#144638;font-size:5px;font-weight:660;border-radius:10px;padding:3px 5px}
+.miniHero b{margin-top:auto;font-size:9px;letter-spacing:-.22px}.miniHero small{font-size:6px;margin-top:2px}
+.miniLead{font-size:9px;font-weight:730;letter-spacing:-.3px}.miniCards{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:5px}
+.miniCards div{border-radius:7px;font-size:7px;font-weight:650;background:white;padding:6px;position:relative}
+.miniCards div:after{position:absolute;content:'';width:14px;height:14px;top:6px;right:5px;border-radius:50%;border:2px solid var(--c,#2caf8a);border-left-color:#e3efe9}
+.miniCards div:nth-child(2){--c:#8e72eb}.miniCards div:nth-child(3){--c:#ed993f}.miniCards div:nth-child(4){--c:#4596d5}
+.miniCards svg{display:block;margin-bottom:4px;width:16px;color:var(--c,#158765)}
+details{margin-top:14px}
+summary{gap:8px;cursor:pointer;padding:7px 0 3px;font-size:15px;font-weight:610;list-style:none;color:#305a4d}
+summary::-webkit-details-marker{display:none}
+summary svg{margin-left:auto;transition:transform .15s}details[open] summary svg{transform:rotate(180deg)}
+ol{padding-left:20px;margin:12px 0 6px;color:var(--muted)}li{margin-bottom:9px;padding-left:2px}
+.safari{margin:24px auto;background:#e5f1e9;border-radius:18px;gap:22px;padding:21px 26px}
+.safari img{width:92px;height:92px;border-radius:10px}
+.safari h3{font-size:21px;letter-spacing:-.037em;margin:0 0 4px}
+.safari p{max-width:640px}
+.safari a{white-space:nowrap;margin-left:auto;text-decoration:none;border-radius:11px;background:white;padding:11px 18px;box-shadow:0 1px 4px #102f2212;font-size:15px}
+.safari a:hover{text-decoration:underline}
+.command{justify-content:space-between;gap:20px;flex-wrap:wrap}
+.command h3{font-size:17px}.cmd{padding:11px 12px 11px 17px;border:1px solid var(--line);background:white;border-radius:12px;gap:16px;font-size:14px;max-width:100%}
+code{overflow-wrap:anywhere;font:13px/1.5 ui-monospace,Menlo,monospace;color:#33574c}
+button{border:0;background:#e8f3ed;color:#11654f;border-radius:7px;font:inherit;font-weight:620;padding:8px 11px;cursor:pointer}
+footer{justify-content:space-between;gap:16px;font-size:14px;color:var(--muted);padding:20px 0 32px;border-top:1px solid var(--line);margin-top:26px}
+#reportHelp{scroll-margin-top:18px}
+#reportInput{display:block;width:100%;padding:8px 0;font-size:15px}
+#reportInput::file-selector-button{cursor:pointer;padding:9px 12px;background:#e6f4ec;color:#11654f;border:0;border-radius:8px;font:inherit;font-weight:620}
+#summary{overflow-wrap:anywhere;user-select:text;-webkit-user-select:text;font-weight:630;padding-block:7px}
+#copySummary{margin-top:10px}
+#reportHelp>p{font-size:15px;margin:8px 0}
+
+h1,h2,h3,p{margin:0}
+.intro{position:relative;overflow:hidden;border-radius:26px;display:flex;align-items:center;gap:20px;padding:33px 4%;margin:26px 0 25px;color:white;background:linear-gradient(95deg,#0b382ffa 1%,#113a33ed 35%,#16332a10),url('/assets/landscape.webp') center 62%/cover}
+.words{flex:1;z-index:2}.intro h1{font-size:clamp(36px,4.7vw,56px);line-height:1.02;letter-spacing:-.06em;font-weight:680;margin-bottom:16px}
+.words p{font-size:17px;max-width:390px;color:#ecf8f1}
+.art{position:relative;display:flex;align-items:center;width:46%;height:190px}
+.mac{width:87%;max-width:350px}
+.phone{color:#153f33;background:#f6faf8;top:auto;right:3%;transform:scale(.66);transform-origin:right;bottom:-94px;height:278px}
+.phone .island{margin:auto auto 10px}
+.platform{display:flex;gap:15px;align-items:center}
+.platform>span{width:52px;height:52px;display:grid;place-items:center;border-radius:16px;background:var(--wash);color:var(--hue);flex-shrink:0}
+.platform>span svg{width:26px;height:26px}
+h2{font-size:24px;line-height:1.25;letter-spacing:-.04em;font-weight:690}
+.current h2:after{content:'This device';font-size:13px;font-weight:640;color:#196048;background:#e3f4ea;border-radius:6px;letter-spacing:0;padding:4px 8px;vertical-align:middle;margin-left:11px}
+article{padding:22px 26px;background:#fff;border:1px solid #dee9e4;border-radius:18px;margin:12px 0;scroll-margin-top:24px}
+article.current{border-color:#85b59d;box-shadow:0 3px 15px #173d3410}
+article:target{outline:2px solid #19745a}
+article p{color:var(--muted);margin:8px 0 0}
+.platform p{font-size:15px;margin:3px 0 0}
+.line{display:flex;align-items:center;gap:16px;justify-content:space-between}
+.actions{display:grid;gap:9px;min-width:224px}
+.cta{background:#12674f;color:white;border-radius:11px;justify-content:center;gap:9px;padding:13px 18px;font-weight:640;text-decoration:none}
+.cta:hover{background:#0b503d;text-decoration:none}
+.secondary{font-size:15px;text-align:center}
+details{margin-top:10px}
+summary{width:fit-content}
+summary svg{margin-left:4px}
+details[open]>summary {margin-bottom:10px}
+article code{display:block;border-radius:9px;background:#f2f7f5;padding:10px;margin:8px 0}
+.subline{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.subline a{display:inline-block;margin-top:10px}
+.safari h3{margin-bottom:5px}
+@media(max-width:800px){
+ header,footer,main{width:min(94%,640px)}
+ header{height:70px}.intro{padding:24px;margin:16px 0}.art{width:43%;height:152px}.phone{transform:scale(.44);bottom:-80px}.mac{width:95%}
+ .words p{font-size:16px}.line{align-items:start;flex-direction:column}.actions{width:100%}article{padding:19px 20px}
+ .safari{flex-wrap:wrap;padding:18px;gap:12px}.safari img{display:none}.safari a{width:100%;text-align:center}
+ .cmd{flex:1}.brand{font-size:22px}.command{gap:10px}footer{flex-wrap:wrap}
+}
+@media(max-width:540px){.art{display:none}.intro{background:linear-gradient(95deg,#0a392ff7,#0d4737a8),url('/assets/landscape.webp') 65%/cover}.intro h1{font-size:35px}.intro br{display:none}.platform{gap:11px}.platform p{font-size:14px}.link{font-size:14px}.platform>span{width:44px;height:44px;border-radius:12px}.current h2:after{font-size:12px}h2{font-size:22px}}
+</style></head><body>
+<header><a href="/" class="brand"><img src="/app-icon.png" width="35" height="35" alt="">LessonLeaf</a><a href="/" class="link">%%library%% My library</a></header>
+<main>
+<section class="intro"><div class="words"><h1>Download <br>LessonLeaf</h1><p>Download without signing in. After installation, use your ChatGPT account to sync across devices.</p></div><div class="art" aria-hidden="true"><div class="mac"><div class="lid"><img alt="" src="/assets/dashboard.webp"></div><div class="base"></div></div><div class="phone">
+<div class="island"></div><div class="miniBrand"><img src="/app-icon.png" width="15" height="15" alt="">LessonLeaf <span>%%sparkles%%</span></div>
+<div class="miniHero"><span>Continue watching</span><b>Velocity–time graphs</b><small>Resume at 39:00</small></div>
+<div class="miniLead">My subjects</div>
+<div class="miniCards"><div>%%flask-conical%% Chemistry</div><div>%%atom%% Physics</div><div>%%sigma%% Pure Maths</div><div>%%compass%% Applied Maths</div></div>
+</div></div></section>
+<div style="padding:0 3px 12px"><strong>Already installed?</strong> Reopen LessonLeaf and tap <strong>Install update</strong> for dashboard %%dashboardVersion%%. Switch between English and <span lang="si">සිංහල</span> in the syllabus. Browse the <a href="/recordings">public class library</a> without signing in. The setup files below include the launcher for each device.</div>
+<div id="choices">
+<article id="windows" style="--wash:#e4f1fe;--hue:#2266b6">
+<div class="line"><div class="platform"><span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 2h9.2v9.2H2zm10.8 0H22v9.2h-9.2zM2 12.8h9.2V22H2zm10.8 0H22V22h-9.2z"/></svg></span><div><h2>Windows</h2><p>Windows 10 or 11 · x64 · 0.5.0</p></div></div>
+<div class="actions"><a class="cta" href="/windows" download="LessonLeaf-0.5.0-Windows-Setup.exe">%%download%% Download setup EXE</a></div></div>
+<details><summary>Install on Windows %%chevron-down%%</summary><ol>
+<li>Open the setup file. It installs for your Windows account. The EXE is unsigned and Windows may show a publisher warning. You can always use <a href="/desktop">the web app</a>.</li>
+<li>Open <strong>LessonLeaf</strong> in Start. Your library uses an Edge or Chrome app window, with your default browser as a fallback.</li>
+<li>Choose <strong>LessonLeaf Syllabus</strong> in Start for offline search. Select a lesson while online to add a recording.</li>
+</ol><p>Setup file · SHA-256</p><code>%%sha-windows%%</code></details>
+</article>
+<article id="android" style="--wash:#e2f6e8;--hue:#157951">
+<div class="line"><div class="platform"><span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m6.3 8.8-2-3.5a.65.65 0 1 1 1.1-.65l2.1 3.6a12 12 0 0 1 9 0l2.1-3.6a.65.65 0 1 1 1.1.65l-2 3.5a11 11 0 0 1 5.8 9.5H.5a11 11 0 0 1 5.8-9.5Z"/><g fill="white"><circle cx="7" cy="14" r="1.15"/><circle cx="17" cy="14" r="1.15"/></g></svg></span><div><h2>Android</h2><p>Android 8.0 and later · 0.5.0</p></div></div>
+<div class="actions"><a class="cta" href="/android" download="LessonLeaf-0.5.0-Android.apk">%%download%% Download Android APK</a></div></div>
+<details><summary>Install on Android %%chevron-down%%</summary><ol>
+<li>Open the signed APK from Downloads. Android may ask for permission to install this file from your browser. Only allow a source you trust. You can turn that permission off after installation.</li>
+<li>Open LessonLeaf and sign in through your browser’s secure tab. Tap a recording to play it within the dashboard.</li>
+<li>Long-press the LessonLeaf icon and choose <strong>Syllabus</strong> to browse offline. You can also go back from the library to the syllabus.</li></ol>
+<p>APK · SHA-256</p><code>%%sha-android%%</code></details>
+</article>
+<article id="linux" style="--wash:#fff1dc;--hue:#9d560e">
+<div class="line"><div class="platform"><span>%%monitor-play%%</span><div><h2>Linux</h2><p>Debian, Ubuntu and Mint · 0.5.0</p></div></div>
+<div class="actions"><a class="cta" href="/linux" download="LessonLeaf-0.5.0-Linux-all.deb">%%download%% Download Linux DEB</a><a class="secondary" href="/linux-portable" download="LessonLeaf-0.5.0-Linux.tar.gz">Portable .tar.gz</a></div></div>
+<details><summary>Install on Linux %%chevron-down%%</summary><ol>
+<li>On Ubuntu, Debian or Mint, open the DEB in your software installer and choose <strong>Install</strong>.</li>
+<li>Open LessonLeaf from Applications. It uses an installed Chromium browser in app mode or your default browser. Right-click the launcher for <strong>Browse offline syllabus</strong>.</li>
+<li>On other distributions, extract the portable archive. Run <strong>./lessonleaf</strong> inside the extracted folder or open <strong>Syllabus.html</strong> offline. Both editions use xdg-utils.</li></ol>
+<p>DEB · SHA-256</p><code>%%sha-linux%%</code><p>Portable archive · SHA-256</p><code>%%sha-portable%%</code></details>
+</article>
+<article id="mac" style="--wash:#e9eff0;--hue:#274f50">
+<div class="line"><div class="platform"><span>%%laptop%%</span><div><h2>Mac</h2><p>macOS 13+ · Intel and Apple silicon · 0.3</p></div></div>
+<div class="actions"><a class="cta" href="/mac" download="LessonLeaf-0.3-Mac.zip">%%download%% Download Mac ZIP</a></div></div>
+<details><summary>Install on your Mac %%chevron-down%%</summary>
+<ol><li>Open the ZIP in Downloads. If you use an older local version, rename it first to keep both copies.</li><li>Drag LessonLeaf.app to Applications and open it. If macOS blocks it, you can use <a href="/">the web library</a> instead.</li><li>Choose Continue with ChatGPT. If your provider requires a browser, choose Library → Open Library in Browser.</li></ol>
+</details>
+</article>
+<article id="iphone" style="--wash:#f0ebfe;--hue:#6e4aad">
+<div class="line"><div class="platform"><span>%%smartphone%%</span><div><h2>iPhone</h2><p>iOS 16+ · Sideloadly · 0.5.0</p></div></div>
+<div class="actions"><a class="cta" href="/iphone-050" download="LessonLeaf-0.5.0-iPhone.ipa">%%download%% Download iPhone IPA</a><a class="secondary" href="/phone?demo=1">Preview phone layout</a></div></div>
+<p>Already on iPhone 0.5.0? Open LessonLeaf online and tap <strong>Install update</strong> for the new player. Turn off Portrait Orientation Lock, then turn your phone sideways.</p>
+<details><summary>Update with Sideloadly %%chevron-down%%</summary>
+<ol><li>Connect your unlocked iPhone to your Mac. Select it in <a href="https://sideloadly.io/" rel="noopener" target="_blank">Sideloadly</a>.</li>
+<li>Drag in the 0.5.0 IPA. Keep the same Apple Account and app identifier as before. Leave optional tweaks off and click <strong>Start</strong>. You can leave the existing app installed.</li>
+<li>Open LessonLeaf and sign in with your usual ChatGPT account if prompted. You should see Home, Lessons, Add, Notes and Saved.</li>
+<li>For the downloaded topics, open Library settings and choose <strong>Browse offline syllabus</strong>. Sync and YouTube playback need a connection.</li>
+<li>If your login provider won’t open in the app, choose <strong>Browser mode</strong> or <a href="/phone">open the phone dashboard</a> in Safari. The previous IPA is available below.</li></ol></details>
+<details id="reportHelp"><summary>App still closes? Check a crash report %%chevron-down%%</summary>
+<p>On your iPhone, go to <strong>Settings → Privacy &amp; Security → Analytics &amp; Improvements → Analytics Data</strong>. Open the latest <strong>LessonLeaf</strong> report from the time it closed. Tap Share and choose Save to Files.</p>
+<p>Choose the saved .ips file below. Your browser reads it on this device without uploading it. Only the short summary is copied if you tap Copy.</p>
+<input type="file" id="reportInput" aria-label="Choose a LessonLeaf crash report">
+<div aria-live="polite"><div id="summary"></div><p id="advice"></p></div>
+<button type="button" hidden id="copySummary">Copy summary</button>
+<p><strong>No report?</strong> Connect your iPhone to your Mac. In the Mac’s Console app, select the iPhone, start streaming and filter for LessonLeaf. Open the app again. Look for a termination reason or signing error. Share only that line, with private details removed.</p>
+</details>
+<details><summary>Previous versions and Xcode %%chevron-down%%</summary>
+<div class="versions"><a href="/iphone-032" download="LessonLeaf-0.3.2-iPhone.ipa">Browser mode IPA · 0.3.2</a>
+<a href="/iphone-test" download="LessonLeaf-0.3.1-iPhone-LaunchCheck.ipa">Ready to study test · 0.3.1</a>
+<a href="/iphone" download="LessonLeaf-0.3-iPhone.ipa">Original iPhone IPA · 0.3</a>
+<a href="/xcode" download="LessonLeaf-0.3-Xcode.zip">Xcode project · 0.3</a></div>
+<p>The original IPA also needs Apple signing and a provisioning profile. To build version 0.3 from source, follow these steps.</p>
+<ol><li>Unzip the Xcode project on your Mac and open LessonLeaf.xcodeproj. Add your Apple Account in Xcode settings.</li><li>Under Signing &amp; Capabilities, select your team and enable automatic signing. Pick a unique bundle ID if prompted.</li><li>Connect your iPhone, select it in Xcode and choose Product → Run. Follow Apple’s prompts. Personal teams may need to sign again periodically.</li></ol>
+</details>
+</article>
+</div>
+<article id="focus" style="--wash:#e2f6e8;--hue:#157951">
+<div class="line"><div class="platform"><span>%%timer%%</span><div><h2>Focus extension</h2><p>Optional · Chrome or Edge on desktop · 0.6</p></div></div>
+<div class="actions"><a class="cta" href="/focus-extension" download="LessonLeaf-Focus-0.6.zip">%%download%% Download Focus ZIP</a></div></div>
+<details><summary>Block social sites during Focus %%chevron-down%%</summary>
+<ol><li>Extract the ZIP to a folder you can keep. This is an unpacked extension. Review its files and requested permissions before installing.</li>
+<li>Open your browser’s Extensions page, enable Developer mode and choose <strong>Load unpacked</strong>. Select the folder containing manifest.json.</li>
+<li>Reload LessonLeaf in that browser profile. Start a focus timer to block new visits to Instagram, Facebook, TikTok, X, Reddit, Snapchat, Threads and Discord. Existing pages and separate apps stay open.</li>
+<li>Pause, stop or enter a break to lift blocking. Click the extension icon for an immediate override. Blocking ends after four hours at most.</li></ol>
+</details></article>
+<section class="safari"><img src="/assets/phone.png" alt="QR code for your private library">
+<div><h3>Prefer your browser?</h3><p>Scan to study on your phone. In Safari, tap <strong>Share</strong> and <strong>Add to Home Screen</strong>. In Chrome, choose <strong>Add to Home screen</strong> from the menu.</p></div>
+<a href="/phone">Open library</a></section>
+<div class="command"><h3>Mac Terminal download</h3><div class="cmd"><code id="code">open 'https://lessonleaf-study-4r8k.workspace-739348.chatgpt.site/mac'</code><button id="copy" type="button" aria-live="polite">Copy</button></div></div>
+</main>
+<footer><span>LessonLeaf · Downloads</span><a href="/?demo=1">Preview sample library</a></footer>
+<script>
+const ua=navigator.userAgent
+const platform=/android/i.test(ua)?'android':/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'iphone':/Windows/.test(ua)?'windows':/Macintosh/.test(ua)?'mac':/Linux/.test(ua)&&!/CrOS/.test(ua)?'linux':''
+if(platform){
+ const target=document.getElementById(platform)
+ target.classList.add('current')
+ document.getElementById('choices').prepend(target)
+}
+const copy=document.getElementById('copy'),code=document.getElementById('code')
+copy.onclick=async()=>{try{await navigator.clipboard.writeText(code.textContent);copy.textContent='Copied'}catch{getSelection().selectAllChildren(code);copy.textContent='Press ⌘C'}setTimeout(()=>copy.textContent='Copy',2800)}
+%%reportTool%%
+</script></body></html>

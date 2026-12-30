@@ -1,0 +1,14 @@
+[
+  {
+    "version": "0.15.0",
+    "summary": "Improved phone player. Turn your phone sideways for a wider view, minimize from full screen or take a timestamped note. On iPhone, turn off Portrait Orientation Lock first."
+  },
+  {
+    "version": "0.14.1",
+    "summary": "Refresh your library faster. Keep your theme when you cancel a preview. Student accounts can use private invitations and opt-in rankings when enabled by the project owner."
+  },
+  {
+    "version": "0.14.0",
+    "summary": "Choose themes, fonts and button shapes. Jump to your next lesson, search recordings or open Focus from an app shortcut."
+  }
+]

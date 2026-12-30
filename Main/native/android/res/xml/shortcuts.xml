@@ -1,0 +1,5 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="syllabus" android:enabled="true" android:icon="@drawable/leaf" android:shortcutShortLabel="@string/offline">
+        <intent android:action="app.lessonleaf.study.SYLLABUS" android:targetPackage="app.lessonleaf.study" android:targetClass="app.lessonleaf.study.StudyActivity"/>
+    </shortcut>
+</shortcuts>

@@ -1,0 +1,14 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="syllabus" android:enabled="true" android:icon="@drawable/leaf" android:shortcutShortLabel="@string/offline">
+        <intent android:action="app.lessonleaf.beta.SYLLABUS" android:targetPackage="app.lessonleaf.beta" android:targetClass="app.lessonleaf.beta.StudyActivity"/>
+    </shortcut>
+    <shortcut android:shortcutId="resume" android:enabled="true" android:icon="@drawable/leaf" android:shortcutShortLabel="@string/resume">
+        <intent android:action="app.lessonleaf.beta.RESUME" android:targetPackage="app.lessonleaf.beta" android:targetClass="app.lessonleaf.beta.StudyActivity"/>
+    </shortcut>
+    <shortcut android:shortcutId="add" android:enabled="true" android:icon="@drawable/leaf" android:shortcutShortLabel="@string/add">
+        <intent android:action="app.lessonleaf.beta.ADD" android:targetPackage="app.lessonleaf.beta" android:targetClass="app.lessonleaf.beta.StudyActivity"/>
+    </shortcut>
+    <shortcut android:shortcutId="focus" android:enabled="true" android:icon="@drawable/leaf" android:shortcutShortLabel="@string/focus">
+        <intent android:action="app.lessonleaf.beta.FOCUS" android:targetPackage="app.lessonleaf.beta" android:targetClass="app.lessonleaf.beta.StudyActivity"/>
+    </shortcut>
+</shortcuts>

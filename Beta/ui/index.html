@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#103e35"><meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/app-icon.png"><link rel="manifest" href="/manifest.webmanifest"><link rel="preload" href="/assets/study.ttf" as="font" type="font/ttf" crossorigin>
+<title>LessonLeaf · Private beta</title>
+<style id="gateCSS">
+@font-face{font-family:DM;src:url("/assets/study.ttf") format("truetype");font-weight:100 1000;font-display:swap}
+*{box-sizing:border-box}
+body{min-height:100vh;min-height:100dvh;margin:0;padding:36px 18px;font:16px/1.5 DM,system-ui,sans-serif;background:radial-gradient(ellipse at 0 0,#cdf4e7,transparent 62%),radial-gradient(ellipse at 100% 50%,#d9e8ff,transparent 55%),#f3f8f8;color:#152f34;display:grid;place-content:center;-webkit-font-smoothing:antialiased}
+main{max-width:444px;text-align:center;background:#ffffffee;box-shadow:0 18px 70px #143f5321,inset 0 1px white;border:1px solid #fff;overflow:hidden;border-radius:32px}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:21px 22px;background:#d6f6eb url("/assets/landscape.webp") right 50%/cover no-repeat;height:178px}
+header span{padding:4px 9px;border:1px solid #fff8;border-radius:30px;background:#fff9;font-size:11px;font-weight:750;letter-spacing:.1em}
+header b{display:flex;align-items:center;gap:8px;font-size:21px;letter-spacing:-.04em;color:#103e35}
+header img{border-radius:10px}
+section{padding:31px 36px 26px}
+h1{font-size:29px;line-height:1.13;letter-spacing:-.04em;margin:0 0 12px;font-weight:745}
+p{color:#4e666c;font-size:15px;margin:0 auto 24px;max-width:330px}
+button,a{touch-action:manipulation;cursor:pointer}
+button{background:#0e6355;color:white;min-height:52px;border-radius:16px;font:650 16px DM,system-ui,sans-serif;display:flex;align-items:center;gap:13px;justify-content:center;width:100%;border:1px solid transparent;box-shadow:0 3px 8px #16483916;transition:transform .19s,background .19s}
+button:hover{background:#0c5347}button:active{transform:scale(.98)}button:disabled{opacity:.62;cursor:wait}
+#other,#google{background:white;color:#17333b;border-color:#c9dad9}#other{margin-top:10px}#other:hover,#google:hover{background:#f0f8f6}
+#status{font-size:14px;margin:12px 0 0;color:#9f4027}#status:empty{display:none}
+footer{margin-top:27px;padding-top:18px;border-top:1px solid #dce7e7;display:flex;justify-content:center;gap:20px;flex-wrap:wrap}
+a{font-size:14px;font-weight:650;text-decoration:none;color:#086c59}a:hover{text-decoration:underline}
+[hidden]{display:none!important}
+@media(max-width:450px){section{padding:26px 20px 21px}header{height:148px;padding:17px}h1{font-size:26px}body{padding:16px}footer{gap:12px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+.setup{max-width:480px;width:100%}.setup header{height:106px}.setup p{max-width:none;margin-bottom:14px}.setup ol{text-align:left;padding-left:23px;margin:20px 0}.setup li{padding-left:4px}.setup li::marker{font-weight:760;color:#086c59}.setup li a{font-size:16px}.setup li p{font-size:14px;margin-top:4px}.setup summary{font-size:14px;color:#086c59;cursor:pointer;margin-top:8px}.setup textarea{width:100%;font:12px/1.4 monospace;border:1px solid #c9dad9;background:#f6faf9;padding:9px;border-radius:10px}
+#copyRules,#switchUser{background:#e5f5ef;color:#0e6355;font-size:14px;min-height:42px}#switchUser{margin-top:6px;background:transparent;box-shadow:none}.setup footer{margin-top:8px}.setup #status{color:#844715}
+#ownerGuide{margin:16px 0;text-align:left;padding:13px 16px;border:1px solid #cfe4db;border-radius:16px;background:#f6fbf8}
+#ownerGuide>summary{font-weight:660;margin:0;font-size:15px}
+#ownerGuide ol{padding-left:19px;margin-bottom:0}
+#ruleChoice{width:100%;border-radius:12px;background:white;color:#183e36;border:1px solid #c2d7d0;padding:11px;margin:9px 0;font:inherit;font-size:15px}
+#ruleInfo{background:#e5f4ed;border-radius:10px;padding:11px;font-size:13px;margin:0 0 13px}
+#rules{height:160px;white-space:pre;overflow:auto;resize:vertical}
+#choices :focus-visible{outline:2px solid #11735e;outline-offset:2px}
+</style></head>
+<body><main id="gate">
+<header><b><img width="32" height="32" src="/app-icon.png" alt=""> LessonLeaf</b><span>GOOGLE BETA</span></header>
+<section><h1 id="welcome">Open your library</h1>
+<p id="intro">Sign in to sync your beta recordings and notes. Your original LessonLeaf library stays separate.</p>
+<div id="choices">
+<button disabled id="google"><svg width="21" height="21" aria-hidden="true" viewBox="0 0 24 24">
+<path fill="#4285f4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.56c2.08-1.92 3.28-4.74 3.28-8.09Z"/>
+<path fill="#34a853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.56-2.76c-.99.66-2.25 1.05-3.72 1.05-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23Z"/>
+<path fill="#fbbc05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88Z"/>
+<path fill="#ea4335" d="M12 5.37c1.62 0 3.06.56 4.2 1.64l3.15-3.15A10.57 10.57 0 0 0 12 1a11 11 0 0 0-9.82 6.06L5.84 9.9C6.71 7.3 9.14 5.37 12 5.37Z"/></svg>Continue with Google</button>
+</div>
+<div id="status" role="status"></div>
+<footer><a href="/downloads">Download apps</a><a href="?demo=1">Try a sample</a><a href="/recordings">Browse 894 recordings ↗</a></footer>
+</section></main>
+<script type="module" src="/login.js"></script></body></html>

@@ -1,0 +1,45 @@
+body[data-typeface=system]{font-family:system-ui,-apple-system,"Noto Sans Sinhala",sans-serif}
+body[data-typeface=serif] :is(h1,h2,h3,.focusLine strong,.brand,.barName,.mobileLesson b,.info b,.tile b){font-family:Georgia,"Noto Serif Sinhala",serif;letter-spacing:-.025em}
+body[data-typeface=mono]{font-family:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:95%;letter-spacing:-.02em}
+body[data-corners=square]{--control:6px}
+body[data-corners=round]{--control:100px}
+body[data-corners] :is(.primary,.minor,.studyAction,.hero .tag,.lessonHead button,.unitLine select,#side .switch,.lookPreview b,#looks button:not([data-color]),#looks select){border-radius:var(--control,14px)!important}
+body[data-corners=square] :is(.card,.tile,.spot,.hero,.mobileLesson,.lesson,.lookPreview){border-radius:10px!important}
+body[data-surface=plain]{background:var(--paper);--cast:none;--depth:none;--lift:none;--glass:var(--panel);--blur:var(--panel)}
+body[data-surface=plain] :is(.spot,.hero){background:#193b3b;background:color-mix(in srgb,var(--button),#14202d 58%);box-shadow:none}
+body[data-surface=plain] :is(.spot,.hero)::before,body[data-surface=plain] :is(.spot,.hero)::after{background:none}
+body[data-surface=plain] :is(.card,.tile,.lesson,.bar,.primary,#phoneTabs,.mobileLesson,.switch){box-shadow:none;background-image:none;backdrop-filter:none}
+body[data-motion=reduce] *,body[data-motion=reduce] *::before,body[data-motion=reduce] *::after{transition-duration:0s!important;animation-duration:.001ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
+body[data-motion=reduce] :is(button,a):active{transform:none!important}
+body[data-motion=reduce] .launch{animation:none}
+body #box.lookPanel{box-sizing:border-box;width:min(530px,calc(100vw - 24px));padding:22px;max-height:92vh;max-height:92dvh;overflow-y:auto;border-radius:26px;margin:auto;background:var(--panel);color:var(--ink);border:1px solid var(--rim)}
+#looks{display:grid;gap:16px;margin:16px 0 0;min-width:0}
+#looks button,#looks select{font:inherit;font-size:14px;min-height:42px;cursor:pointer}
+#looks :is(button,select):focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.lookPreview{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:22px;border-radius:19px;background:var(--soft);color:var(--ink)}
+.lookPreview small{color:var(--green);font-size:10px;font-weight:780;letter-spacing:.12em}
+.lookPreview h3{font-size:21px;margin:5px 0;letter-spacing:-.045em}
+.lookPreview span{color:var(--text);font-size:14px}
+.lookPreview b{display:flex;align-items:center;gap:6px;font-size:14px;padding:10px 14px;background:var(--button);color:white}
+.looksRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#looks .looksRow button,#resetLook{color:var(--text);border:1px solid var(--line);background:var(--field);padding:0 5px;justify-content:center;font-weight:600}
+#looks .looksRow [aria-pressed=true]{border-color:var(--green);color:var(--green);background:var(--soft)}
+.colorLine,.colorLine>div,.lookFoot{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.colorLine>div{flex-wrap:nowrap}
+#looks .colorLine button,.colorLine label{margin:0;display:grid;place-items:center;width:31px;height:31px;padding:0;border:0;background:var(--dot);min-height:0;border-radius:50%;color:white;cursor:pointer}
+.colorLine [aria-pressed=false] svg{visibility:hidden}
+.colorLine label{background:conic-gradient(#f8827f,#ffe584,#6bc89c,#6da2fe,#c796ff,#f8827f)}
+.colorLine input{margin:0;width:24px;height:24px;border-radius:50%;overflow:hidden;border:0;padding:0;cursor:pointer}
+.lookGrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+#looks .lookGrid label{display:block;color:var(--text);font-size:13px;font-weight:650;min-width:0;margin:0}
+#looks .lookGrid select{display:block;margin:5px 0 0;width:100%;padding:8px 12px;background:var(--field);color:var(--ink);border:1px solid var(--line)}
+#looks .lookFoot{position:sticky;bottom:-22px;background:var(--panel);padding:13px 0 18px;border-top:1px solid var(--line)}
+#looks .lookFoot button{padding:0 17px;font-weight:660}
+#lookError{color:var(--text)}#lookError:empty{display:none}
+@media(max-width:480px){body #box.lookPanel{padding:15px}.lookPreview{padding:15px}.lookPreview h3{font-size:18px}#looks .looksRow button{font-size:12px}#looks .colorLine button,.colorLine label{height:27px;width:27px}.colorLine>div{gap:7px}.lookGrid{gap:9px}#looks .lookFoot{bottom:-15px}#looks .lookFoot button{padding:0 12px}#looks select{font-size:16px}}
+@media(prefers-reduced-motion:reduce){#looks *{transition:none!important}}
+#box #looks .colorLine label{position:relative;overflow:hidden;flex:none}
+#box #looks .colorLine input[type=color]{position:absolute;inset:0;opacity:0;min-height:0;width:100%;height:100%;padding:0;margin:0}
+#box #looks .colorLine label:focus-within{outline:2px solid var(--green);outline-offset:2px}
+#box #looks .colorLine label:has(input)::before{content:"+";display:grid;place-content:center;background:var(--panel);color:var(--ink);border-radius:50%;width:70%;height:70%;font-size:16px;line-height:1}
+body.phone #studyStrip:has(button:nth-child(3):last-child){grid-template-columns:repeat(3,1fr)}

@@ -1,0 +1,6 @@
+{
+  "name": "lessonleaf-recovery-tests",
+  "private": true,
+  "scripts": {"test":"node player.test.mjs"},
+  "devDependencies": {"jsdom":"26.1.0"}
+}

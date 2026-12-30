@@ -1,0 +1,38 @@
+[
+  {
+    "version": "0.15.0",
+    "summary": "Improved phone player. Turn your phone sideways for a wider view, minimize from full screen or take a timestamped note. On iPhone, turn off Portrait Orientation Lock first."
+  },
+  {
+    "version": "0.13",
+    "summary": "Keep watching with the phone mini player, rotate a full-screen lesson or drag the timeline. Phones and computers get a new launch screen, glass controls and smoother lesson lists."
+  },
+  {
+    "version": "0.12",
+    "summary": "Resume faster with a new in-app player, 10-second jumps, playback speed and a larger view. Find recordings now searches your library, classes and saved Telegram topics together."
+  },
+  {
+    "version": "0.11",
+    "summary": "Open Class library to find Anuradha Perera’s Physics, Amila’s Chemistry and RD Maths. Search video titles and class days, check the YouTube URL and save a recording."
+  },
+  {
+    "version": "0.10",
+    "summary": "Switch syllabus and recording labels between English and සිංහල. Search lessons in either language while menus and notes stay as they are."
+  },
+  {
+    "version": "0.9",
+    "summary": "A fresh dashboard, clearer rankings and smoother transitions on phones and computers."
+  },
+  {
+    "version": "0.8",
+    "summary": "Find YouTube links in Telegram posts, review several recordings, jump to timestamps in notes and track your weekly goal."
+  },
+  {
+    "version": "0.7",
+    "summary": "Paste a YouTube link for lesson suggestions. Rankings now count watch time. Everyone can send ideas for daily review."
+  },
+  {
+    "version": "0.6",
+    "summary": "Focus sessions, opt-in rankings, chat and subjects for each stream."
+  }
+]

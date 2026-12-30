@@ -1,0 +1,34 @@
+/* Inline for the first paint, including the offline syllabus build. */
+#launch{
+ position:fixed;z-index:55;inset:0;overflow:hidden;isolation:isolate;
+ display:flex;align-items:center;justify-content:center;flex-direction:column;
+ font:16px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+ color:#f2fff9;background:radial-gradient(ellipse 65% 51% at 50% 85%,#53b3a8aa,transparent),
+ radial-gradient(ellipse at 16% 4%,#1f6e6e66,transparent 54%),
+ linear-gradient(164deg,#09192b 12%,#0d2b3f 50%,#194b58 80%,#091a2b);
+ padding:0 16px 8vh;box-sizing:border-box
+}
+#launch[hidden],#launch [hidden]{display:none!important}
+#launch .dawn{position:absolute;width:100%;height:38%;bottom:-1px;left:0;z-index:-1}
+#launch:before,#launch:after{content:"";position:absolute;z-index:-2;border:1px solid #bcfdf315;border-radius:50%;width:145vmin;height:145vmin;top:calc(83% - 72vmin)}
+#launch:after{top:calc(83% - 66vmin);height:133vmin;width:133vmin}
+#launch .dawnMark{width:clamp(82px,26vmin,116px);position:relative;filter:drop-shadow(0 12px 35px #28f4c43d)}
+#launch .dawnMark svg{display:block;width:100%;height:auto}
+#launch b{font-size:clamp(32px,9vmin,44px);font-weight:680;letter-spacing:-.055em;margin:17px 0 0}
+#launch b span,#launch a{color:#a0f3d6}
+#launch .dawnLine{width:108px;height:3px;background:#c3fff325;margin:24px 0 13px;border-radius:8px;overflow:hidden}
+#launch .dawnLine:after{content:"";background:#a1f7da;display:block;width:46%;height:100%;margin:auto;border-radius:8px}
+#launch #loadingText{color:#d6ebf0;font-size:14px;letter-spacing:.005em;text-shadow:0 1px 6px #0d283e}
+#launchRetry{color:white;background:#07273998;border:1px solid #cbfff557;min-height:44px;font:inherit;border-radius:25px;padding:8px 23px;margin-top:15px;cursor:pointer}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes dawnGlide{from{transform:translateX(-78%)}to{transform:translateX(78%)}}
+ @keyframes dawnLight{from{opacity:.74;transform:translateY(4px) scale(.95)}to{opacity:1;transform:none}}
+ #launch .dawnLine:after{animation:dawnGlide 1s ease-in-out alternate infinite}
+ #launch .dawnMark{animation:dawnLight .4s cubic-bezier(.2,.9,.3,1)}
+}
+@media(max-height:450px){
+ #launch{padding-bottom:1vh}
+ #launch .dawnMark{width:65px}
+ #launch b{font-size:26px;margin-top:6px}
+ #launch .dawnLine{margin:14px 0 9px}
+}

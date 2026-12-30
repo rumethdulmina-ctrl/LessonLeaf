@@ -1,0 +1,6 @@
+{"indexes":[],"fieldOverrides":[
+ {"collectionGroup":"betaLibrary","fieldPath":"note","indexes":[]},
+ {"collectionGroup":"betaState","fieldPath":"history","indexes":[]},
+ {"collectionGroup":"betaState","fieldPath":"totals","indexes":[]},
+ {"collectionGroup":"betaState","fieldPath":"privateDays","indexes":[]}
+]}

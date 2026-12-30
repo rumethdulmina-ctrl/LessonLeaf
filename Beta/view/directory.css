@@ -1,0 +1,112 @@
+@font-face{font-family:LeafDM;src:url('/assets/study.ttf') format('truetype');font-weight:100 1000;font-display:swap}
+.publicDirectory{margin:0;--green:#116c51;--ink:#172f2a;--text:#536b65;--line:#dae7e0;--hover:#eff4f1;--panel:white;--soft:#def4e8;--button:#12684f;--field:#f9fbfa;background:#f3f7f4;color:var(--ink);font:15px LeafDM,"Sinhala Sangam MN","Noto Sans Sinhala",system-ui,sans-serif}
+.publicDirectory *{box-sizing:border-box}
+.publicDirectory :is(input,button,select){font:inherit;color:inherit;border:none;background:none}
+.publicDirectory :is(button,select,summary){cursor:pointer}
+.publicDirectory a{color:inherit;text-decoration:none}
+.libraryNav{background:#103e35;color:white}
+.libraryNav>div,.publicDirectory main#finder{width:min(960px,92vw);margin:0 auto}
+.libraryNav>div,.libraryBrand,.libraryHead,.classSummary,.classChips,.classGroup summary,.classCount,.classMeta,.classEntry{display:flex;align-items:center;gap:10px}
+.libraryNav>div{min-height:72px;font-weight:580;font-size:14px;gap:24px}
+.libraryNav .libraryBrand{font-size:22px;letter-spacing:-.9px;font-weight:750;margin-right:auto}
+.libraryBrand img{border-radius:10px}
+.libraryNav #openLibrary{background:#c9f4d5;color:#104233;padding:11px 16px;border-radius:12px}
+.publicIntro{margin:40px 0 23px}
+.publicKicker{font-size:12px;letter-spacing:1.9px;font-weight:760;color:var(--green)}
+.publicIntro h1{font-size:clamp(32px,6vw,46px);letter-spacing:-.05em;margin:6px 0 10px;line-height:1.15}
+.publicIntro p,.classNote{color:var(--text);font-size:15px;line-height:1.55;max-width:600px;margin:0}
+.publicDirectory #sourceArea{padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:22px;margin-bottom:50px;box-shadow:0 5px 24px #112c2107}
+.libraryHead{flex-wrap:wrap;justify-content:space-between;margin:10px 0 13px}
+.libraryHead strong{font-weight:710;letter-spacing:-.03em;font-size:20px}
+.libraryHead .studyLang{margin:0;gap:6px}
+.publicDirectory .libraryHead{margin:0 0 18px}
+.publicDirectory .studyLang{margin-left:auto}
+.classFilters{display:grid;gap:9px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#finder .classFilters :is(select,input){min-width:0;width:100%;padding:10px 11px;min-height:47px;line-height:1.5;border:1px solid var(--line);background-color:var(--field);color:var(--ink);font-size:16px;margin:0;border-radius:12px;font-weight:500}
+#finder .classFilters input{grid-column:1/-1}
+.classFilters input::placeholder{color:var(--text);opacity:.85}
+.classFilters :focus-visible,.classGroup :focus-visible,.classChips button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.classChips{gap:6px;flex-wrap:wrap;margin-top:10px}
+#finder .classChips button,.classSummary button{min-height:34px;font-size:13px;font-weight:650;padding:6px 11px;border-radius:14px;color:var(--green);background:var(--soft);justify-content:center}
+#finder .classChips #resetClasses{background:transparent;color:var(--text)}
+#finder .classSummary{justify-content:space-between;margin:16px 0 10px;color:var(--text);font-size:14px;font-weight:570;flex-wrap:wrap}
+#finder .classSummary button{background:none;color:var(--green);padding-inline:0}
+#classResults{display:grid;gap:9px;grid-template-columns:minmax(0,1fr)}
+#finder .classGroup{--sign:#8363db;border:1px solid var(--line);border-radius:15px;margin:0;padding:0;background:var(--panel);overflow:hidden}
+#finder .subj0{--sign:#2bae86}
+#finder .subj2{--sign:#dc872c}
+#finder .subj3{--sign:#388dd8}
+#finder .classGroup summary{padding:14px;list-style:none;cursor:pointer;user-select:none;font-size:16px;justify-content:space-between;line-height:1.5}
+.classGroup summary::-webkit-details-marker{display:none}
+.classGroup summary>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.classGroup summary:before{content:"";background:var(--sign);width:4px;border-radius:6px;align-self:stretch;flex:none}
+.classGroup summary small,.classInfo small{display:block;font-size:13px;color:var(--text);font-weight:530;line-height:1.57}
+.classGroup summary b{display:block;font-size:17px;line-height:1.47;letter-spacing:-.025em;font-weight:700}
+.classGroup summary b span{color:var(--text);font-size:14px;letter-spacing:0;font-weight:500;display:inline-block;margin-left:6px}
+.classCount{color:var(--green);background:var(--soft);flex:none;font-size:14px;gap:5px;padding:6px 10px;border-radius:14px;font-weight:700}
+.classGroup[open] .classCount svg{transform:rotate(180deg)}
+.classGroup[open] summary{background:var(--hover)}
+.classEntry{border-top:1px solid var(--line);padding:15px 14px;gap:14px}
+.classInfo{flex:1;overflow-wrap:anywhere;min-width:0;line-height:1.48}
+.classInfo b{font-weight:640;display:block;font-size:16px;line-height:1.55}
+.classMeta{font-size:13px;color:var(--text);gap:6px;flex-wrap:wrap;font-weight:525;margin-bottom:4px}
+.classMeta span{background:var(--hover);border-radius:7px;padding:2px 7px;color:var(--green);font-weight:650}
+#finder .classUrl{color:var(--green);font-size:14px;font-weight:570;text-decoration:underline;text-underline-offset:3px;display:inline-block;overflow-wrap:anywhere;padding:4px 0;line-height:1.55}
+#finder .classAdd{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 13px;border-radius:11px;font-size:14px;font-weight:660;color:white;background:var(--button);border:none}
+#finder .inLibrary .classAdd{background:var(--soft);color:var(--green)}
+#finder .classNote{font-size:13px;max-width:none;margin:16px 0 0}
+.classEmpty{padding:20px;text-align:center;line-height:1.5}
+@media(min-width:870px){
+ .publicDirectory .classFilters{grid-template-columns:2fr 1fr 1fr}
+ .publicDirectory #finder .classFilters input{grid-column:auto}
+ .publicDirectory #sourceArea{position:relative}
+ .publicDirectory .libraryHead{position:absolute;right:0;top:-86px}
+ .publicIntro p{max-width:56%}
+ .publicDirectory .studyLang{background:#e6eee8}
+ dialog#finder.planDialog{width:min(750px,95vw)}
+}
+@media(max-width:590px){
+ .libraryNav>div{gap:12px;min-height:62px}
+ .libraryNav a[href="/downloads"]{display:none}
+ .libraryNav .libraryBrand{font-size:19px}
+ .publicIntro{margin:25px 0 17px}
+ .publicDirectory #sourceArea{padding:14px 11px;border-radius:18px}
+ .libraryHead strong{display:none}
+ .libraryHead .studyLang{width:100%}
+ #finder .classChips button{padding-inline:9px;min-height:38px}
+ .classGroup summary b span{margin-left:0;display:block}
+ #finder .classGroup summary{padding:11px;gap:8px}
+ .classEntry{flex-wrap:wrap;padding:13px;gap:6px}
+ .classInfo{flex:1 1 100%}
+ #finder .classAdd{width:100%;min-height:44px}
+ #finder .classFilters select{padding-inline:7px}
+ .classMeta{line-height:1.55}
+}
+@media(prefers-reduced-motion:no-preference){
+ .classGroup[open] .classItems{animation:classShow .16s ease-out}
+ @keyframes classShow{from{transform:translateY(-3px);opacity:.2}to{transform:none;opacity:1}}
+ .classGroup summary,.classAdd{transition:background .14s ease}
+}
+@media(hover:hover){
+ .classGroup summary:hover{background:var(--hover)}
+ #finder .classAdd:hover{filter:brightness(1.12)}
+}
+@media(prefers-color-scheme:dark){
+ .publicDirectory{--ink:#f2faf5;--text:#b5c8bf;--line:#354b44;--panel:#192c27;--hover:#233934;--soft:#22483c;--field:#13231f;--green:#97edc0;background:#101c19;color-scheme:dark}
+ .publicDirectory .studyLang{background:var(--hover)}
+}
+#finder .finderTools{gap:8px 18px;margin:8px 0 14px}
+#finderNav:not(:empty){margin:10px 0}
+#finder .finderTools .sourceInfo{gap:16px;margin:0;justify-content:start}
+#finder .finderTools button{font-size:14px;min-height:38px}
+#finder .finderTools .sourceInfo button{color:var(--green);display:inline-flex;gap:6px;align-items:center}
+#finder #searchSources .discoverLine{margin:0 0 9px}
+#finder #discoverTerm{margin:0;width:100%;min-height:47px}
+#privateMatches:not(:empty){border-block:1px solid var(--line);margin:12px 0}
+#privateMatches summary{font-size:15px;cursor:pointer;color:var(--green);font-weight:650;padding:12px 0;line-height:1.6}
+#privateMatches summary span{font-size:13px;font-weight:550;color:var(--text);margin-left:7px}
+@media(max-width:530px){
+ #finder .finderTools .studyLang{width:100%}
+ #finder .classChips{gap:3px}
+ #finder .classChips button{padding-inline:7px}
+}

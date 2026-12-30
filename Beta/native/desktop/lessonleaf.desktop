@@ -1,0 +1,31 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=LessonLeaf Beta
+Comment=Resume lessons and keep recording notes
+Exec=lessonleaf-beta
+Icon=lessonleaf-beta
+Terminal=false
+Categories=Education;
+Keywords=Study;Recording;Syllabus;Revision;
+Actions=Resume;Add;Find;Focus;Syllabus;
+
+[Desktop Action Syllabus]
+Name=Browse offline syllabus
+Exec=lessonleaf-beta --syllabus
+
+[Desktop Action Resume]
+Name=Resume lesson
+Exec=lessonleaf-beta --resume
+
+[Desktop Action Add]
+Name=Add recording
+Exec=lessonleaf-beta --add
+
+[Desktop Action Focus]
+Name=Focus timer
+Exec=lessonleaf-beta --focus
+
+[Desktop Action Find]
+Name=Find recordings
+Exec=lessonleaf-beta --find

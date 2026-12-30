@@ -1,0 +1,15 @@
+<resources>
+    <string name="app">LessonLeaf Beta</string>
+    <string name="offline">Syllabus</string>
+    <style name="Leaf" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">#F3F7F5</item>
+        <item name="android:statusBarColor">#F3F7F5</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">#133D33</item>
+        <item name="android:colorAccent">#11644E</item>
+    </style>
+    <string name="resume">Resume lesson</string>
+    <string name="add">Add recording</string>
+    <string name="focus">Focus timer</string>
+</resources>

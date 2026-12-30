@@ -1,0 +1,6 @@
+CREATE TABLE study_plan (
+ owner TEXT PRIMARY KEY,
+ rev INTEGER NOT NULL,
+ sources TEXT NOT NULL DEFAULT '[]',
+ goal INTEGER NOT NULL DEFAULT 0
+);

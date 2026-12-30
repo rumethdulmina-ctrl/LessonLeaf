@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>LessonLeaf · Offline syllabus</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f7f5;color:#133d33;font:16px/1.45 system-ui,sans-serif}
+header,main{max-width:920px;padding:20px clamp(16px,4vw,32px);margin:auto}
+header,header div,.chips,.top,a.topic{display:flex;align-items:center;gap:10px}
+header,.top,a.topic{justify-content:space-between}
+header div{font-size:21px;letter-spacing:-1px;font-weight:750}
+header img{border-radius:11px;width:35px;height:35px}
+main{padding-top:0}
+.hero{background:radial-gradient(ellipse 55% 78% at 102% 132%,#94d09d 99%,transparent 100%),radial-gradient(ellipse 70% 100% at 75% 160%,#47936d 99%,transparent 100%),radial-gradient(ellipse 60% 100% at 100% 118%,#2c775c 99%,transparent 100%),#113f35;padding:22px 24px;color:white;border-radius:22px;margin:4px 0 18px}
+h1{font-size:clamp(25px,5vw,39px);letter-spacing:-.05em;margin:3px 0 10px;line-height:1.12}
+.hero div{font-size:14px;color:#c6f1cd;font-weight:600}
+.hero p{font-size:15px;margin:0;max-width:66%}
+input,button,header a{font:inherit;border:1px solid #d9e5de;border-radius:13px;background:white;color:inherit;padding:11px 14px}
+input{width:100%;padding:14px 16px}
+a{text-decoration:none;color:#115d48}header a,button[aria-pressed=true]{background:#12654d;color:white;border-color:#12654d}
+button,header a{font-size:14px;font-weight:630;cursor:pointer}
+a:focus-visible,input:focus-visible,summary:focus-visible,button:focus-visible{outline:3px solid #279ec8}
+.chips{padding:12px 0 3px;overflow-x:auto;gap:8px;white-space:nowrap}
+button{padding:9px 15px;border-radius:24px}
+#count{color:#516a62;margin:12px 0 0;font-size:14px}
+h2{font-weight:680;font-size:20px;letter-spacing:-.035em;margin:23px 0 8px;display:flex;align-items:center;gap:10px}
+h2:before{content:'';height:17px;width:5px;background:var(--color);border-radius:6px}
+details{background:#fff;margin-bottom:8px;overflow:hidden;border:1px solid #dfebe4;border-radius:13px}
+summary{list-style:none;cursor:pointer;padding:15px 17px;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'+';float:right;color:#21654d}details[open] summary:after{content:'−'}
+summary:focus-visible{outline-offset:-3px}
+a.topic{padding:12px 17px;border-top:1px solid #e4ece7;color:#254b40}
+a.topic span{color:#14654b;background:#e4f4ea;padding:6px 10px;border-radius:11px;font-size:14px;font-weight:630;white-space:nowrap}
+a.topic:hover,summary:hover{background:#f2faf5}
+@media(max-width:440px){header a{padding:10px 11px}header div{font-size:19px;gap:7px}.hero{padding:20px}.hero p{max-width:82%}a.topic{padding:12px}.chips{flex-wrap:wrap}}
+</style></head>
+<body>
+<header><div><img alt="" src="data:image/png;base64,%%icon%%">LessonLeaf</div><a href="%%origin%%/%%client%%">Open library</a></header>
+<main>
+<section class="hero"><div>Sri Lanka GCE A/L · English</div><h1>Offline syllabus</h1>
+<p>Browse every unit offline. Choose a lesson to add a recording when you’re online.</p></section>
+<input type="search" id="q" aria-label="Search units and lessons" placeholder="Search units and lessons…" autocomplete="off">
+<div class="chips" id="subjects" role="group" aria-label="Filter by subject"></div>
+<div id="count" role="status"></div><div id="results"></div>
+</main>
+<script>
+const units=%%data%%
+const labels=['Chemistry','Physics','Pure Maths','Applied Maths']
+const colors=['#138265','#8769d3','#d18a2c','#3689c3']
+let selected=-1
+const search=document.getElementById('q'), results=document.getElementById('results')
+function element(parent, tag, label){
+ const n=document.createElement(tag)
+ if(label)n.textContent=label
+ parent.appendChild(n)
+ return n
+}
+const filters=['All',...labels].map((name,i)=>{
+ const b=element(document.getElementById('subjects'),'button',name)
+ b.onclick=()=>{selected=i-1;refresh()}
+ return b
+})
+function refresh(){
+ const query=search.value.trim().toLowerCase()
+ filters.forEach((b,i)=>b.setAttribute('aria-pressed',selected===i-1))
+ results.textContent=''
+ let total=0,groups=0
+ units.forEach((subject,s)=>{
+  if(selected!==-1&&selected!==s)return
+  let heading
+  subject.forEach(([unit,...lessons],u)=>{
+   let rows
+   const title='Unit '+String(u+1).padStart(2,'0')+' · '+unit
+   lessons.forEach((lesson,l)=>{
+    if(![labels[s],title,lesson].join(' ').toLowerCase().includes(query))return
+    if(!heading){
+     heading=element(results,'h2',s<2?labels[s]:'Combined Maths · '+labels[s])
+     heading.style.setProperty('--color',colors[s])
+    }
+    if(!rows){
+     rows=element(results,'details')
+     rows.open=!!query
+     element(rows,'summary',title)
+     groups++
+    }
+    const a=element(rows,'a',lesson)
+    a.className='topic'
+    a.href='%%origin%%/%%client%%?topic='+[s,u,l].join('-')
+    a.setAttribute('aria-label','Add recording for '+lesson)
+    element(a,'span','+ Add')
+    total++
+   })
+  })
+ })
+ document.getElementById('count').textContent=total?groups+' unit'+(groups===1?'':'s')+' · '+total+' lesson'+(total===1?'':'s'):'No matching lessons. Try a shorter search or select All.'
+}
+search.addEventListener('input',refresh)
+refresh()
+</script>
+</body></html>
