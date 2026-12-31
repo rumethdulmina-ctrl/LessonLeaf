@@ -26,7 +26,7 @@ export function createApi({db:adminDb,auth,emails,personalStore,projectId,youtub
      const connected=await db.ready(true)
      if(!connected||url.searchParams.get('setup')==='1'){
       return reply({scope:key,personal:!db.community,community:db.community,connected,
-       setup:true,projectId,rules:privateRules(who.uid,key),communityRules})
+       setup:true,issue:connected?null:db.issue,projectId,rules:privateRules(who.uid,key),communityRules})
      }
     }
     return reply({scope:key,clientId,personal:!!db.personal&&!db.community,community:!!db.community})

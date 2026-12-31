@@ -1,5 +1,9 @@
 [
   {
+    "version": "0.20.1",
+    "summary": "Android 0.6.0 opens Home without browser controls on supported browsers. Long-press for Resume, Add, Focus or Syllabus. Install LessonLeaf Mobile alongside your old app."
+  },
+  {
     "version": "0.20.0",
     "summary": "Move between Focus, Rankings, YouTube and Chat inside Home. Install iPhone 0.8.1 with Sideloadly for saved subjects, weekly progress and your last synced daily rank at startup."
   },

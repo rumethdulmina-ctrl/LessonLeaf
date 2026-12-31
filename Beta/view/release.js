@@ -84,6 +84,7 @@ function showUpdates(){
  <p>LessonLeaf checks for updates when you open the app and while your dashboard is active.</p>
  ${access?'<button id="optAlerts" class="minor">'+(enabled?'Turn off notifications':'Enable update notifications')+'</button>':''}
  <p id="noticeInfo">${access?'Browser notifications work while the dashboard is open.':'Reopen this app to see update notices.'}</p>
+ ${/Android/i.test(navigator.userAgent)?'<a href="/downloads#Android" target="_blank" rel="noopener">Download Android Beta 0.15.0</a>':''}
  <a href="/recordings" target="_blank" rel="noopener">Class library</a>`
  if(access)$('optAlerts').onclick=async()=>{
   try{

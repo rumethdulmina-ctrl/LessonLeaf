@@ -1,24 +1,45 @@
 const status=document.getElementById('status')
-const show=message=>{status.textContent=message}
+const show=(message,pending=false)=>{
+ status.toggleAttribute('data-pending',pending)
+ status.textContent=message
+}
+async function load(url,options={}){
+ const controller=new AbortController()
+ const timeout=setTimeout(()=>controller.abort(),18000)
+ try{
+  const response=await fetch(url,{...options,cache:'no-store',redirect:'error',signal:controller.signal})
+  const text=await response.text()
+  return {response,text}
+ }catch{throw Error('The connection was interrupted. Check your signal and retry.')}
+ finally{clearTimeout(timeout)}
+}
 async function start(token,logout,account){
  const isSample=new URLSearchParams(location.search).has('demo')
  const auth=async force=>({Authorization:'Bearer '+await token(force)})
  let session={scope:'sample'}
  if(!isSample){
   const settings=new URLSearchParams(location.search).get('setup')==='1'
-  const response=await fetch(settings?'/api/session?setup=1':'/api/session',{headers:await auth(false),cache:'no-store',redirect:'error'})
+  const url=settings?'/api/session?setup=1':'/api/session'
+  show('Checking your private library…',true)
+  let {response,text}=await load(url,{headers:await auth(false)})
+  if(response.status===401){
+   show('Refreshing your Google sign-in…',true)
+   ;({response,text}=await load(url,{headers:await auth(true)}))
+  }
   if(!response.headers.get('content-type')?.includes('application/json')){
    throw Error('Could not reach the private library (HTTP '+response.status+'). Reload the app and try again.')
   }
-  session=await response.json()
+  try{session=JSON.parse(text)}catch{throw Error('The library response was interrupted. Please retry.')}
+  if(response.status===401)throw Error('Google sign-in expired. Choose your account again.')
   if(!response.ok)throw Error(session.message||'Could not open the beta.')
   if(!/^[a-f0-9]{64}$/.test(session.scope))throw Error('Invalid test session.')
+  show('')
   if(session.setup)return setupLibrary(session,logout)
-  sessionStorage.removeItem('betaCheck')
+  try{sessionStorage.removeItem('betaCheck')}catch{}
  }
  const layout=location.pathname.startsWith('/phone')||['/','/app','/app/'].includes(location.pathname)&&matchMedia('(max-width:760px), (max-height:500px) and (pointer:coarse)').matches?'phone':'desktop'
- const html=await fetch('/assets/'+layout+'.html',{cache:'no-store'})
- if(!html.ok)throw Error('The dashboard could not load. Please retry.')
+ const {response:html,text:markup}=await load('/assets/'+layout+'.html')
+ if(!html.ok||!markup.includes('<style>'))throw Error('The dashboard could not load. Please retry.')
  async function authorized(url,options={}){
   if(isSample)throw Error('Open your test account to save changes.')
   const dest=new URL(url,location.origin)
@@ -37,7 +58,7 @@ async function start(token,logout,account){
  for(const [name,content] of [['leaf-google',session.clientId||''],['leaf-library',session.scope]]){
   const meta=document.createElement('meta');meta.name=name;meta.content=content;document.head.append(meta)
  }
- document.body.innerHTML=await html.text()
+ document.body.innerHTML=markup
  document.getElementById('gateCSS').remove()
  const script=document.createElement('script')
  script.src='/assets/'+layout+'.js'
@@ -56,7 +77,12 @@ function setupLibrary(session,logout){
  by('welcome').textContent='Signed in with Google'
  by('intro').textContent=session.connected?
   'Your library is connected. '+(session.community?'Chat and optional rankings are enabled.':'Single-account access is enabled.') :
-  'Storage isn’t ready for this account. You can still try the sample library or sign in with another account.'
+  ({
+   service:'Google sign-in worked. Firebase denied access to the Firestore service. The project owner should check that Firestore is enabled for this project.',
+   database:'Google sign-in worked. The default Firestore database could not be found. The project owner needs to check the database.',
+   account:'Google sign-in worked. Firestore hasn’t granted this account access. Try a different Google account or contact the project owner.',
+   privacy:'Google sign-in worked. The app paused sync because it couldn’t confirm your library is private. The project owner should check the Firestore rules.'
+  }[session.issue]||'Google sign-in worked. Your library is unavailable. Try again or choose another account.')
  const url='https://console.firebase.google.com/project/'+session.projectId+'/firestore'
  const showGuide=new URLSearchParams(location.search).get('setup')==='1'
  by('choices').innerHTML=`<details id="ownerGuide" ${showGuide?'open':''}><summary>Firebase project owner setup</summary><ol>
@@ -95,15 +121,19 @@ function setupLibrary(session,logout){
    show('Copy the selected rules and paste them into the Firebase Rules tab.')
   }
  }
- by('switchUser').onclick=async()=>{await logout();location.reload()}
+ by('switchUser').onclick=async()=>{
+  try{await logout();location.reload()}catch{show('Could not switch accounts. Please try again.')}
+ }
  by('check').onclick=()=>{
-  if(!session.connected)sessionStorage.setItem('betaCheck',session.scope)
+  if(!session.connected)try{sessionStorage.setItem('betaCheck',session.scope)}catch{}
   const url=new URL(location.href)
   url.searchParams.delete('setup')
   location.replace(url.href)
  }
- if(sessionStorage.getItem('betaCheck')===session.scope){
-  sessionStorage.removeItem('betaCheck')
-  show('Waiting for private access. Check the Google account and published rules, then try again in a minute.')
+ let checked=false
+ try{checked=sessionStorage.getItem('betaCheck')===session.scope}catch{}
+ if(checked){
+  try{sessionStorage.removeItem('betaCheck')}catch{}
+  show('Still waiting for private access. Please retry in a minute.')
  }
 }

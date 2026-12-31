@@ -6,7 +6,10 @@ const stockStatus=['All','In progress','Unwatched','Completed']
 let screenIndex=0,phoneStatus='All',courseMode=false,query='',connection='Connecting…',mobileReady=false
 let phoneGroups=[],phoneGroupItems=[],phoneTopics=[],expandedUnits=new Set()
 const bridge=window.webkit?.messageHandlers?.leafTabs
+const androidPhone=/Android/i.test(navigator.userAgent)
+const androidInstalled=androidPhone&&(/^(android-app:\/\/app\.lessonleaf\.study\.mobile)(\/|$)/.test(document.referrer)||matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches)
 function phoneBuild(){
+ if(androidPhone)return androidInstalled?'Android app':'Android browser'
  const handlers=window.webkit?.messageHandlers
  return handlers?.leafDashboard?'iPhone 0.8.1':handlers?.leafInstant?'iPhone 0.8.0':handlers?.leafEdge?'iPhone 0.7.0':handlers?.leafDevice?'iPhone 0.6.0':bridge?'iPhone 0.5.x':'Mobile web'
 }
@@ -79,7 +82,7 @@ function phoneSettings(){
  ${ready?`${themeButton()}${appearanceButton()}${offlineControl()}<button onclick="box.close();coach()">${icon('sparkles')} Ask LessonLeaf ${icon('chevron-right',17)}</button>
  <button onclick="closeBox();pull()">${icon('refresh-cw')} Sync now</button>`:''}
  <button onclick="closeBox();goCourse(-1,true)">${icon('book-open-check')} ${count} A/L lesson topics</button>
- ${!offlinePhone?`<a href="/downloads#iphone" target="_blank" rel="noopener">${icon('download')} App updates</a>`:''}
+ ${!offlinePhone?`<a href="/downloads#${androidPhone?'android':'iphone'}" target="_blank" rel="noopener">${icon('download')} App updates</a>`:''}
  ${bridge?`<button onclick="notifyPhone('safari')">${icon('compass')} Open in Safari</button>`:''}
  ${!demo&&!offlinePhone?`<a target="_top" href="/signout-with-chatgpt?return_to=${bridge?'/phone/app':'/phone'}">${icon('log-out')} Sign out</a>`:''}
  </div><p class=packInfo>${bridge?'Your iPhone includes all four subject outlines, the illustrations, icons and fonts. ':''}Sign in online to sync your private recordings and notes. YouTube requires an internet connection.</p>`
@@ -240,19 +243,31 @@ function phoneExpand(){
  const all=phoneGroups.every(k=>opened.has(k))
  phoneGroups.forEach(k=>all?opened.delete(k):opened.add(k));phoneResults()
 }
+const upgradeKey=androidPhone?'leaf-skip-apk':'leaf-skip-ipa',upgradeBuild=androidPhone?'0.6.0':'0.8.1'
 let skipUpgrade=false
-try{skipUpgrade=localStorage.getItem('leaf-skip-ipa')==='0.8.1'}catch{}
+try{skipUpgrade=localStorage.getItem(upgradeKey)===upgradeBuild}catch{}
 function dismissUpgrade(){
  skipUpgrade=true
  $('nativeUpgrade').hidden=true
- try{localStorage.setItem('leaf-skip-ipa','0.8.1')}catch{}
+ try{localStorage.setItem(upgradeKey,upgradeBuild)}catch{}
 }
 function phoneRender(){
  if(!mobileReady)return
  const root=$('leafPhone05')
  root.hidden=false;revealLibrary()
  phoneBar()
- if($('nativeUpgrade'))$('nativeUpgrade').hidden=skipUpgrade||demo||offlinePhone||!(bridge||deviceStore.backed())||!!window.webkit?.messageHandlers?.leafDashboard
+ if(androidPhone&&$('nativeUpgrade')){
+  const bar=$('nativeUpgrade')
+  if(!bar.dataset.android){
+   bar.dataset.android='1'
+   bar.querySelector('b').textContent='Android update available · 0.6.0'
+   bar.querySelector('small').textContent='Install LessonLeaf Mobile alongside this app for quick actions and full-screen Home.'
+   bar.querySelector('a').href='/downloads#android'
+   bar.querySelector('a').textContent='Get APK ↗'
+   bar.querySelector('button').setAttribute('aria-label','Dismiss Android update')
+  }
+  bar.hidden=skipUpgrade||demo||offlinePhone||androidInstalled
+ }else if($('nativeUpgrade'))$('nativeUpgrade').hidden=skipUpgrade||demo||offlinePhone||!(bridge||deviceStore.backed())||!!window.webkit?.messageHandlers?.leafDashboard
  $('phonePage').innerHTML=(demo?'<div class=previewNote>Sample library · Changes reset. <a href="/phone">My library</a></div>':'')+(screenIndex===0?phoneHome():phoneLibrary())
  if(screenIndex!==0){
   $('find').oninput=e=>{query=e.target.value;prepared=false;phoneResults()}
@@ -292,4 +307,5 @@ async function phoneBoot(){
  mobileReady=true
  if(ready||!deviceStarted)phoneRender()
  releasePrompt()
+ launchShortcut()
 }

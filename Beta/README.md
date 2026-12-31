@@ -1,6 +1,6 @@
 # LessonLeaf Beta
 
-Dashboard 0.17.0 and launchers 0.14.0
+Dashboard 0.17.1 · Android 0.15.0 · Other launchers 0.14.0
 
 [Public downloads](https://lessonleaf-google-beta.netlify.app/downloads) · [Demo](https://lessonleaf-google-beta.netlify.app/app?demo=1) · [Class library](https://lessonleaf-google-beta.netlify.app/recordings) · [Private library](https://lessonleaf-google-beta.netlify.app/app)
 

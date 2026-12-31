@@ -8,6 +8,8 @@ import {dashboardVersion} from '../server/model.mjs'
 if(version!==dashboardVersion)throw Error('Client and server releases differ')
 const view=f=>readFileSync('view/'+f,'utf8')
 const put=(file,data)=>writeFileSync('dist/'+file,data)
+mkdirSync('dist/.well-known',{recursive:true})
+copyFileSync('native/android/assetlinks.json','dist/.well-known/assetlinks.json')
 mkdirSync('dist/assets',{recursive:true})
 mkdirSync('dist/release',{recursive:true})
 const licence='\n<!-- '+view('font-license.txt')+'\n'+view('lucide-license.txt')+' -->'
@@ -46,6 +48,7 @@ put('release/'+version+'.js',js('study'))
 const {reader,worker}=offlineAssets(true)
 put('library-offline.html',reader)
 put('lessonleaf-sw.js',worker)
+put('release/0.17.0.js',js('study'))
 put('release/0.16.0.js',js('study'))
 put('release/0.15.2.js',js('study'))
 put('release/0.15.1.js',js('study'))
@@ -70,7 +73,7 @@ console.log('Built '+version+' for desktop and phone, with '+ids.size+' public v
 
 // Only public installer files listed in the verified manifest are copied.
 const {createHash}=await import('node:crypto')
-const {existsSync}=await import('node:fs')
+const {existsSync,unlinkSync}=await import('node:fs')
 if(existsSync('downloads/files/SHA256SUMS.txt')){
  const sums=readFileSync('downloads/files/SHA256SUMS.txt','utf8')
  const page=readFileSync('ui/downloads.html','utf8').replace(/%%([\w-]+)%%/g,(_,k)=>{
@@ -80,9 +83,11 @@ if(existsSync('downloads/files/SHA256SUMS.txt')){
  const entries=sums.trim().split('\n')
  if(entries.length!==8)throw Error('Missing installer')
  mkdirSync('dist/files',{recursive:true})
+ const previous='dist/files/LessonLeafBeta-0.14.0-Android.apk'
+ if(existsSync(previous))unlinkSync(previous)
  for(const entry of entries){
   const [sum,file]=entry.split('  ')
-  if(!/^LessonLeafBeta-0\.14\.0-(?:Android\.apk|iPhone\.ipa|Windows-Setup\.exe|Linux-all\.deb|Linux\.tar\.gz|Mac\.(?:dmg|zip)|Focus\.zip)$/.test(file)||!page.includes('/files/'+file))throw Error('Unexpected package')
+  if((file!=='LessonLeafBeta-0.15.0-Android.apk'&&!/^LessonLeafBeta-0\.14\.0-(?:iPhone\.ipa|Windows-Setup\.exe|Linux-all\.deb|Linux\.tar\.gz|Mac\.(?:dmg|zip)|Focus\.zip)$/.test(file))||!page.includes('/files/'+file))throw Error('Unexpected package')
   const blob=readFileSync('downloads/files/'+file)
   if(createHash('sha256').update(blob).digest('hex')!==sum)throw Error('Package mismatch')
   put('files/'+file,blob)
@@ -93,7 +98,7 @@ if(existsSync('downloads/files/SHA256SUMS.txt')){
  if(process.env.NETLIFY==='true'||process.env.LEAF_PUBLIC_BUILD==='1'){
   copyFileSync('dist/index.html','dist/app.html')
   put('index.html',page+licence)
-  put('_redirects',['/app','/desktop','/phone','/phone/app'].map(p=>p+' /app.html 200').join('\n')+'\n/downloads /downloads.html 200\n')
+  put('_redirects',['/app','/desktop','/phone','/phone/app'].map(p=>p+' /app.html 200').join('\n')+'\n/downloads /downloads.html 200\n/files/LessonLeafBeta-0.14.0-Android.apk /files/LessonLeafBeta-0.15.0-Android.apk 302\n')
  }
  const mime={apk:'application/vnd.android.package-archive',exe:'application/octet-stream',ipa:'application/octet-stream',dmg:'application/x-apple-diskimage',zip:'application/zip',gz:'application/gzip',deb:'application/vnd.debian.binary-package'}
  put('_headers',entries.map(entry=>{

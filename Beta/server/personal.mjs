@@ -74,6 +74,17 @@ export function personalStore(projectId){
     send(root+mask),send(root+mask,null,false),send(root+'/guard/blocked'),
     probeSharing?send('/leafPeople/'+key+'?mask.fieldPaths=code'):null
    ])
+   // An unavailable service or expired session is not an invitation to edit rules.
+   const checks=[own,publicRead,other,person].filter(Boolean)
+   const reasons=own.data?.error?.details?.map(detail=>detail.reason)||[]
+   check(own.status!==401,401,'Refresh your Google sign-in.')
+   check(!checks.some(r=>r.status===429),429,'Firestore has reached its request limit. Try again later.')
+   check(!checks.some(r=>r.status>=500),503,'Firestore is temporarily unavailable. Retry in a moment.')
+   if(own.status===403&&reasons.some(reason=>['SERVICE_DISABLED','ACCESS_DENIED','CONSUMER_INVALID'].includes(reason)))db.issue='service'
+   else if(own.status===404&&!missing(own))db.issue='database'
+   else if(own.status===403)db.issue='account'
+   else if(publicRead.status!==403||other.status!==403)db.issue='privacy'
+   else db.issue='access'
    const safe=(own.status===200||missing(own))&&publicRead.status===403&&other.status===403
    db.community=!!(safe&&person&&(person.status===200||missing(person)))
    return safe

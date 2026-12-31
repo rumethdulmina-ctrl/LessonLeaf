@@ -71,6 +71,8 @@ const server=createServer(async(req,res)=>{
    if(req.method!=='POST'||!accounts.includes(name)||req.headers['x-beta-preview']!=='1')return finish(403)
    return finish(200,JSON.stringify({token:await identity(name)}),'application/json')
   }
+  // The offline dashboard checks availability before returning to the emulator.
+  if(path==='/api/config')return finish(ready?200:503,JSON.stringify({projectId:'demo-lessonleaf'}),'application/json')
   if(path.startsWith('/api/')){
    let body=''
    req.setEncoding('utf8')

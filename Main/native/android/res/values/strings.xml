@@ -1,5 +1,5 @@
 <resources>
-    <string name="app">LessonLeaf</string>
+    <string name="app">LessonLeaf Mobile</string>
     <string name="offline">Syllabus</string>
     <style name="Leaf" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>
@@ -9,4 +9,8 @@
         <item name="android:navigationBarColor">#133D33</item>
         <item name="android:colorAccent">#11644E</item>
     </style>
+    <string name="resume">Resume lesson</string>
+    <string name="add">Add recording</string>
+    <string name="focus">Focus timer</string>
+    <string name="asset_statements" translatable="false">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://lessonleaf-study-4r8k.workspace-739348.chatgpt.site\"}}]</string>
 </resources>

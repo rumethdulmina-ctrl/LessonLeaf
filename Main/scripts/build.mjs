@@ -11,7 +11,7 @@ const head={launchCSS:view('launch.css'),launchView:view('launch.html'),'css':vi
 const page=view('shell.html').replace(/%%([\w-]+)%%/g,(_,k)=>head[k]||'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+icons[k]+'</svg>')+'\n<!-- '+view('font-license.txt')+'\n'+view('lucide-license.txt')+' -->'
 const packages={
  windows:['/windows','application/vnd.microsoft.portable-executable','LessonLeaf-0.5.0-Windows-Setup.exe'],
- android:['/android','application/vnd.android.package-archive','LessonLeaf-0.5.0-Android.apk'],
+ android:['/android','application/vnd.android.package-archive','LessonLeaf-0.6.0-Android.apk'],
  linux:['/linux','application/vnd.debian.binary-package','LessonLeaf-0.5.0-Linux-all.deb'],
  portable:['/linux-portable','application/gzip','LessonLeaf-0.5.0-Linux.tar.gz']
 }
@@ -24,6 +24,8 @@ const downloadPage=view('downloads.html').replace(/%%([\w-]+)%%/g,(_,k)=>{
  return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+icons[k]+'</svg>'
 })+'\n<!-- '+view('font-license.txt')+'\n'+view('lucide-license.txt')+' -->'
 const assets={
+ '/.well-known/assetlinks.json':['application/json; charset=utf-8','native/android/assetlinks.json'],
+ '/android-050':['application/vnd.android.package-archive','downloads/LessonLeaf-0.5.0-Android.apk',true],
  '/assets/appearance-09.css':['text/css; charset=utf-8','view/polish.css'],
  '/telegram':['text/html; charset=utf-8','view/telegram.html'],
  '/focus-extension':['application/zip','downloads/LessonLeaf-Focus-0.6.zip',true],

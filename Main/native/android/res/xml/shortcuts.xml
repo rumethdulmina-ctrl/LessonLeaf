@@ -1,5 +1,14 @@
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut android:shortcutId="syllabus" android:enabled="true" android:icon="@drawable/leaf" android:shortcutShortLabel="@string/offline">
-        <intent android:action="app.lessonleaf.study.SYLLABUS" android:targetPackage="app.lessonleaf.study" android:targetClass="app.lessonleaf.study.StudyActivity"/>
+        <intent android:action="app.lessonleaf.study.mobile.SYLLABUS" android:targetPackage="app.lessonleaf.study.mobile" android:targetClass="app.lessonleaf.study.mobile.StudyActivity"/>
+    </shortcut>
+    <shortcut android:shortcutId="resume" android:enabled="true" android:icon="@drawable/leaf" android:shortcutShortLabel="@string/resume">
+        <intent android:action="app.lessonleaf.study.mobile.RESUME" android:targetPackage="app.lessonleaf.study.mobile" android:targetClass="app.lessonleaf.study.mobile.StudyActivity"/>
+    </shortcut>
+    <shortcut android:shortcutId="add" android:enabled="true" android:icon="@drawable/leaf" android:shortcutShortLabel="@string/add">
+        <intent android:action="app.lessonleaf.study.mobile.ADD" android:targetPackage="app.lessonleaf.study.mobile" android:targetClass="app.lessonleaf.study.mobile.StudyActivity"/>
+    </shortcut>
+    <shortcut android:shortcutId="focus" android:enabled="true" android:icon="@drawable/leaf" android:shortcutShortLabel="@string/focus">
+        <intent android:action="app.lessonleaf.study.mobile.FOCUS" android:targetPackage="app.lessonleaf.study.mobile" android:targetClass="app.lessonleaf.study.mobile.StudyActivity"/>
     </shortcut>
 </shortcuts>

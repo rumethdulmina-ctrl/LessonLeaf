@@ -1,8 +1,13 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.lessonleaf.beta" android:versionName="0.14.0" android:versionCode="1400">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.lessonleaf.beta" android:versionName="0.15.0" android:versionCode="1500">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <queries>
+        <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>
+        <intent><action android:name="android.support.customtabs.action.CustomTabsService"/></intent>
+    </queries>
     <application android:label="@string/app" android:allowBackup="false" android:usesCleartextTraffic="false"
         android:theme="@style/Leaf" android:icon="@drawable/leaf" android:hardwareAccelerated="true" android:supportsRtl="true">
+        <meta-data android:name="asset_statements" android:resource="@string/asset_statements"/>
         <activity android:name=".StudyActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>

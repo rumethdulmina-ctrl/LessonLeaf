@@ -1,5 +1,9 @@
 [
   {
+    "version": "0.17.1",
+    "summary": "Retry Google sign-in and identify library connection problems. Android 0.15.0 opens a full-screen dashboard in supported browsers and keeps your existing beta account."
+  },
+  {
     "version": "0.17.0",
     "summary": "See subjects and weekly progress on saved Home. Move between study tools without losing your timer or mini player. Personal libraries keep their existing privacy settings."
   },

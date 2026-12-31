@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.lessonleaf.beta",
+      "sha256_cert_fingerprints": [
+        "77:C7:A2:0F:2E:EB:DB:C5:BC:07:4F:C0:75:B5:13:10:96:AC:C3:1E:D8:1E:6D:73:3B:12:39:85:FE:92:D5:54"
+      ]
+    }
+  }
+]

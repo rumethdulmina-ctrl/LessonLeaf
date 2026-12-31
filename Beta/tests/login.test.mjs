@@ -34,3 +34,28 @@ test('Web config, session and emulator restrictions are independent',async()=>{
   assert.equal((await call('config')).status,503)
  }finally{globalThis.Netlify=original}
 })
+
+test('Session distinguishes database setup, service access, privacy, temporary faults and token refresh',async()=>{
+ const {createApi}=await import('../server/api.mjs')
+ const {personalStore}=await import('../server/personal.mjs')
+ const original=globalThis.fetch
+ const projectId='demo-leaf-solo'
+ const api=createApi({projectId,personalStore:personalStore(projectId),auth:{verifyIdToken:async()=>({uid:'Tester',email_verified:true,firebase:{sign_in_provider:'google.com'}})}})
+ try{
+  for(const [code,reason,expected,http=200] of [[403,'ACCESS_DENIED','service'],[403,'SERVICE_DISABLED','service'],[403,'','account'],[404,'','database'],[200,'','privacy'],[401,'',null,401],[429,'',null,429],[503,'',null,503]]){
+   globalThis.fetch=async url=>{
+    assert.match(url,/^http:\/\/127\.0\.0\.1:8798\//)
+    return Response.json({error:{message:'synthetic sensitive detail',details:[{reason}]}},{status:code})
+   }
+   const res=await api(new Request('https://example.test/api/session',{headers:{Authorization:'Bearer synthetic'}}))
+   assert.equal(res.status,http)
+   const payload=await res.json()
+   assert(!JSON.stringify(payload).includes('synthetic sensitive detail'))
+   if(http===200){
+    assert.equal(payload.issue,expected)
+    assert.equal(payload.setup,true)
+    assert.equal(payload.connected,false)
+   }
+  }
+ }finally{globalThis.fetch=original}
+})
