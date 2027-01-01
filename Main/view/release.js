@@ -54,7 +54,7 @@ function downloadTools(announce){
   releasePrompt()
   say('Couldn’t install. Check your connection and retry.')
  }
- script.src='/release/'+dashboardVersion+'.js'
+ const resource='/release/'+dashboardVersion+'.js'
  script.onerror=fail
  script.onload=()=>{
   if(!window.leafStudy)return fail()
@@ -70,7 +70,14 @@ function downloadTools(announce){
   if(demo&&new URLSearchParams(location.search).get('panel')==='rankings'&&!box.open)window.leafStudy('ranking')
   if(announce)say('LessonLeaf '+dashboardVersion+' installed on this device')
  }
- document.head.appendChild(script)
+ if(window.leafGoogle){
+  window.leafGoogle.request(resource).then(async r=>{
+   if(!r.ok||!r.headers.get('content-type')?.startsWith('text/javascript'))throw Error()
+   script.textContent=await r.text()
+   document.head.appendChild(script)
+   script.onload()
+  }).catch(fail)
+ }else{script.src=resource;document.head.appendChild(script)}
 }
 function showUpdates(){
  box.className='updatePanel'

@@ -27,6 +27,7 @@ async function offlineChoice(button){
  button.querySelector('span').textContent='Offline library · '+(deviceStore.blocked()?'Off':'On')
 }
 function clearPrivateView(){
+ if(window.leafGoogle?.bridge)return Promise.resolve()
  deviceRevoked=true
  deviceView?.dispose();deviceView=null
  if(deviceStore.active()&&deviceStore.active()!==libraryScope)return Promise.resolve()
@@ -110,6 +111,8 @@ function deviceLost(){
  else if(!deviceView)showDeviceView()
 }
 function startDevice(){
+ // Never cache an original library inside the separate beta browser profile.
+ if(window.leafGoogle?.bridge)return
  if(!libraryScope||demo||location.protocol!=='https:'&&location.hostname!=='127.0.0.1'||phoneClient&&offlinePhone)return
  if(!deviceStore.begin(libraryScope))return
  deviceStarted=true

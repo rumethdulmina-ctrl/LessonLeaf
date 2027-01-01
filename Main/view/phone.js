@@ -24,6 +24,7 @@ function nativeState(){
  deviceStore.notify(prefs.theme==='light'?'light':'dark')
 }
 function phoneReconnect(){
+ if(window.leafGoogle?.bridge){location.reload();return}
  if(offlinePhone){location.href=phoneOrigin+'/phone/app';return}
  location.assign(bridge?'/phone/app':'/phone')
 }
@@ -84,7 +85,8 @@ function phoneSettings(){
  <button onclick="closeBox();goCourse(-1,true)">${icon('book-open-check')} ${count} A/L lesson topics</button>
  ${!offlinePhone?`<a href="/downloads#${androidPhone?'android':'iphone'}" target="_blank" rel="noopener">${icon('download')} App updates</a>`:''}
  ${bridge?`<button onclick="notifyPhone('safari')">${icon('compass')} Open in Safari</button>`:''}
- ${!demo&&!offlinePhone?`<a target="_top" href="/signout-with-chatgpt?return_to=${bridge?'/phone/app':'/phone'}">${icon('log-out')} Sign out</a>`:''}
+ ${!demo&&!offlinePhone&&!window.leafGoogle?`<button onclick="manageGoogleAccess()">${icon('cloud-check')} Google sign-in ${icon('chevron-right',17)}</button>`:''}
+ ${!demo&&!offlinePhone&&window.leafGoogle?`<button onclick="window.leafGoogle.leave()">${icon('log-out')} Sign out of Google</button>`:!demo&&!offlinePhone?`<a target="_top" href="/signout-with-chatgpt?return_to=${bridge?'/phone/app':'/phone'}">${icon('log-out')} Sign out</a>`:''}
  </div><p class=packInfo>${bridge?'Your iPhone includes all four subject outlines, the illustrations, icons and fonts. ':''}Sign in online to sync your private recordings and notes. YouTube requires an internet connection.</p>`
  box.showModal()
 }

@@ -1,5 +1,13 @@
 # LessonLeaf
-Personal study libraries for anyone with a ChatGPT account. Downloads and the sign-in page are public. The server depends on the Sites gateway to authenticate the ChatGPT account. It only uses the stable per-site ID, never an ID supplied by a form. Recordings are stored per user in DB. Every edit must match the last fetched revision.
+The original service stores private study libraries in D1. Downloads are public. Sites authenticates original accounts by stable per-site ID. A verified Google account may open a new library or connect to an existing one after approval on a device already signed into the original account. Email addresses are for review only. Every edit must match the last fetched revision.
+
+## Google access in 0.20.2
+
+On a new phone, open the website in Safari, choose Google, then **Link existing library**. On a signed-in device, open **Library settings → Google sign-in**, type the ten-character code, and check the full address before approving. Codes expire after five minutes. Use the same settings to revoke access. Previously cached offline copies can remain on disconnected devices. Never share a password or a pairing code.
+
+The Worker checks signed Firebase ID tokens for the configured Google provider and project, then resolves the library server-side. Migration 0017 adds grants and short-lived pairing requests. It does not alter any recordings. Google grants exclude owner review, export, and private folder endpoints. Library revocation applies to subsequent requests. The Google login route never calls Firestore. The beta keeps its own storage. The authorized Netlify entry requests original library data without cookies and does not store original library snapshots in the beta cache.
+
+Configure LESSONLEAF_FIREBASE_WEB with the existing Firebase web configuration JSON (projectId, authDomain, appId, apiKey). Do not use an admin credential. Direct Google popups require the original domain in Firebase Authentication’s authorized domains. The Netlify entry is available on the already authorized beta domain. Run `node scripts/google-test.mjs` after building. The optional `node scripts/google-ui-test.mjs` uses jsdom from the repository root and a synthetic SDK.
 
 The signed-in /phone route uses the phone layout. Use /?demo=1 for a temporary sample library. The live app at / fetches user data. The local preview has no platform authentication or persistent data. Changes made in sample mode reset on reload.
 

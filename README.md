@@ -6,7 +6,7 @@ This repository contains the original application and its independent Netlify an
 
 | Folder | Contents |
 | --- | --- |
-| Main | Original Sites dashboard 0.20.1, Worker, D1 migrations, native apps and published downloads |
+| Main | Original Sites dashboard 0.20.2, Worker, D1 migrations, native apps and published downloads |
 | Beta | Independent Netlify and Firebase dashboard 0.17.1 build, server and functions, Android 0.15.0, other launchers 0.14.0 and migration rehearsals |
 | Netlify-package | Optional reduced dependency manifests for staging the public build. The full project uses the manifests inside Beta. |
 

@@ -66,8 +66,9 @@ function sidebar(){
  ${ready?languageButtons()+themeButton()+appearanceButton()+offlineControl():''}
  <button class="switch" onclick="menu(false);showUpdates()">${icon('refresh-cw',17)} Dashboard updates</button>
  <a class="getapp"  href="/downloads" target="_blank" rel="noopener">${icon('download',17)} Download apps</a>
- <button class="switch" onclick="location.assign('${demo?'/':'/?demo=1'}')">${icon(demo?'library':'monitor-play',17)}${demo?'Open my library':'Preview sample library'}</button>
- <div class=account><div class=avatar>${icon(demo?'book-open':'cloud-check',21)}</div><div>${demo?'Sample library':'My library'}<small id=sync>${demo?'Preview only':ready?'Synced':'Connecting…'}</small></div>${demo?'<button aria-label="Reset preview" title="Reset preview" onclick="location.reload()">'+icon('rotate-ccw',17)+'</button>':'<a href="/signout-with-chatgpt?return_to=/" target="_top" title="Sign out" aria-label="Sign out">'+icon('log-out',17)+'</a>'}</div>`
+ <button ${window.leafGoogle?.bridge?'hidden':''} class="switch" onclick="location.assign('${demo?'/':'/?demo=1'}')">${icon(demo?'library':'monitor-play',17)}${demo?'Open my library':'Preview sample library'}</button>
+ ${!demo&&!window.leafGoogle?'<button class="switch" onclick="menu(false);manageGoogleAccess()">'+icon('cloud-check',17)+' Google sign-in</button>':''}
+ <div class=account><div class=avatar>${icon(demo?'book-open':'cloud-check',21)}</div><div>${demo?'Sample library':'My library'}<small id=sync>${demo?'Preview only':ready?'Synced':'Connecting…'}</small></div>${demo?'<button aria-label="Reset preview" title="Reset preview" onclick="location.reload()">'+icon('rotate-ccw',17)+'</button>':window.leafGoogle?'<button onclick="window.leafGoogle.leave()" aria-label="Sign out of Google" title="Sign out of Google">'+icon('log-out',17)+'</button>':'<a href="/signout-with-chatgpt?return_to=/" target="_top" title="Sign out" aria-label="Sign out">'+icon('log-out',17)+'</a>'}</div>`
 }
 function menu(val){document.body.classList.toggle('open',val)}
 function navigate(v,s=-1){
@@ -201,7 +202,7 @@ const get=id=>db.find(x=>x.id===id)
 function showSync(value){if(phoneClient)return phoneSync(value);if($('sync')&&!demo)$('sync').textContent=value}
 async function request(input,path='/api/recordings',signal){
  const scope=libraryScope?{'X-LessonLeaf-Library':libraryScope}:{}
- const r=await fetch(path,input?{method:'POST',keepalive:path==='/api/recordings'||path==='/api/study',headers:{...scope,'Content-Type':'application/json','X-LessonLeaf':'1'},body:JSON.stringify(input)}:{cache:'no-store',headers:scope,signal})
+ const r=await (window.leafGoogle?.request||fetch)(path,input?{method:'POST',keepalive:path==='/api/recordings'||path==='/api/study',headers:{...scope,'Content-Type':'application/json','X-LessonLeaf':'1'},body:JSON.stringify(input)}:{cache:'no-store',headers:scope,signal})
  if(r.status===401&&libraryScope){await clearPrivateView();location.reload();throw Error('Please sign back in.')}
  if(r.headers.get('content-type')?.includes('application/json')){
  let data=await r.json()
@@ -212,7 +213,7 @@ async function request(input,path='/api/recordings',signal){
  throw Error('Check your connection and sign in again.')
 }
 // A link from the offline syllabus can only populate a new draft.
-let draftTopic=['/desktop','/phone'].includes(location.pathname)?new URLSearchParams(location.search).get('topic'):null
+let draftTopic=window.leafGoogle?.bridge||['/desktop','/phone'].includes(location.pathname)?new URLSearchParams(location.search).get('topic'):null
 let draftVideo=new URLSearchParams(location.search).get('video')
 function applyDraftTopic(){
  if(ready&&!box.open&&draftVideo&&/^[a-zA-Z0-9_-]{11}$/.test(draftVideo)){
@@ -299,7 +300,7 @@ async function pull(){
   if(start!==serial)return
   showSync('Sync unavailable');deviceLost()
   if(phoneClient){if(!ready)phoneError();return}
-  if(!ready&&!deviceStarted)$('lists').innerHTML='<div class="blank"><h2>Couldn’t load your library</h2><p>'+esc(e.message)+'</p><button class=minor onclick="location.reload()">Try again</button> <a target="_top" href="/signin-with-chatgpt?return_to=/">Sign in with ChatGPT</a></div>'
+  if(!ready&&!deviceStarted)$('lists').innerHTML='<div class="blank"><h2>Couldn’t load your library</h2><p>'+esc(e.message)+'</p><button class=minor onclick="location.reload()">Try again</button> <a target="_top" href="/">Return to LessonLeaf</a></div>'
  }finally{if(deadline)clearTimeout(deadline)}
 }
 async function commit(x,remove=false){

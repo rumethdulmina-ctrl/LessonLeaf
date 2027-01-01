@@ -1,5 +1,9 @@
 [
   {
+    "version": "0.20.2",
+    "summary": "Sign in on the web with Google. To keep your current library, approve your Google account once from Library settings on your signed-in device."
+  },
+  {
     "version": "0.20.1",
     "summary": "Android 0.6.0 opens Home without browser controls on supported browsers. Long-press for Resume, Add, Focus or Syllabus. Install LessonLeaf Mobile alongside your old app."
   },

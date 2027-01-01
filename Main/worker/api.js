@@ -11,16 +11,17 @@ function validate(r){
 const htmlHeaders={'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store','Referrer-Policy':'strict-origin-when-cross-origin','X-Content-Type-Options':'nosniff'}
 function login(path,file=false){
  const title=path.startsWith('/downloads')||file?'Download LessonLeaf':'Your study library'
- const purpose=path.startsWith('/downloads')||file?'Sign in to download LessonLeaf for Windows, Android, Linux, Mac or iPhone.':'Sign in to track your A/L recordings, notes and progress. Each ChatGPT account has its own library.'
+ const purpose=path.startsWith('/downloads')||file?'Sign in to download LessonLeaf for Windows, Android, Linux, Mac or iPhone.':'Choose an account to open your recordings, notes and progress.'
  const mobile=['/phone','/phone/app'].includes(path.split('?')[0])
- const markup=welcome.replace('</head>',(mobile?'<link rel="apple-touch-icon" sizes="180x180" href="/app-icon.png?v=152"><link rel="manifest" href="/phone.webmanifest"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="LessonLeaf"><meta name="apple-mobile-web-app-capable" content="yes">':'')+'</head>').replace('%%purpose%%',purpose).replace('%%heading%%',title).replace('%%path%%',encodeURIComponent(path))
+ const screen=path==='/transfer'?welcome.replace(/<!-- google:start -->[\s\S]*?<!-- google:end -->/g,''):welcome
+ const markup=screen.replace('</head>',(mobile?'<link rel="apple-touch-icon" sizes="180x180" href="/app-icon.png?v=152"><link rel="manifest" href="/phone.webmanifest"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="LessonLeaf"><meta name="apple-mobile-web-app-capable" content="yes">':'')+'</head>').replace('%%purpose%%',purpose).replace('%%heading%%',title).replace('%%path%%',encodeURIComponent(path))
  return new Response(markup,{headers:htmlHeaders,status:file?401:200})
 }
 async function scopeFor(owner){
  const sum=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('LessonLeaf/1/'+owner))
  return [...new Uint8Array(sum).slice(0,16)].map(n=>n.toString(16).padStart(2,'0')).join('')
 }
-export default {async fetch(req,env){
+async function serveLessonLeaf(req,env){
   const url=new URL(req.url),path=url.pathname
   // The public catalogue contains curated YouTube links and class labels only.
   // It is served without cookies, private bindings, study history or account IDs.
@@ -30,7 +31,9 @@ export default {async fetch(req,env){
     const headers={...htmlHeaders,'Content-Type':isJSON?'application/json; charset=utf-8':htmlHeaders['Content-Type'],'Cache-Control':'public, max-age=60, must-revalidate','Referrer-Policy':'no-referrer'}
     return new Response(req.method==='HEAD'?null:isJSON?classData:classPage,{headers})
   }
-  const owner=req.headers.get('oai-authenticated-user-id')
+  const identity=await libraryIdentity(req,env,url)
+  if(identity instanceof Response)return identity
+  const {owner,delegated}=identity
   if(path==='/lessonleaf-sw.js'||path==='/library-offline.html'){
     const js=path==='/lessonleaf-sw.js'
     return new Response(js?worker:reader,{headers:{...htmlHeaders,'Content-Type':js?'text/javascript; charset=utf-8':'text/html; charset=utf-8','Cache-Control':'no-cache','Service-Worker-Allowed':'/','X-Frame-Options':'DENY'}})
@@ -45,6 +48,7 @@ export default {async fetch(req,env){
   if(['/','/desktop','/phone','/phone/app','/downloads','/downloads/'].includes(path)){
     const downloads=path.startsWith('/downloads')
     if(downloads)return new Response(downloadPage,{headers:htmlHeaders})
+    if(!delegated&&url.searchParams.get('google')==='1')return login(path)
     if(!owner){
       const classId=url.searchParams.get('classVideo')
       if(/^[A-Za-z0-9_-]{11}$/.test(classId||''))return login(path+'?classVideo='+classId)
@@ -66,7 +70,7 @@ export default {async fetch(req,env){
     const meta='<meta name="leaf-google" content="'+google+'"><meta name="leaf-library" content="'+await scopeFor(owner)+'">'
     // Connection hints have no recording ID or account details.
     const hints='<link rel="preconnect" href="https://www.youtube.com"><link rel="preconnect" href="https://i.ytimg.com">'
-    return new Response(body.replace('<head>','<head>'+meta+hints),{headers:htmlHeaders})
+    return new Response(body.replace('<head>','<head>'+meta+hints),{headers:delegated?{...htmlHeaders,'X-LessonLeaf-Dashboard':'1'}:htmlHeaders})
   }
   if(['/manifest.webmanifest','/phone.webmanifest'].includes(url.pathname)){
     const phone=path==='/phone.webmanifest'
@@ -88,13 +92,13 @@ export default {async fetch(req,env){
     if(owner||!post||req.headers.has('origin')||!env.LESSONLEAF_REVIEW_OWNER)return reply({},403)
     try{return await review(env.DB,await req.json()||{})}catch{return reply({},503)}
   }
-  if (!owner)return reply({message:'Sign in with ChatGPT to access this library.'},401)
+  if (!owner)return reply({message:'Sign in to access this library.'},401)
   if(path==='/api/requests'&&!canReview)return reply({message:'Reports are unavailable.'},403)
   const expected=req.headers.get('X-LessonLeaf-Library')
   if(expected&&expected!==await scopeFor(owner))return reply({code:'ACCOUNT_CHANGED',message:'Sign-in changed. Reload your library.'},409)
   // This library is tied to the original per-site account ID. Report inbox
   // permissions, public aliases and client-provided flags never grant access.
-  const personalFolder=!!env.LESSONLEAF_FOLDER_0&&owner===env.LESSONLEAF_REVIEW_OWNER
+  const personalFolder=!delegated&&!!env.LESSONLEAF_FOLDER_0&&owner===env.LESSONLEAF_REVIEW_OWNER
   try {
     if(path==='/api/reports'){
       if(!expected||owner!==env.LESSONLEAF_REVIEW_OWNER)return reply({},403)
@@ -144,7 +148,7 @@ export default {async fetch(req,env){
       const {results}=await db.prepare('SELECT id,revision,body FROM recordings WHERE owner=? ORDER BY updated DESC, id').bind(owner).all()
       const watched=(await db.prepare('SELECT recording,sum(millis) AS ms FROM video_days WHERE owner=? GROUP BY recording').bind(owner).all()).results
       const [plan,week]=await Promise.all([getPlan(db,owner),weekReport(db,owner)])
-      const reviewCount=owner===env.LESSONLEAF_REVIEW_OWNER?await reportCount(db).catch(()=>null):null
+      const reviewCount=!delegated&&owner===env.LESSONLEAF_REVIEW_OWNER?await reportCount(db).catch(()=>null):null
       return reply({...(reviewCount===null?{}:{reviewCount}),...(personalFolder?{personalFolder:true}:{}),release:dashboardVersion,plan,week,videoSearch:!!env.YOUTUBE_API_KEY,watchTotals:Object.fromEntries(watched.map(r=>[r.recording,r.ms])),profile:await subjectProfile(db,owner),canReview,preferences:await settingsFor(db,owner),items:results.map(r=>({...JSON.parse(r.body),id:r.id,rev:r.revision}))})
     }
     if(!post)return reply({},403)
@@ -172,4 +176,31 @@ export default {async fetch(req,env){
     if(result.meta.changes!==1)return reply({message:'This recording changed on another device. Copy unsaved notes, then reopen it to see the latest version.'},409)
     return reply({rev:rev+1})
   } catch(e){return reply({message:'Could not sync. Please try again.'},503)}
+}
+
+// The authorized LessonLeaf Google web client sends only its own Firebase
+// ID token. No Sites cookies, ChatGPT session, transfer or admin routes.
+const googleWebClient='https://lessonleaf-google-beta.netlify.app'
+const googlePaths=new Set(['/phone','/desktop','/api/google-login','/api/recordings','/api/preferences','/api/requests','/api/study','/api/profile','/api/chat','/api/video','/api/discover','/api/plan'])
+export default {async fetch(req,env){
+ const {pathname,origin}=new URL(req.url)
+ const from=req.headers.get('Origin')
+ const token=req.headers.has('X-LessonLeaf-Google')
+ if(from!==googleWebClient){
+  if(token&&from&&from!==origin)return reply({},403)
+  return serveLessonLeaf(req,env)
+ }
+ if(!googlePaths.has(pathname)&&!releaseNotes.some(r=>pathname==='/release/'+r.version+'.js'))return reply({},403)
+ const cors={
+  'Access-Control-Allow-Origin':googleWebClient,'Vary':'Origin',
+  'Access-Control-Allow-Methods':'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers':'Content-Type, X-LessonLeaf-Google, X-LessonLeaf, X-LessonLeaf-Library',
+  'Access-Control-Expose-Headers':'X-LessonLeaf-Dashboard','Access-Control-Max-Age':'600'
+ }
+ if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors})
+ const res=token&&['GET','POST'].includes(req.method)?await serveLessonLeaf(req,env):reply({},401)
+ const headers=new Headers(res.headers)
+ for(const [key,value] of Object.entries(cors))headers.set(key,value)
+ headers.set('Cache-Control','private, no-store')
+ return new Response(res.body,{status:res.status,headers})
 }}

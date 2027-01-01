@@ -15,11 +15,14 @@
   setInterval(wake,5000)
   return
  }
+ let google=false
+ try{google=readerCheck==='/api/connected'&&!!localStorage.getItem('lessonleaf.google.v1')}catch{}
  let running=false,wait=3000,timer
  function reload(){
   if(location.pathname==='/library-offline.html'){location.replace(readerHome);return}
   const target=new URL(location.href)
   target.searchParams.set('leafResume','1')
+  if(google)target.searchParams.set('google','1')
   location.replace(target.href)
  }
  async function check(){
@@ -28,8 +31,8 @@
   running=true
   const controller=new AbortController(),end=setTimeout(()=>controller.abort(),4500)
   try{
-   const res=await fetch(readerCheck,{cache:'no-store',redirect:'error',credentials:'same-origin',signal:controller.signal})
-   if(readerCheck==='/api/connected'){
+   const res=await fetch(google?'/api/google-config':readerCheck,{cache:'no-store',redirect:'error',credentials:'same-origin',signal:controller.signal})
+   if(!google&&readerCheck==='/api/connected'){
     if(res.status===401){await deviceStore.clear();reload();return}
     if(!res.ok)throw Error()
     const {scope}=await res.json()
