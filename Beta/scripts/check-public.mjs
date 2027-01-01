@@ -41,8 +41,12 @@ assert(!text('index.html').includes('Continue with Google'))
 for(const client of ['desktop','phone'])assert(text('assets/'+client+'.js').includes(version))
 assert(!/PRIVATE KEY-----|firebase-adminsdk-|refresh_token"\s*:/.test(text('auth.js')))
 if(process.env.NETLIFY==='true'&&process.env.CONTEXT==='production'){
- assert.equal(process.env.BETA_FIREBASE_PROJECT,'lessonleaf-beta','Check Netlify Firebase project settings')
- assert.equal(process.env.BETA_PERSONAL_AUTH,'1','Enable personal Google sign-in')
- assert(text('auth.js').includes('lessonleaf-beta.firebaseapp.com'),'Missing Firebase web configuration')
+ // Function variables need not be shared with builds. Refuse a conflicting
+ // build environment, a missing runtime check, or a bundled key.
+ if(process.env.BETA_FIREBASE_PROJECT!==undefined)assert.equal(process.env.BETA_FIREBASE_PROJECT,'lessonleaf-beta')
+ if(process.env.BETA_PERSONAL_AUTH!==undefined)assert.equal(process.env.BETA_PERSONAL_AUTH,'1')
+ assert(text('auth.js').includes('/api/config')&&text('auth.js').includes('lessonleaf-beta.firebaseapp.com'))
+ assert(!/AIza[0-9A-Za-z_-]{35}/.test(text('auth.js')))
+ assert(text('_headers').includes('/original.webmanifest\n  Content-Type: application/manifest+json'))
 }
 console.log('Public release verified. Only the approved dashboard, assets and eight checked packages are present.')

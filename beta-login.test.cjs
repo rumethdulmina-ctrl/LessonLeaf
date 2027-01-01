@@ -6,7 +6,6 @@ const fs=require('node:fs')
 const asset=f=>fs.readFileSync('Beta/'+f,'utf8')
 const origin='https://synthetic.lessonleaf.invalid'
 const fakeSDK=`
- const __LEAF_WEB_CONFIG__={projectId:'demo-lessonleaf'}
  const user={uid:'Demo',getIdToken:async refresh=>refresh?'synthetic-new':'synthetic-old'}
  const auth={currentUser:user,authStateReady:async()=>{}}
  const initializeApp=()=>({}),getAuth=()=>auth,onAuthStateChanged=()=>{},signOut=async()=>{auth.currentUser=null}
@@ -29,6 +28,7 @@ const google=fakeSDK+asset('ui/google.mjs').replace(/^import .*$/gm,'')
     const file=url.pathname
     if(file==='/app')return route.fulfill({contentType:'text/html',body:asset('ui/index.html')})
     if(file==='/login.js'||file==='/auth.js')return route.fulfill({contentType:'text/javascript',body:file==='/auth.js'?google:asset('ui/login.js')})
+    if(file==='/api/config')return route.fulfill({json:{projectId:'demo-lessonleaf'}})
     if(file==='/api/session'){
      tokens.push(req.headers().authorization)
      if(scenario==='expired'&&tokens.length===1)return route.fulfill({status:401,json:{}})

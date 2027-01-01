@@ -21,11 +21,15 @@ function signInError(e){
  }
 }
 export async function connect(start,show){
- const web=typeof __LEAF_WEB_CONFIG__==='undefined'?null:__LEAF_WEB_CONFIG__
- const config=web?null:await fetch('/api/config',{cache:'no-store',redirect:'error'})
- if(!web&&!config.ok)throw Error('Sign-in settings unavailable (HTTP '+config.status+'). Please retry.')
+ const config=await fetch('/api/config',{cache:'no-store',redirect:'error',credentials:'omit'})
+ if(!config.ok)throw Error('Sign-in settings unavailable (HTTP '+config.status+'). Please retry.')
  const forget=()=>{try{localStorage.removeItem('lessonleaf.active.v1');indexedDB.deleteDatabase('LessonLeaf-Device')}catch{}}
- const auth=getAuth(initializeApp(web||await config.json()))
+ const web=await config.json()
+ if(location.hostname==='lessonleaf-google-beta.netlify.app'&&(
+  web.projectId!=='lessonleaf-beta'||web.authDomain!=='lessonleaf-beta.firebaseapp.com'||
+  !/^AIza[0-9a-zA-Z_-]{35}$/.test(web.apiKey)||!/^1:1080182173237:web:[0-9a-f]+$/.test(web.appId)
+ ))throw Error('Sign-in settings do not match the LessonLeaf beta.')
+ const auth=getAuth(initializeApp(web))
  const provider=new GoogleAuthProvider()
  provider.setCustomParameters({prompt:'select_account'})
  const button=document.getElementById('google'),retry=document.getElementById('retry')

@@ -29,7 +29,7 @@ All eight public packages and their SHA-256 manifest are in `downloads/files`. T
 
 The deployment uses Firebase Google Authentication on the Spark plan. Firebase web configuration identifies the project. The server verifies the Firebase ID token and passes the caller's token to Firestore. Each account has a distinct private library path. The server needs no administrator key in this mode.
 
-Keep `BETA_PERSONAL_AUTH=1`, `BETA_FIREBASE_PROJECT=lessonleaf-beta`, `BETA_FIREBASE_API_KEY` and `BETA_FIREBASE_APP_ID` in the existing Netlify project for both builds and functions. Use the Firebase web app configuration for the last two settings. Leave the administrator credential and tester list unset in this mode. The Google provider must be enabled and the Netlify hostname must be on the Firebase Authentication authorized domains list.
+Keep `BETA_PERSONAL_AUTH=1`, `BETA_FIREBASE_PROJECT=lessonleaf-beta`, `BETA_FIREBASE_API_KEY` and `BETA_FIREBASE_APP_ID` in the existing Netlify project’s Functions environment. The public sign-in page reads the web settings from the same-origin /api/config route. Builds can run without these values. Use the Firebase web app configuration for the last two settings. Leave the administrator credential and tester list unset in this mode. The Google provider must be enabled and the Netlify hostname must be on the Firebase Authentication authorized domains list.
 
 The project owner can inspect setup options at `/app?setup=1` after signing in. A selection only displays rules. It has no effect until the Firebase project owner publishes those rules for the beta project's default Firestore database. Keep test-mode access disabled. Check the project name and preserve the previous rules before changes.
 

@@ -61,15 +61,9 @@ put('recordings.html',view('directory.html').replace('%%libraryStyles%%',()=>css
 put('telegram.html',view('telegram.html'))
 put('manifest.webmanifest',JSON.stringify({name:'LessonLeaf Beta',short_name:'Leaf Beta',start_url:'/app',scope:'/',shortcuts:[{name:'Resume lesson',url:'/app?action=resume'},{name:'Add recording',url:'/app?action=add'},{name:'Find recordings',url:'/app?action=find'},{name:'Focus timer',url:'/app?action=focus'}],display:'standalone',theme_color:'#103e35',background_color:'#f3f8f8',icons:[{src:'/app-icon.png',type:'image/png',sizes:'180x180'}]}))
 put('_redirects',['/app','/desktop','/phone','/phone/app'].map(p=>p+' /index.html 200').join('\n')+'\n')
-// A signed-out browser needs only the Firebase web config. No server credential
-// or user data ever belongs in the static client bundle.
-const {BETA_FIREBASE_PROJECT:projectId,BETA_FIREBASE_API_KEY:apiKey,BETA_FIREBASE_APP_ID:appId}=process.env
-let web=null
-if(process.env.BETA_PERSONAL_AUTH==='1'&&projectId&&apiKey&&appId){
- if(!/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(projectId)||!/^AIza[0-9a-zA-Z_-]{35}$/.test(apiKey)||!/^1:[0-9]+:web:[a-f0-9]+$/.test(appId))throw Error('Invalid public Firebase web settings.')
- web={projectId,apiKey,appId,authDomain:projectId+'.firebaseapp.com'}
-}
-await build({entryPoints:['ui/google.mjs'],define:{__LEAF_WEB_CONFIG__:JSON.stringify(web)},bundle:true,minify:true,format:'esm',outfile:'dist/auth.js',target:'es2022'})
+// Firebase settings are function-scoped on Netlify. The browser obtains
+// only the public fields from /api/config. Never embed environment data.
+await build({entryPoints:['ui/google.mjs'],bundle:true,minify:true,format:'esm',outfile:'dist/auth.js',target:'es2022'})
 console.log('Built '+version+' for desktop and phone, with '+ids.size+' public video links.')
 
 // Only public installer files listed in the verified manifest are copied.
@@ -115,7 +109,7 @@ if(existsSync('downloads/files/SHA256SUMS.txt')){
   put('_redirects',['/app','/desktop','/phone','/phone/app'].map(p=>p+' /app.html 200').join('\n')+'\n/original /original.html 200\n/original/phone /original.html 200\n/original/desktop /original.html 200\n/downloads /downloads.html 200\n/files/LessonLeafBeta-0.14.0-Android.apk /files/LessonLeafBeta-0.15.0-Android.apk 302\n')
  }
  const mime={apk:'application/vnd.android.package-archive',exe:'application/octet-stream',ipa:'application/octet-stream',dmg:'application/x-apple-diskimage',zip:'application/zip',gz:'application/gzip',deb:'application/vnd.debian.binary-package'}
- put('_headers',entries.map(entry=>{
+ put('_headers',['manifest','original'].map(name=>'/'+name+'.webmanifest\n  Content-Type: application/manifest+json; charset=utf-8\n  Cache-Control: no-cache\n').join('\n')+'\n'+entries.map(entry=>{
   const file=entry.split('  ')[1]
   return '/files/'+file+'\n  Content-Type: '+mime[file.split('.').pop()]+'\n  Content-Disposition: attachment; filename="'+file+'"\n  Cache-Control: public, max-age=86400\n'
  }).join('\n'))
