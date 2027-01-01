@@ -6,13 +6,21 @@ This repository contains the original application and its independent Netlify an
 
 | Folder | Contents |
 | --- | --- |
-| Main | Original Sites dashboard 0.20.2, Worker, D1 migrations, native apps and published downloads |
+| Main | Original Sites dashboard 0.20.3, Worker, D1 migrations, native apps and published downloads |
 | Beta | Independent Netlify and Firebase dashboard 0.17.2 build, server and functions, Android 0.15.0, other launchers 0.14.0 and migration rehearsals |
 | Netlify-package | Optional reduced dependency manifests for staging the public build. The full project uses the manifests inside Beta. |
 
 ## Sign in with Google
 
 [Open the original library with Google](https://lessonleaf-google-beta.netlify.app/original/phone). After a one-time approval on an already signed-in device, this entry uses the original library without requiring a second ChatGPT sign-in. The beta Firestore database remains separate. See [access and revocation](Main/README.md#google-access-in-0202).
+
+### Copy from the original app without installing anything
+
+1. Open **Library settings → Google sign-in** in your original library. Open the [Google entry](https://lessonleaf-google-beta.netlify.app/original/phone) in a browser. Select **Link existing library**, return to your original app, enter the code and review the email before approving.
+2. In the signed-in Google window, open **Library settings → Copy to Firebase**. On desktop, use the sidebar. Check the address and recording count before confirming. This option requires the LessonLeaf Firebase default database and the separate student rules. [Check database setup](https://lessonleaf-google-beta.netlify.app/app?setup=1).
+3. Wait for **Copy verified**, then open the [independent Google library](https://lessonleaf-google-beta.netlify.app/app). Check notes, watch positions and study history before making it your main library. Later changes in each library are independent. A conflict leaves the destination intact. If connectivity drops, inspect the destination before retrying.
+
+This personal transfer excludes sign-in credentials, contact lists, chat messages, screenshots, public leaderboard entries and Telegram access. It handles up to 450 recordings, 60 feedback entries and 4 MB, subject to Firestore document limits. Keep your original and [download a private backup](https://lessonleaf-study-4r8k.workspace-739348.chatgpt.site/transfer) if the app cannot verify a copy.
 
 ## Mobile study tools
 

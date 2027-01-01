@@ -1,5 +1,9 @@
 [
   {
+    "version": "0.20.3",
+    "summary": "Link Google from Library settings. On Netlify, preview a private Firebase copy before saving it. Keep using your original library while the database is being set up."
+  },
+  {
     "version": "0.20.2",
     "summary": "Sign in on the web with Google. To keep your current library, approve your Google account once from Library settings on your signed-in device."
   },

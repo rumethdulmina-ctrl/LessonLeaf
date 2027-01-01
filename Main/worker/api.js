@@ -179,9 +179,9 @@ async function serveLessonLeaf(req,env){
 }
 
 // The authorized LessonLeaf Google web client sends only its own Firebase
-// ID token. No Sites cookies, ChatGPT session, transfer or admin routes.
+// ID token. No Sites cookies, ChatGPT session, raw export or admin routes.
 const googleWebClient='https://lessonleaf-google-beta.netlify.app'
-const googlePaths=new Set(['/phone','/desktop','/api/google-login','/api/recordings','/api/preferences','/api/requests','/api/study','/api/profile','/api/chat','/api/video','/api/discover','/api/plan'])
+const googlePaths=new Set(['/phone','/desktop','/api/google-login','/api/google-copy','/api/recordings','/api/preferences','/api/requests','/api/study','/api/profile','/api/chat','/api/video','/api/discover','/api/plan'])
 export default {async fetch(req,env){
  const {pathname,origin}=new URL(req.url)
  const from=req.headers.get('Origin')

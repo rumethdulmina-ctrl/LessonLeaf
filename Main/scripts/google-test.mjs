@@ -5,11 +5,11 @@ import {readFileSync,readdirSync} from 'node:fs'
 import {generateKeyPairSync,sign} from 'node:crypto'
 import {Script} from 'node:vm'
 import worker from '../dist/server/index.js'
-const db=new DatabaseSync(':memory:')
+export const db=new DatabaseSync(':memory:')
 for(const file of readdirSync('drizzle').sort())db.exec(readFileSync('drizzle/'+file,'utf8'))
 const DB={
- prepare(sql){const q=db.prepare(sql);return {bind(...a){return {all:()=>({results:q.all(...a)}),run:()=>({meta:q.run(...a)})}}}},
- batch(statements){db.exec('BEGIN');try{const out=statements.map(s=>s.run());db.exec('COMMIT');return out}catch(e){db.exec('ROLLBACK');throw e}}
+ prepare(sql){const q=db.prepare(sql);return {bind(...a){return {read:!!q.columns().length,all:()=>({results:q.all(...a)}),run:()=>({meta:q.run(...a)})}}}},
+ batch(statements){db.exec('BEGIN');try{const out=statements.map(s=>s.read?s.all():s.run());db.exec('COMMIT');return out}catch(e){db.exec('ROLLBACK');throw e}}
 }
 export const main='https://lessonleaf-study-4r8k.workspace-739348.chatgpt.site'
 export const client='https://lessonleaf-google-beta.netlify.app'
@@ -116,6 +116,10 @@ const otherScope=scopeOf(await run('/phone',{token:other}))
 assert.notEqual(otherScope,owner.scope)
 assert.equal((await run('/api/recordings',{token:other,scope:otherScope})).items.length,0)
 assert.equal((await run('/api/recordings',b)).items.length,0)
+await run('/api/google-copy',{...linked,body:{action:'preview'},origin:main,status:403})
+await run('/api/google-copy',{...linked,body:{action:'preview'},scope:b.scope,status:409})
+await run('/api/google-copy',{...owner,body:{action:'preview'},status:401})
+await run('/api/google-copy',{...linked,body:{action:'invalid'},status:400})
 const {grant}=await manage({action:'status'})
 await manage({action:'revoke',grant:grant-1},409)
 await manage({action:'revoke',grant})

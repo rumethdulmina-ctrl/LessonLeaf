@@ -28,8 +28,9 @@
  const reset=()=>location.replace(location.pathname)
  // Embedded native browsers cannot run Google's OAuth popup.
  if(window.webkit?.messageHandlers?.leafDevice||window.webkit?.messageHandlers?.leafTabs){
-  button.hidden=true
-  notice.textContent='For Google sign-in, open the LessonLeaf website in Safari.'
+  button.hidden=false;button.disabled=false
+  button.onclick=()=>window.open(approved+'/original'+layout,'_blank','noopener')
+  notice.textContent='Google sign-in opens in your browser.'
   return
  }
  if(window!==window.top){

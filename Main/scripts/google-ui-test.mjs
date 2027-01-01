@@ -2,6 +2,7 @@
 // Worker. Run with Node 24 and jsdom (available at the backup repo root).
 import {JSDOM,VirtualConsole} from 'jsdom'
 import assert from 'node:assert/strict'
+import {version} from './releases.mjs'
 import worker from '../dist/server/index.js'
 import {env,main,client,jwt,config} from './google-test.mjs'
 const problems=[],views=[]
@@ -23,7 +24,7 @@ async function page(path,hosted=false,bridge=false,restored=false){
   const auth={currentUser:restored?user:null,authStateReady:async()=>{}}
   w.sdkStub={initializeApp:c=>c,getAuth:()=>auth,GoogleAuthProvider:class{setCustomParameters(){}},
    onAuthStateChanged:()=>{},signInWithPopup:async()=>{auth.currentUser=user;return {user}},signOut:async()=>{auth.currentUser=null}}
-  w.localStorage.setItem('lessonleaf-tools','0.20.2')
+  w.localStorage.setItem('lessonleaf-tools',version)
   if(restored)w.localStorage.setItem('lessonleaf.google.v1','1')
   w.scrollTo=()=>{};w.HTMLElement.prototype.scrollIntoView=()=>{}
   w.HTMLDialogElement.prototype.show=w.HTMLDialogElement.prototype.showModal=function(){this.setAttribute('open','')}
@@ -67,6 +68,11 @@ try{
  assert.equal(b.w.eval('db[0].t'),210)
  assert(b.w.leafGoogle.bridge)
  assert(!b.q('#googleFlow'))
+ b.q('[aria-label="Library settings"]').click()
+ b.q('[onclick="googleCopy()"]').click()
+ await waitFor(()=>b.q('#copyLibrary')?.textContent.includes('Original library kept'))
+ assert(!b.q('#confirmCopy'))
+ b.q('#copyLibrary .primary').click()
  const c=await page('/desktop',false,false,true)
  await waitFor(()=>c.q('#lists')&&c.w.eval('db.length')===1)
  await waitFor(()=>c.w.leafStudy)

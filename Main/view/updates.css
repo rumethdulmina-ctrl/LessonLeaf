@@ -140,3 +140,6 @@ body[data-theme=dark] ::placeholder{color:#9eb5af}
 .reportCheck{padding:12px 14px;background:var(--hover);font-size:14px;margin:10px 0;border-radius:12px}
 .reportCheck b{color:var(--green)}
 #conversation .reportCheck p{margin:6px 0 0;line-height:1.45}
+.updatePanel .goGoogle{display:flex;align-items:center;justify-content:space-between;gap:8px;border-radius:15px;min-height:48px;padding:10px 14px;background:var(--soft);margin:14px 0;text-decoration:none}
+#copyLibrary strong{display:block;margin:4px 0 20px;overflow-wrap:anywhere}
+#copyLibrary .primary,#copyLibrary .minor{margin:4px 0;min-height:46px;width:100%}

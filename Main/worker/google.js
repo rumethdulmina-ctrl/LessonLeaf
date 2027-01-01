@@ -64,7 +64,7 @@ async function firebaseIdentity(token){
  const key=(await googlePublicKeys()).get(header.kid)
  if(!key||!await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,signature,new TextEncoder().encode(h+'.'+p)))return null
  const id=await scopeFor('firebase-google/'+JSON.stringify([claims.sub,subject[0]]))
- return {id,email:claims.email,auth:claims.auth_time}
+ return {id,uid:claims.sub,email:claims.email,auth:claims.auth_time}
 }
 const googleRow=async stmt=>(await stmt.all()).results[0]
 const googleAccess=(db,id)=>googleRow(db.prepare('SELECT owner FROM google_library_access WHERE google_id=?').bind(id))
@@ -135,6 +135,7 @@ async function libraryIdentity(req,env,url){
    if(explicit||!hosted||!post||req.headers.get('X-LessonLeaf-Library')!==await scopeFor(hosted))return reply({},403)
    return await googleManage(env.DB,hosted,await req.json().catch(()=>null))
   }
+  if(!explicit&&path==='/api/google-copy')return reply({},401)
   if(!explicit)return path==='/api/google-login'?reply({},401):{owner:hosted,delegated:false}
   if(path==='/transfer'||path==='/internal/review'||path==='/api/reports'||path==='/api/personal-folder')return reply({},403)
   const identity=await firebaseIdentity(req.headers.get('X-LessonLeaf-Google'))
@@ -146,6 +147,58 @@ async function libraryIdentity(req,env,url){
   const access=await googleAccess(env.DB,identity.id)
   if(!access)return reply({message:'This Google account has no access to the library.'},401)
   if(path.startsWith('/api/')&&path!=='/api/connected'&&req.headers.get('X-LessonLeaf-Library')!==await scopeFor(access.owner))return reply({code:'ACCOUNT_CHANGED'},409)
+  if(path==='/api/google-copy'){
+   if(!post||req.headers.get('Origin')!==googleWebClient)return reply({},403)
+   return await copyToGoogle(req,env.DB,identity,access.owner)
+  }
   return {owner:access.owner,delegated:true}
  }catch{return unavailable()}
+}
+
+// Called only from the authorized Netlify sign-in page after approval. Neither
+// the owner, destination, URL nor source records may be supplied by the caller.
+async function copyToGoogle(req,db,identity,owner){
+ const input=await req.json().catch(()=>null)
+ if(!['preview','copy'].includes(input?.action))return reply({},400)
+ const commit=input.action==='copy'
+ const fingerprint=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),v=>v.toString(16).padStart(2,'0')).join('')
+ const destination=await fingerprint('LessonLeaf/beta/'+identity.uid)
+ const headers={Authorization:'Bearer '+req.headers.get('X-LessonLeaf-Google')}
+ const send=async(path,options={})=>{
+  const controller=new AbortController()
+  const timer=setTimeout(()=>controller.abort(),25000)
+  try{
+   const result=await fetch(googleWebClient+path,{method:'GET',headers,...options,redirect:'error',credentials:'omit',signal:controller.signal})
+   if(!result.headers.get('content-type')?.startsWith('application/json'))throw Error()
+   return {status:result.status,body:await result.json()}
+  }finally{clearTimeout(timer)}
+ }
+ const wait=()=>reply({message:'Your original library is available. The Google database is not ready for a private copy yet.'},503)
+ let started=false
+ try{
+  const check=await send('/api/session?setup=1')
+  const s=check.body
+  if(check.status!==200||s?.projectId!==googleProject||s.connected!==true||s.community!==true||s.scope!==destination)return wait()
+  const data=await personalRows(db,owner)
+  if(!Object.values(data).some(rows=>rows.length))return reply({message:'This library is empty.'},400)
+  const snapshot=JSON.stringify({format:'lessonleaf-personal-1',data})
+  if(data.recordings.length>450||data.improvements.length>60||new TextEncoder().encode(snapshot).length>4000000)
+   return reply({message:'This library is too large for one copy. Keep your original and save a personal backup.'},413)
+  const count=data.recordings.length
+  const digest=await fingerprint(JSON.stringify([identity.id,owner,identity.email])+snapshot)
+  if(!commit)return reply({count,digest,email:identity.email})
+  if(digest!==input.digest||identity.email!==input.email)
+   return reply({message:'The account or library changed. Review the updated copy first.'},409)
+  if((await googleAccess(db,identity.id))?.owner!==owner)return reply({},401)
+  started=true
+  const result=await send('/api/transfer',{method:'POST',body:snapshot,headers:{...headers,
+   'X-LessonLeaf-Library':destination,'Content-Type':'application/json','X-LessonLeaf':'1'}})
+  if(result.status===409)return reply({message:'Your Google library already has data or changed during verification. Open it to check before retrying.'},409)
+  if(result.status===400||result.status===413)return reply({message:'This copy needs review. Keep your original and save a personal backup.'},result.status)
+  if(result.status!==200||result.body?.verified!==true||result.body.count!==count)throw Error()
+  return reply({verified:true,count})
+ }catch{
+  if(!started)return wait()
+  return reply({message:'We could not verify the copy. Check your Google library before retrying. Your original is unchanged.'},503)
+ }
 }

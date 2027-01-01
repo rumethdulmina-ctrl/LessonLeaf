@@ -48,6 +48,15 @@ button.onclick=async()=>{
  if(req.method!=='POST')return reply({},405)
  const origin=req.headers.get('Origin')
  if((origin&&origin!==new URL(req.url).origin)||req.headers.get('X-LessonLeaf')!=='1'||req.headers.get('X-LessonLeaf-Library')!==await scopeFor(owner))return reply({},403)
+ try{
+  const data=await personalRows(env.DB,owner)
+  return Response.json({format:'lessonleaf-personal-1',data},{headers:{...noStore,'Content-Disposition':'attachment; filename="LessonLeaf-library.json"'}})
+ }catch{return reply({message:'Could not export this library.'},503)}
+}
+
+// Same owner-scoped, allow-listed snapshot for the download and the Google copy.
+// D1 batches are transactional. Never include contacts, login grants, images or tokens.
+async function personalRows(db,owner){
  const queries={
   recordings:'id,revision,body,updated',
   dashboard_settings:'revision,settings,previous',
@@ -57,12 +66,8 @@ button.onclick=async()=>{
   study_days:'day,seconds',
   improvements:'id,detail,created,status,answer,answered'
  }
- try{
-  const db=env.DB
-  const statements=Object.entries(queries).map(([name,cols])=>db.prepare('SELECT '+cols+' FROM '+name+' WHERE owner=?').bind(owner))
-  const result=typeof db.batch==='function'?await db.batch(statements):await Promise.all(statements.map(s=>s.all()))
-  if(result.length!==statements.length||result.some(r=>r.success===false||!Array.isArray(r.results)))throw Error()
-  const data=Object.fromEntries(Object.keys(queries).map((k,i)=>[k,result[i].results]))
-  return Response.json({format:'lessonleaf-personal-1',data},{headers:{...noStore,'Content-Disposition':'attachment; filename="LessonLeaf-library.json"'}})
- }catch{return reply({message:'Could not export this library.'},503)}
+ const statements=Object.entries(queries).map(([name,cols])=>db.prepare('SELECT '+cols+' FROM '+name+' WHERE owner=?').bind(owner))
+ const result=typeof db.batch==='function'?await db.batch(statements):await Promise.all(statements.map(s=>s.all()))
+ if(result.length!==statements.length||result.some(r=>r.success===false||!Array.isArray(r.results)))throw Error()
+ return Object.fromEntries(Object.keys(queries).map((k,i)=>[k,result[i].results]))
 }

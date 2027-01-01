@@ -68,6 +68,7 @@ function sidebar(){
  <a class="getapp"  href="/downloads" target="_blank" rel="noopener">${icon('download',17)} Download apps</a>
  <button ${window.leafGoogle?.bridge?'hidden':''} class="switch" onclick="location.assign('${demo?'/':'/?demo=1'}')">${icon(demo?'library':'monitor-play',17)}${demo?'Open my library':'Preview sample library'}</button>
  ${!demo&&!window.leafGoogle?'<button class="switch" onclick="menu(false);manageGoogleAccess()">'+icon('cloud-check',17)+' Google sign-in</button>':''}
+ ${!demo&&window.leafGoogle?.bridge?'<button class="switch" onclick="menu(false);googleCopy()">'+icon('cloud-check',17)+' Copy to Firebase</button>':''}
  <div class=account><div class=avatar>${icon(demo?'book-open':'cloud-check',21)}</div><div>${demo?'Sample library':'My library'}<small id=sync>${demo?'Preview only':ready?'Synced':'Connecting…'}</small></div>${demo?'<button aria-label="Reset preview" title="Reset preview" onclick="location.reload()">'+icon('rotate-ccw',17)+'</button>':window.leafGoogle?'<button onclick="window.leafGoogle.leave()" aria-label="Sign out of Google" title="Sign out of Google">'+icon('log-out',17)+'</button>':'<a href="/signout-with-chatgpt?return_to=/" target="_top" title="Sign out" aria-label="Sign out">'+icon('log-out',17)+'</a>'}</div>`
 }
 function menu(val){document.body.classList.toggle('open',val)}
