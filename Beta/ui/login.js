@@ -99,6 +99,11 @@ function setupLibrary(session,logout){
  <details id="review"><summary>View rules</summary><textarea id="rules" aria-label="Firestore rules" readonly rows="8" spellcheck="false"></textarea></details></li></ol></details>
  <button id="check">${session.connected?'Open library':'Check connection'}</button>
  <button id="switchUser">Use another Google account</button>`
+ if(!session.connected&&by('originalLink')){
+  const access=by('originalLink')
+  access.textContent='Open my original library'
+  by('choices').prepend(access)
+ }
  const choice=by('ruleChoice')
  if(session.community&&session.communityRules)choice.value='community'
  choice.onchange=()=>{

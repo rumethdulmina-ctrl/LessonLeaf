@@ -1,5 +1,9 @@
 [
   {
+    "version": "0.17.2",
+    "summary": "Open your original LessonLeaf library with Google and approval from your signed-in device, even when the separate Firestore beta is unavailable."
+  },
+  {
     "version": "0.17.1",
     "summary": "Retry Google sign-in and identify library connection problems. Android 0.15.0 opens a full-screen dashboard in supported browsers and keeps your existing beta account."
   },

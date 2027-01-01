@@ -7,8 +7,12 @@ This repository contains the original application and its independent Netlify an
 | Folder | Contents |
 | --- | --- |
 | Main | Original Sites dashboard 0.20.2, Worker, D1 migrations, native apps and published downloads |
-| Beta | Independent Netlify and Firebase dashboard 0.17.1 build, server and functions, Android 0.15.0, other launchers 0.14.0 and migration rehearsals |
+| Beta | Independent Netlify and Firebase dashboard 0.17.2 build, server and functions, Android 0.15.0, other launchers 0.14.0 and migration rehearsals |
 | Netlify-package | Optional reduced dependency manifests for staging the public build. The full project uses the manifests inside Beta. |
+
+## Sign in with Google
+
+[Open the original library with Google](https://lessonleaf-google-beta.netlify.app/original/phone). After a one-time approval on an already signed-in device, this entry uses the original library without requiring a second ChatGPT sign-in. The beta Firestore database remains separate. See [access and revocation](Main/README.md#google-access-in-0202).
 
 ## Mobile study tools
 
@@ -36,7 +40,7 @@ Choose a subject and unit to save a recording. Leave the optional lesson at **Un
 
 1. In the [existing Netlify project](https://app.netlify.com/projects/lessonleaf-google-beta/configuration/deploys#continuous-deployment), open **Continuous deployment → Link repository**. Select the GitHub repository `rumethdulmina-ctrl/LessonLeaf` and branch `main`. If the project is already linked, check the repository and branch.
 2. Use the root `netlify.toml`. Netlify builds from `Beta`, publishes only its `dist` directory and bundles `netlify/functions`. Keep the existing Firebase settings for builds and functions. See [Firebase access](Beta/README.md#firebase-access). Never publish the repository root or drag the source archive into a static site.
-3. Check the deploy log for a successful package and public file check. On [Downloads](https://lessonleaf-google-beta.netlify.app/downloads) verify **Dashboard 0.17.1** and all eight package links. Check that the [app](https://lessonleaf-google-beta.netlify.app/app) asks for Google sign-in and test the [Firebase connection](https://lessonleaf-google-beta.netlify.app/app?setup=1). Restore the previous successful Netlify deploy if any check fails.
+3. Check the deploy log for a successful package and public file check. On [Downloads](https://lessonleaf-google-beta.netlify.app/downloads) verify **Dashboard 0.17.2** and all eight package links. Check that the [app](https://lessonleaf-google-beta.netlify.app/app) asks for Google sign-in and test the [Firebase connection](https://lessonleaf-google-beta.netlify.app/app?setup=1). Restore the previous successful Netlify deploy if any check fails.
 4. Once deployed, follow the [personal copy instructions](Beta/README.md#copy-a-personal-library). Each user chooses whether to import a file. The original service remains independent. No deployment transfers live data or changes the original login.
 
 The original application includes a signed-in export page added after the initial 0.15.0 snapshot. A GitHub ZIP contains source and installers. It does not contain a live database, signing identities or project secrets. Keep encrypted recovery files and their keys in separate secure storage.

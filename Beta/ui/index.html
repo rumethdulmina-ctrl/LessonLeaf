@@ -21,6 +21,9 @@ button{background:#0e6355;color:white;min-height:52px;border-radius:16px;font:65
 button:hover{background:#0c5347}button:active{transform:scale(.98)}button:disabled{opacity:.62;cursor:wait}
 #other,#google{background:white;color:#17333b;border-color:#c9dad9}#other{margin-top:10px}#other:hover,#google:hover{background:#f0f8f6}
 #retry{margin-top:10px}
+#originalLink{display:block;width:100%;min-height:44px;background:#e6f5ed;color:#0c5745;padding:12px;border-radius:14px}
+.setup #originalLink{background:#0e6355;color:#fff;font-size:16px;margin:0 0 14px}
+.setup #check{background:#e6f5ed;color:#0c5745;font-size:14px}
 #status[data-pending]{color:#26675a}
 #status{font-size:14px;margin:12px 0 0;color:#9f4027}#status:empty{display:none}
 footer{margin-top:27px;padding-top:18px;border-top:1px solid #dce7e7;display:flex;justify-content:center;gap:20px;flex-wrap:wrap}
@@ -59,6 +62,6 @@ a{font-size:14px;font-weight:650;text-decoration:none;color:#086c59}a:hover{text
 </div>
 <div id="status" role="status" aria-live="polite"></div>
 <button id="retry" type="button" hidden>Retry library connection</button>
-<footer><a href="/app?transfer=1">Copy my original library</a><a href="/downloads">Download apps</a><a href="?demo=1">Try a sample</a><a href="/recordings">Browse 894 recordings ↗</a></footer>
+<footer><a id="originalLink" href="/original">Open original library with Google</a><a href="/app?transfer=1">Copy my original library</a><a href="/downloads">Download apps</a><a href="?demo=1">Try a sample</a><a href="/recordings">Browse 894 recordings ↗</a></footer>
 </section></main>
 <script type="module" src="/login.js"></script></body></html>

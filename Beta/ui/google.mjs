@@ -1,6 +1,9 @@
 import {initializeApp} from 'firebase/app'
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from 'firebase/auth'
 
+// Reuse the same supported Firebase SDK for the original library entry.
+export {initializeApp,getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}
+
 function signInError(e){
  switch(e.code){
  case 'auth/popup-blocked':return 'Allow pop-ups for LessonLeaf, or open this page in Safari or Chrome.'

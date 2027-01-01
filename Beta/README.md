@@ -1,10 +1,16 @@
 # LessonLeaf Beta
 
-Dashboard 0.17.1 · Android 0.15.0 · Other launchers 0.14.0
+Dashboard 0.17.2 · Android 0.15.0 · Other launchers 0.14.0
 
 [Public downloads](https://lessonleaf-google-beta.netlify.app/downloads) · [Demo](https://lessonleaf-google-beta.netlify.app/app?demo=1) · [Class library](https://lessonleaf-google-beta.netlify.app/recordings) · [Private library](https://lessonleaf-google-beta.netlify.app/app)
 
 The website and downloads are public. The catalogue contains 894 public video links, including English and Sinhala lesson names. Some video owners restrict playback. A Google login opens a separate beta account. The demo keeps changes only while the page is open. Original accounts and notes still use their original service.
+
+## Original library with Google
+
+[Open the original library](https://lessonleaf-google-beta.netlify.app/original/phone) in Safari. This is a separate entry to the original service on Sites. To connect an existing library, review the code on your signed-in device under **Library settings → Google sign-in**. The approval gives your Google account access on any device. Only allow your own account.
+
+The browser sends the verified Firebase identity directly to the original service over HTTPS. The original dashboard reads and saves on Sites. This entry needs an internet connection. It does not copy the library to Firestore or store it in the beta offline cache. The standalone test library at /app still requires Firestore. For a public build, keep Main and Beta as siblings. The two signed-out templates in Main/view are shared.
 
 ## Platform support
 

@@ -48,6 +48,7 @@ put('release/'+version+'.js',js('study'))
 const {reader,worker}=offlineAssets(true)
 put('library-offline.html',reader)
 put('lessonleaf-sw.js',worker)
+put('release/0.17.1.js',js('study'))
 put('release/0.17.0.js',js('study'))
 put('release/0.16.0.js',js('study'))
 put('release/0.15.2.js',js('study'))
@@ -96,9 +97,22 @@ if(existsSync('downloads/files/SHA256SUMS.txt')){
  put('downloads.html',page+licence)
  copyFileSync('ui/site.css','dist/site.css')
  if(process.env.NETLIFY==='true'||process.env.LEAF_PUBLIC_BUILD==='1'){
+  // Reuse only the original signed-out screen. No dashboard data, tokens,
+  // original service credentials or private files belong in this build.
+  const paper=readFileSync('../Main/view/welcome.html','utf8')
+  const login=readFileSync('../Main/view/google-login.js','utf8')
+   .replaceAll(/import\('https:\/\/www[.]gstatic[.]com\/firebasejs\/[^']+'\)/g,"import('/auth.js')")
+  if(!login.includes("import('/auth.js')")||login.includes('gstatic.com'))throw Error('Verify Google SDK imports')
+  const original=paper.replace('%%googleLogin%%',()=>login)
+   .replace('%%heading%%','Your original library').replace('%%purpose%%','Continue with Google to link this device or return to your library.')
+   .replace(/<a id="original"[^>]+>[^<]+<\/a>/,'<span hidden id="original"></span>')
+   .replace('</head>','<link rel="apple-touch-icon" href="/app-icon.png"><link rel="manifest" href="/original.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"></head>')
+  if(original.includes('%%'))throw Error('Incomplete original login document')
+  put('original.html',original)
+  put('original.webmanifest',JSON.stringify({name:'LessonLeaf',short_name:'LessonLeaf',start_url:'/original/phone',scope:'/original/',display:'standalone',theme_color:'#103e35',background_color:'#f3f7f5',icons:[{src:'/app-icon.png',type:'image/png',sizes:'180x180'}]}))
   copyFileSync('dist/index.html','dist/app.html')
   put('index.html',page+licence)
-  put('_redirects',['/app','/desktop','/phone','/phone/app'].map(p=>p+' /app.html 200').join('\n')+'\n/downloads /downloads.html 200\n/files/LessonLeafBeta-0.14.0-Android.apk /files/LessonLeafBeta-0.15.0-Android.apk 302\n')
+  put('_redirects',['/app','/desktop','/phone','/phone/app'].map(p=>p+' /app.html 200').join('\n')+'\n/original /original.html 200\n/original/phone /original.html 200\n/original/desktop /original.html 200\n/downloads /downloads.html 200\n/files/LessonLeafBeta-0.14.0-Android.apk /files/LessonLeafBeta-0.15.0-Android.apk 302\n')
  }
  const mime={apk:'application/vnd.android.package-archive',exe:'application/octet-stream',ipa:'application/octet-stream',dmg:'application/x-apple-diskimage',zip:'application/zip',gz:'application/gzip',deb:'application/vnd.debian.binary-package'}
  put('_headers',entries.map(entry=>{
