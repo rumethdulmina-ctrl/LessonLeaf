@@ -1,5 +1,9 @@
 [
   {
+    "version": "0.21.0",
+    "summary": "Try Liquid Glass in Library settings → Appearance. Slide across the floating phone tabs to preview your selection, then release to open it."
+  },
+  {
     "version": "0.20.3",
     "summary": "Link Google from Library settings. On Netlify, preview a private Firebase copy before saving it. Keep using your original library while the database is being set up."
   },

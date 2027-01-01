@@ -1,5 +1,9 @@
 [
   {
+    "version": "0.17.3",
+    "summary": "Try Liquid Glass in Library settings → Appearance. Slide across the floating phone tabs to preview your selection, then release to open it."
+  },
+  {
     "version": "0.17.2",
     "summary": "Open your original LessonLeaf library with Google and approval from your signed-in device, even when the separate Firestore beta is unavailable."
   },

@@ -1,0 +1,84 @@
+// Exercise both built mobile bundles with a synthetic library and pointer geometry.
+// This is a DOM interaction test. No browser, remote data or physical phone is used.
+import assert from 'node:assert/strict'
+import {readFileSync as read} from 'node:fs'
+import {JSDOM,VirtualConsole} from 'jsdom'
+import worker from './Main/dist/server/index.js'
+const get=f=>read(f,'utf8')
+const site='https://synthetic.example.test'
+const pause=n=>new Promise(resolve=>setTimeout(resolve,n))
+for(const variant of ['Main','Beta']){
+ const version=JSON.parse(get(variant+'/releases.json'))[0].version
+ const html=variant==='Main'?await (await worker.fetch(new Request(site+'/phone?demo=1',{headers:{'oai-authenticated-user-id':'synthetic'}}),{})).text():
+  '<html><body>'+get('Beta/dist/assets/phone.html')+'<script>'+get('Beta/dist/assets/phone.js')+'</script></body></html>'
+ const issues=[],log=new VirtualConsole()
+ let vertical=false
+ log.on('jsdomError',e=>issues.push(e.message.slice(0,180)))
+ const {window:w}=new JSDOM(html,{runScripts:'dangerously',url:site+'/phone?demo=1',pretendToBeVisual:true,virtualConsole:log,beforeParse(w){
+  w.matchMedia=()=>({matches:false})
+  if(variant==='Beta')w.leafSession={name:'Sample',personal:false}
+  w.localStorage.setItem('lessonleaf-tools',version)
+  w.scrollTo=()=>{};w.HTMLElement.prototype.scrollIntoView=()=>{}
+  w.HTMLDialogElement.prototype.showModal=w.HTMLDialogElement.prototype.show=function(){this.setAttribute('open','')}
+  w.HTMLDialogElement.prototype.close=function(){this.removeAttribute('open');this.dispatchEvent(new w.Event('close'))}
+  w.HTMLElement.prototype.getBoundingClientRect=function(){
+   const side=vertical&&this.id==='phoneTabs',h=side?320:61,x=side?64:350
+   return {left:0,top:0,right:x,bottom:h,width:x,height:h}
+  }
+  w.fetch=async()=>new Response('',{status:404})
+ }})
+ const q=s=>w.document.querySelector(s)
+ const button=i=>q('#phoneTabs [data-slot="'+i+'"]')
+ const event=(b,t,x,y=30)=>b.dispatchEvent(new w.MouseEvent('pointer'+t,{bubbles:true,cancelable:true,button:0,clientX:x,clientY:y}))
+ const active=()=>q('#phoneTabs [aria-current="page"]').textContent.trim()
+ const settings=()=>{q('[aria-label="Library settings"]').click();q('.lookButton').click()}
+ try{
+  await pause(40);assert.deepEqual(issues,[])
+  assert(!q('.liquidDock'))
+  settings()
+  for(const theme of ['dark','oled','light']){
+   q('[data-tone='+theme+']').click()
+   q('#lensToggle').click()
+   assert.equal(q('#lensToggle').getAttribute('aria-checked'),'true')
+   assert(!q('.lensSample').hidden)
+   q('#sampleDock [data-slot="3"]').click()
+   assert.equal(q('#sampleDock [aria-pressed=true]').textContent.trim(),'Notes')
+   assert.equal(active(),'Home')
+   q('#lensToggle').click()
+  }
+  q('#lensToggle').click()
+  q('#box .mini').click()
+  assert(!q('#phoneTabs.liquidDock'))
+  settings();q('#lensToggle').click();q('[data-tone=oled]').click()
+  q('#looks [type=submit]').click();await pause(25)
+  assert.deepEqual(issues,[])
+  assert.equal(w.document.body.dataset.oled,'yes')
+  assert.equal(w.document.querySelectorAll('#phoneTabs button').length,5)
+  assert(q('#phoneTabs .lensGlass[aria-hidden=true]'))
+  event(button(0),'down',35);event(button(0),'move',145)
+  assert(q('#phoneTabs.held'));assert.equal(active(),'Home')
+  assert.equal(q('#phoneTabs .lensGlass').style.getPropertyValue('--at'),'145.00px')
+  event(button(0),'cancel',145)
+  assert(!q('#phoneTabs.held'));assert.equal(active(),'Home')
+  event(button(0),'down',35);event(button(0),'move',230);event(button(0),'up',250)
+  button(0).dispatchEvent(new w.MouseEvent('click',{bubbles:true,detail:1}))
+  assert.equal(active(),'Notes')
+  await pause(370)
+  assert.equal(q('#phoneTabs .lensGlass').style.getPropertyValue('--at'),'245.00px')
+  button(1).click();assert.equal(active(),'Lessons')
+  event(button(1),'down',105);event(button(1),'up',260,185)
+  assert.equal(active(),'Lessons')
+  vertical=true;w.dispatchEvent(new w.Event('resize'))
+  assert(q('#phoneTabs.upright'))
+  event(button(1),'down',30,96);event(button(1),'up',30,281)
+  assert.equal(active(),'Saved')
+  button(0).click()
+  settings();q('#resetLook').click()
+  assert.equal(q('#lensToggle').getAttribute('aria-checked'),'false')
+  q('#looks [type=submit]').click();await pause(15)
+  assert(!q('#phoneTabs.liquidDock'))
+  assert.equal(active(),'Home')
+  assert.deepEqual(issues,[])
+  console.log('PASS',variant,version,'light, dark, OLED, opt-in, preview, cancel, drag, snap, orientation, keyboard click and reset')
+ }finally{w.close()}
+}

@@ -1,6 +1,6 @@
 {
   "name": "lessonleaf-beta",
-  "version": "0.17.2",
+  "version": "0.17.3",
   "type": "module",
   "engines": {
     "node": ">=22.13"

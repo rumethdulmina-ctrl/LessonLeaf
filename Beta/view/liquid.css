@@ -1,0 +1,108 @@
+/* A single small frosted surface. The lens only clips its own inert icon strip. */
+.phone .lensChoice{min-width:0}
+.phone #looks #lensToggle{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;color:var(--ink);font-size:16px}
+#lensToggle i{display:block;height:30px;width:49px;padding:3px;border-radius:20px;background:#737e83;box-shadow:inset 0 1px 4px #06131b30}
+#lensToggle i:before{content:"";display:block;border-radius:50%;width:24px;height:24px;background:white;box-shadow:0 1px 4px #0a243d52}
+#lensToggle[aria-checked=true] i{background:var(--button)}
+#lensToggle[aria-checked=true] i:before{transform:translateX(19px)}
+#lensHelp{color:var(--text);font-size:13px;margin:1px 0;line-height:1.5}
+.lensSample{padding:14px 6px;margin:4px 0 8px;border-radius:23px;background:#81bba8 var(--mountain) center 53%/cover}
+.lensSample[hidden]{display:none}
+#sampleDock{position:relative;height:54px}
+body.phone .liquidDock{
+ --float:#f7fbff;--pool:#dce9f3;--water:#f3faff;--edge:#fff;--textOnGlass:#152633;
+ --glint:inset 0 1px 2px #ffffffdf,inset 0 -1px 3px #7894af38,0 0 0 1px #244d671c,0 5px 20px #102d4424;
+ --blurDock:none;--panelShine:linear-gradient(162deg,#fff7,transparent 31%,transparent 85%,#fff5);
+ --lensShadow:inset 0 1px 2px #fff7,inset 0 -1px 3px #213d6a12
+}
+body.phone[data-theme=dark] .liquidDock{
+ --float:#25282c;--pool:#111419;--water:#30353b;--edge:#f2f6ff55;--textOnGlass:#f6f8fa;
+ --panelShine:linear-gradient(164deg,#fff1,transparent 23%,transparent 86%,#ffffff0b);
+ --glint:inset 0 1px 1px #ffffff3b,inset 0 -1px 2px #ffffff1c,0 0 0 1px #0003,0 7px 22px #0005;
+ --lensShadow:inset 0 1px 3px #02091355,0 1px 1px #ffffff0a
+}
+body.phone[data-oled=yes] .liquidDock{--float:#191a1d;--pool:#050608;--water:#26272c}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ body.phone .liquidDock{--float:#f4f9ffdc;--blurDock:blur(17px) saturate(156%)}
+ body.phone[data-theme=dark] .liquidDock{--float:#222529de}
+ body.phone[data-oled=yes] .liquidDock{--float:#18191cdb}
+}
+body.phone #leafPhone05 #phoneTabs.liquidDock,body.phone #looks #sampleDock{
+ isolation:isolate;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:100%;
+ margin:0;gap:0;padding:0;border:0;border-radius:999px;overflow:visible;
+ color:var(--textOnGlass);background:var(--panelShine),var(--float)!important;box-shadow:var(--glint)!important;
+ -webkit-backdrop-filter:var(--blurDock)!important;backdrop-filter:var(--blurDock)!important;
+ touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none
+}
+body.phone #leafPhone05 #phoneTabs.liquidDock{height:61px;bottom:max(13px,env(safe-area-inset-bottom));width:min(570px,100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right))}
+body.phone #leafPhone05.typing #phoneTabs.liquidDock,body.phone #leafPhone05 #phoneTabs.liquidDock[hidden]{display:none}
+body.phone #leafPhone05 #phoneTabs.liquidDock>button,body.phone #looks #sampleDock>button,body.phone .lensStrip>div{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;margin:0;
+ width:100%;height:100%;min-width:0;min-height:0;border:0;box-shadow:none;background:none;color:inherit;
+ transform:none;opacity:1;transition:none;line-height:1.12;touch-action:none
+}
+body.phone .liquidDock b{font:620 clamp(10px,2.85vw,12px)/1.1 system-ui,sans-serif;letter-spacing:-.022em}
+body.phone #looks #sampleDock b{font-size:10px}
+body.phone #leafPhone05 #phoneTabs.liquidDock svg,body.phone #looks #sampleDock svg{animation:none;stroke-width:2.15}
+body.phone .liquidDock>button:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+body.phone .liquidDock>:where(button) *{pointer-events:none}
+body.phone .lensGlass{
+ pointer-events:none;position:absolute;z-index:1;top:50%;left:0;width:calc(20% - 6px);height:calc(100% - 8px);
+ transform:translate(calc(var(--at,0px) - 50%),-50%);border-radius:999px;overflow:hidden;
+ color:var(--green);background:var(--pool);box-shadow:var(--lensShadow)
+}
+body.phone .lensStrip{
+ position:absolute;left:50%;top:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:100%;
+ width:var(--track);height:100%;transform:translateX(calc(0px - var(--at)));transform-origin:var(--at) 50%
+}
+body.phone .lensStrip b{font-weight:720}
+body.phone .liquidDock.held .lensGlass{
+ width:calc(26% + 3px);height:116%;background:var(--water);
+ box-shadow:0 0 0 .75px var(--edge),0 4px 14px #0d1b3636,inset 0 -3px 5px #043d6338,inset 0 2px 4px #f8ffff85
+}
+body.phone .lensGlass:after{
+ content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;
+ background:radial-gradient(68% 14% at 43% 101%,#74efff8c,transparent 80%),radial-gradient(59% 12% at 60% 0%,#b8ffff99,transparent 85%),linear-gradient(106deg,#ffffff30,transparent 18%,transparent 84%,#cc9aff38);
+ box-shadow:inset 2px 0 2px #ffac6433,inset -2px 0 3px #79a7ff38
+}
+body.phone .liquidDock.held .lensGlass:after{opacity:1}
+body.phone .liquidDock.held:not(.upright) .lensStrip{transform:translateX(calc(0px - var(--at))) scale(1.14)}
+body.phone .liquidDock.held .lensStrip>div{text-shadow:-.6px 0 #6eeaff6e,.6px 0 #ce94ff70}
+@media(orientation:landscape) and (max-height:520px) and (min-width:560px){
+ body.phone:not(.inApp) #leafPhone05 #phoneTabs.liquidDock{
+  margin-block:auto;width:64px;height:min(352px,100vh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  top:calc(10px + env(safe-area-inset-top));bottom:calc(10px + env(safe-area-inset-bottom));
+  grid-template-columns:100%;grid-template-rows:repeat(5,minmax(0,1fr))
+ }
+}
+body.phone .upright .lensGlass{top:0;left:50%;height:calc(20% - 4px);width:calc(100% - 6px);transform:translate(-50%,calc(var(--at) - 50%))}
+body.phone .upright .lensStrip{width:100%;height:var(--track);top:50%;left:0;grid-template-columns:100%;grid-template-rows:repeat(5,minmax(0,1fr));transform:translateY(calc(0px - var(--at)));transform-origin:50% var(--at)}
+body.phone .upright.held .lensGlass{width:114%;height:25%}
+body.phone .upright.held .lensStrip{transform:translateY(calc(0px - var(--at))) scale(1.08)}
+@media(prefers-reduced-motion:no-preference){
+ .lensGlass{transition:width .26s cubic-bezier(.22,1.24,.44,1),height .26s cubic-bezier(.22,1.24,.44,1),box-shadow .18s,background-color .16s}
+ .lensGlass:after,#lensToggle i:before{transition:transform .19s cubic-bezier(.21,.89,.24,1.14),opacity .16s}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){
+ body.phone .liquidDock{--blurDock:none;--float:var(--panel)!important;--pool:var(--soft)!important;--water:var(--soft)!important;--panelShine:linear-gradient(transparent,transparent);--glint:0 0 0 1px var(--ink)}
+ body.phone .lensGlass{outline:1px solid var(--green)}
+ body.phone .lensGlass:after{display:none}
+}
+
+/* Steady, unscaled feedback for reduced-motion users. */
+body.phone[data-motion=reduce] .liquidDock.held .lensGlass{width:calc(20% - 6px);height:calc(100% - 8px)}
+body.phone[data-motion=reduce] .upright.held .lensGlass{width:calc(100% - 6px);height:calc(20% - 4px)}
+body.phone[data-motion=reduce] .liquidDock.held:not(.upright) .lensStrip{transform:translateX(calc(0px - var(--at)))}
+body.phone[data-motion=reduce] .upright.held .lensStrip{transform:translateY(calc(0px - var(--at)))}
+@media(prefers-reduced-motion:reduce){
+ body.phone .liquidDock.held .lensGlass{width:calc(20% - 6px);height:calc(100% - 8px)}
+ body.phone .upright.held .lensGlass{width:calc(100% - 6px);height:calc(20% - 4px)}
+ body.phone .liquidDock.held:not(.upright) .lensStrip{transform:translateX(calc(0px - var(--at)))}
+ body.phone .upright.held .lensStrip{transform:translateY(calc(0px - var(--at)))}
+}
+/* Solid accent on older WebKit versions without color-mix(). */
+@supports not (color:color-mix(in srgb,black,white)){
+ body.phone .liquidDock .lensGlass{color:var(--button)}
+ body.phone[data-theme=dark] .liquidDock .lensGlass{color:#86edce}
+ body.phone[data-theme=dark] #lensToggle[aria-checked=true] i{background:#19745b}
+}

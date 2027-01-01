@@ -96,8 +96,7 @@ function phoneBar(){
  const title=screenIndex===3?'My notes':screenIndex===4?'Saved':sub<0?'Lessons':lessonLabel(subjects[sub])
  $('phoneBar').innerHTML=`<div class=barName>${home?`<span class=leafLogo>${logo}</span>LessonLeaf`:`${sub>=0?`<button class=round aria-label="All subjects" onclick="phoneFilter(-1)">${icon('chevron-left',23)}</button>`:''}<h1>${title}</h1>`}</div>
  <div class=barTools>${ready?`<button aria-label="Ask LessonLeaf" class="round glow" onclick="coach()">${icon('sparkles',20)}</button>`:''}<button class=round aria-label="Library settings" onclick="phoneSettings()">${icon('sliders-horizontal',20)}</button></div>`
- $('phoneTabs').hidden=!!bridge
- if(!bridge)$('phoneTabs').innerHTML=phoneNav.map((name,i)=>`<button aria-current="${i===screenIndex?'page':'false'}" onclick="phoneTab(${i})" class="${i===2?'newTab':''}"><span>${icon(navImages[i],i===2?25:21)}</span>${name}</button>`).join('')
+ renderPhoneDock()
 }
 function ringPhone(percent){
  return `<div class=donut><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" stroke-width="4" stroke="var(--tone)" opacity=".19" fill="none"/>${percent?`<circle cx="24" cy="24" r="21" fill="none" stroke-width="4" stroke="var(--tone)" stroke-dasharray="${percent} 100" pathLength="100" transform="rotate(-90 24 24)" stroke-linecap="round"/>`:''}</svg><b>${percent}%</b></div>`

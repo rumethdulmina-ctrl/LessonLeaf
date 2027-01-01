@@ -72,7 +72,9 @@ function appearance(){
  <div role="alert" id="lookError"></div>
  <div class="lookFoot"><button type="button" id="resetLook">Reset</button><button class="primary" type="submit">${icon('check',17)} Save appearance</button></div></form>`
  const form=$('looks')
- function paint(){
+ const lens=phoneClient&&!bridge?setupLensChoice(form,draft,()=>paint()):null
+ function paint(reset=false){
+  lens?.update(reset)
   for(const key of [...Object.keys(labels),'custom'])form.elements[key].value=draft[key]
   for(const btn of form.querySelectorAll('[data-tone]'))btn.setAttribute('aria-pressed',btn.dataset.tone===draft.theme)
   form.elements.custom.parentElement.dataset.active=draft.accent==='custom'?'yes':'no'
@@ -92,9 +94,9 @@ function appearance(){
   if(b.dataset.tone)draft.theme=b.dataset.tone
   else if(b.dataset.look)Object.assign(draft,looks[b.dataset.look])
   else if(b.dataset.color)draft.accent=b.dataset.color
-  else if(b.id==='resetLook')draft={...initialSettings,first:original.first}
+  else if(b.id==='resetLook')Object.assign(draft,initialSettings,{first:original.first})
   else return
-  paint()
+  paint(b.id==='resetLook')
  }
  form.onsubmit=async e=>{
   e.preventDefault()
@@ -105,8 +107,9 @@ function appearance(){
   btn.disabled=true
   try{
    saved=demo?{rev:saved.rev+1,current:settings,previous:original,undo:true}:(await request({settings,rev:saved.rev,undo:false},'/api/preferences')).preferences
+   const stored=lens?.save()!==false
    accepted=true;usePrefs(saved.current);cacheLibrary();prepared=false;opened.clear();box.close();render()
-   say(demo?'Preview updated':'Appearance saved')
+   say(demo?'Preview updated':stored?'Appearance saved':'Tab style is temporary. Device storage is unavailable.')
   }catch(e){$('lookError').textContent=e.message||'Please try again.'}
   finally{writing--;btn.disabled=false}
  }
