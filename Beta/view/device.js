@@ -69,6 +69,7 @@ function followSavedTab(key){
 window.leafContinue=followSavedTab
 function restoredConnection(){
  if(!deviceStarted||deviceRevoked||deviceLive)return
+ if(deviceView?.reconnect(()=>pull()))return
  clearTimeout(launchTimer)
  if(phoneClient&&deviceStore.backed()&&typeof requestAnimationFrame==='function'){
   let sent=false
@@ -76,7 +77,10 @@ function restoredConnection(){
   requestAnimationFrame(()=>requestAnimationFrame(release))
   setTimeout(release,450)
  }else deviceStore.notify('ready')
- if(deviceView){deviceView.dispose();deviceView=null}
+ if(deviceView){
+  deviceView.dispose();deviceView=null
+  if(phoneClient)nativeState()
+ }
  if(phoneClient)deviceStore.notify(prefs.theme==='light'?'light':'dark')
  deviceLive=true
  if(!deviceStore.backed())try{
@@ -91,6 +95,7 @@ async function showDeviceView(early=false){
  if(deviceLive||deviceRevoked||box.open||deviceView||finderOpen||writing)return
  if(early&&!savedCopy){setTimeout(()=>showDeviceView(),700);return}
  if(savedCopy&&savedCopy.scope!==libraryScope)return
+ if(phoneClient&&typeof notifyPhone==='function')notifyPhone('sheet')
  deviceView=localReader(savedCopy,()=>readerCourses(syllabus,siLabels,savedCopy?.si))
  revealLibrary()
 }

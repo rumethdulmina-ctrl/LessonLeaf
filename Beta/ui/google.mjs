@@ -23,7 +23,7 @@ function signInError(e){
 export async function connect(start,show){
  const config=await fetch('/api/config',{cache:'no-store',redirect:'error',credentials:'omit'})
  if(!config.ok)throw Error('Sign-in settings unavailable (HTTP '+config.status+'). Please retry.')
- const forget=()=>{try{localStorage.removeItem('lessonleaf.active.v1');indexedDB.deleteDatabase('LessonLeaf-Device')}catch{}}
+ const forget=()=>{try{localStorage.removeItem('lessonleaf.active.v1');indexedDB.deleteDatabase('LessonLeaf-Device');sessionStorage.removeItem('leaf.timer.v1');sessionStorage.removeItem('leafView')}catch{}}
  const web=await config.json()
  if(location.hostname==='lessonleaf-google-beta.netlify.app'&&(
   web.projectId!=='lessonleaf-beta'||web.authDomain!=='lessonleaf-beta.firebaseapp.com'||

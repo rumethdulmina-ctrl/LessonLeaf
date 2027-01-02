@@ -1,5 +1,9 @@
 [
   {
+    "version": "0.22.0",
+    "summary": "Open a saved web library without signal. Review notes one at a time or start a local Focus session. Finish practice to return to your synced library."
+  },
+  {
     "version": "0.21.1",
     "summary": "Liquid Glass now works with earlier iPhone tab bars. Open Library settings → Appearance · Liquid Glass, switch it on, then save. Slide between tabs to try it."
   },

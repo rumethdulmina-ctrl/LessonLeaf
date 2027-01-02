@@ -6,7 +6,7 @@ async function manageGoogleAccess(){
  if(!box.open)box.showModal()
  const panel=$('googleLink')
  const send=input=>request(input,'/api/google-link')
- const openGoogle='<a class="goGoogle" href="https://lessonleaf-google-beta.netlify.app/original/'+(phoneClient?'phone':'desktop')+'" target="_blank" rel="noopener noreferrer">Open Google sign-in '+icon('chevron-right',16)+'</a>'
+ const openGoogle='<a class="goGoogle" href="https://lessonleaf-google-beta.netlify.app/original/'+(phoneClient?'phone':'desktop')+'?action=copy" target="_blank" rel="noopener noreferrer">Open Google sign-in '+icon('chevron-right',16)+'</a>'
  const message=(title,description)=>{
   panel.innerHTML='<h3>'+esc(title)+'</h3><p role="status">'+esc(description)+'</p><button class="primary" onclick="closeBox()">Done</button>'
  }
@@ -21,7 +21,7 @@ async function manageGoogleAccess(){
  await run(async()=>{
   const info=await send({action:'status'})
   if(info.hint){
-   panel.innerHTML='<h3>Connected to '+esc(info.hint)+'</h3><p>You can sign in with Google on the original LessonLeaf website. In the Google window, open Library settings and choose Copy to Firebase for a one-time copy.</p>'+openGoogle+'<p>Removing access stops sync with the original. It does not delete separate backups or saved offline copies.</p><button class="minor">Remove Google access</button>'
+   panel.innerHTML='<h3>Connected to '+esc(info.hint)+'</h3><p>Open Google sign-in to review a one-time copy. You choose whether to copy your recordings and notes.</p>'+openGoogle+'<p>Removing access stops sync with the original. It does not delete separate backups or saved offline copies.</p><button class="minor">Remove Google access</button>'
    panel.querySelector('button').onclick=()=>{
     panel.innerHTML='<h3>Remove Google access?</h3><p>Your original library and ChatGPT sign-in stay available.</p><button class="primary">Confirm removal</button> <button class="minor" onclick="closeBox()">Cancel</button>'
     panel.querySelector('button').onclick=()=>run(async()=>{

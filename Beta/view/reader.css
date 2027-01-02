@@ -153,3 +153,39 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
  main,header{padding-left:calc(90px + var(--left))}
 }
 .shortcuts:has(>button:nth-child(3):last-child){grid-template-columns:repeat(3,1fr)}
+
+/* Keep practice usable above the keyboard and in short landscape windows. */
+#timerChip,.review,#returnLive,.practice button{border-radius:16px;color:var(--accent);background:var(--soft);padding:8px 14px;min-height:44px}
+.review,#returnLive{width:100%;display:flex;align-items:center;justify-content:space-between;margin-block:12px}
+#returnLive{justify-content:center}
+.practice{padding:clamp(12px,4vw,23px);border-radius:22px;background:var(--paper);border:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr);gap:16px;text-align:center}
+.practice h2{font-size:21px;line-height:1.35;overflow-wrap:anywhere;margin:12px 0}
+.answer{white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;line-height:1.6;border-top:1px solid var(--line);padding-top:14px}
+.commands,.durations{display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.durations{grid-template-columns:repeat(4,minmax(0,1fr))}
+.durations button{font-size:14px;padding-inline:2px}
+.durations button[aria-pressed=true]{box-shadow:inset 0 0 0 2px currentColor}
+.practice button:disabled{opacity:.55;cursor:default}
+.practice .tinted{color:var(--paper);background:var(--accent)}
+#clock{font:650 clamp(54px,13vw,80px)/1.06 system-ui,sans-serif;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+#elapsed{accent-color:var(--accent);width:100%;height:10px}
+#reviewBar{margin:0 0 12px}
+:host([data-lens=yes]) nav{box-shadow:inset 0 1px 1px #ffffff50,inset 0 -1px 2px #7093aa33,0 6px 20px #031d3430}
+:host([data-lens=yes]) nav button[aria-pressed=true]{background:linear-gradient(145deg,#ffffff19,transparent 55%),var(--soft);box-shadow:inset 0 1px 2px #ffffff45,inset 0 -1px 1px #6d92a528}
+@media(max-height:520px){
+ header{padding-block:calc(3px + var(--top)) 3px;min-height:42px}
+ header .brand{font-size:20px}
+ .practice{gap:8px;padding:10px 14px}
+ #clock{font-size:46px}
+ #tool h1{font-size:21px;margin:5px 0}
+}
+@media(max-width:900px){
+ :host([data-typing=yes]) nav{display:none}
+ :host([data-typing=yes]) main{padding-bottom:calc(16px + var(--btm))}
+}
+@media(orientation:landscape) and (max-height:520px) and (min-width:560px){
+ main{padding-bottom:calc(18px + var(--btm))}
+ nav button{flex-direction:column;font-size:11px;padding:0;gap:1px}
+}
+@media(prefers-reduced-motion:reduce){.brand svg{animation:none}}
+:host([data-motion=reduce]) .brand svg{animation:none}

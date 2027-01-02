@@ -21,7 +21,7 @@
   original.hidden=true
   el('account').textContent='Sign in to your original LessonLeaf library. Your Google beta library stays separate.'
  }
- const forget=()=>{try{localStorage.removeItem(marker);if(bridge)return;localStorage.removeItem('lessonleaf.active.v1');indexedDB.deleteDatabase('LessonLeaf-Device')}catch{}}
+ const forget=()=>{try{localStorage.removeItem(marker);if(bridge)return;localStorage.removeItem('lessonleaf.active.v1');indexedDB.deleteDatabase('LessonLeaf-Device');sessionStorage.removeItem('leaf.timer.v1');sessionStorage.removeItem('leafView')}catch{}}
  const remember=()=>{try{localStorage.setItem(marker,'1')}catch{}}
  const retryWith=fn=>{retry.hidden=false;retry.onclick=fn}
  const busy=on=>{for(const b of [button,pair,create])b.disabled=on;retry.hidden=true}

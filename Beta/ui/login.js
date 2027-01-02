@@ -99,6 +99,7 @@ function setupLibrary(session,logout){
  <details id="review"><summary>View rules</summary><textarea id="rules" aria-label="Firestore rules" readonly rows="8" spellcheck="false"></textarea></details></li></ol></details>
  <button id="check">${session.connected?'Open library':'Check connection'}</button>
  <button id="switchUser">Use another Google account</button>`
+ by('ownerGuide').hidden=!showGuide
  if(!session.connected&&by('originalLink')){
   const access=by('originalLink')
   access.textContent='Open my original library'

@@ -121,6 +121,16 @@ function launchShortcut(){
  if(!pendingShortcut||!ready||box.open||finderOpen)return
  const action=pendingShortcut
  pendingShortcut=''
+ if(action==='copy'){
+  if(!window.leafGoogle?.bridge||demo)return
+  const clean=new URL(location.href)
+  clean.searchParams.delete('action')
+  history.replaceState(history.state,'',clean)
+  // This shortcut only previews a transfer. The user still chooses the account
+  // during sign-in and confirms the matching destination before any write.
+  googleCopy()
+  return
+ }
  if(!['add','find','resume','focus','appearance'].includes(action))return
  const url=new URL(location.href)
  url.searchParams.delete('action')

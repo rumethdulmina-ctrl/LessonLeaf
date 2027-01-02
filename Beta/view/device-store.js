@@ -37,6 +37,7 @@ const deviceStore=(()=>{
  function clear(disable=false){
   nativeScope='';last='';if(disable){set(off,'yes');revoked=true}
   set(mark,null)
+  try{sessionStorage.removeItem('leaf.timer.v1');sessionStorage.removeItem('leafView')}catch{}
   notify('clear')
   return withStore(store=>store.clear())
  }

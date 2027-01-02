@@ -47,7 +47,7 @@ async function page(path,hosted=false,bridge=false,restored=false){
 }
 try{
  const a=await page('/phone/app',true)
- const b=await page('/phone',false,true)
+ const b=await page('/phone?action=copy',false,true)
  await waitFor(()=>!b.q('#startGoogle').disabled)
  b.q('#startGoogle').click()
  await waitFor(()=>!b.q('#googleOptions').hidden)
@@ -57,6 +57,7 @@ try{
  a.q('[aria-label="Library settings"]').click()
  a.q('[onclick="manageGoogleAccess()"]').click()
  await waitFor(()=>a.q('#pairCode'))
+ assert.match(a.q('.goGoogle').href,/original\/phone[?]action=copy$/)
  a.q('#pairCode').value=b.q('#pin').textContent
  a.q('#googleLink button').click()
  await waitFor(()=>a.q('[data-choose=allow]'))
@@ -68,6 +69,10 @@ try{
  assert.equal(b.w.eval('db[0].t'),210)
  assert(b.w.leafGoogle.bridge)
  assert(!b.q('#googleFlow'))
+ await waitFor(()=>b.q('#copyLibrary')?.textContent.includes('Original library kept'))
+ assert(!b.w.location.search.includes('action=copy'))
+ assert(!b.q('#confirmCopy'))
+ b.q('#copyLibrary .primary').click()
  b.q('[aria-label="Library settings"]').click()
  b.q('[onclick="googleCopy()"]').click()
  await waitFor(()=>b.q('#copyLibrary')?.textContent.includes('Original library kept'))

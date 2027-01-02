@@ -25,7 +25,7 @@ function nativeState(){
   // The native shell ignores 'sheet' until its first theme + tab message.
   // Avoid showing its bar again during navigation, edits or background sync.
   const theme=prefs.theme==='light'?'light':'dark'
-  const liquid=document.body.classList.contains('liquidUI')
+  const liquid=!!deviceView||document.body.classList.contains('liquidUI')
   if(!d&&!liquid||theme!==nativeDockTheme){
    notifyPhone(theme+screenIndex)
    nativeDockTheme=theme

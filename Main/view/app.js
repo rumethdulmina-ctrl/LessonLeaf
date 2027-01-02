@@ -296,7 +296,7 @@ async function pull(){
   prepareResume()
   applyDraftTopic()
   openRequestedFolder()
-  if(phoneClient&&mobileReady)launchShortcut()
+  if(phoneClient?mobileReady:window.leafGoogle?.bridge&&pendingShortcut==='copy')launchShortcut()
  }catch(e){
   if(start!==serial)return
   showSync('Sync unavailable');deviceLost()
