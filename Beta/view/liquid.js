@@ -12,7 +12,7 @@ function setupLensChoice(form,draft,paint){
  let enabled=lensEnabled()&&draft.surface==='glass'
  form.querySelector('.tonePicker').insertAdjacentHTML('afterend',`
  <section class="lensChoice">
- <button id="lensToggle" type="button" role="switch" aria-checked="false"><b>Liquid Glass</b><i aria-hidden="true"></i></button>
+ <button id="lensToggle" type="button" role="switch" aria-describedby="lensHelp" aria-checked="false"><b>Liquid Glass</b><i aria-hidden="true"></i></button>
  <div class="lensSample" hidden><div id="sampleDock" role="group" aria-label="Tab preview"></div></div>
  <p id="lensHelp">A floating tab bar on this device.</p>
  </section>`)
@@ -23,7 +23,7 @@ function setupLensChoice(form,draft,paint){
   toggle.setAttribute('aria-checked',String(enabled))
   wrap.hidden=!enabled
   if(enabled&&!sample)sample=glassDock(preview,0,null)
-  $('lensHelp').textContent=enabled?'Slide across the preview. Release to select a tab.':'A floating tab bar on this device.'
+  $('lensHelp').textContent=enabled?'Slide across the tabs to preview. Release to select.':'Add highlights to your dashboard and a sliding glass tab bar.'
  }
  toggle.onclick=()=>{
   enabled=!enabled
@@ -41,12 +41,14 @@ function setupLensChoice(form,draft,paint){
 let mountedDock
 function renderPhoneDock(){
  const bar=$('phoneTabs')
- bar.hidden=!!bridge
- if(bridge)return
- const on=prefs.surface==='glass'&&lensEnabled()
+ const on=!offlinePhone&&ready&&prefs.surface==='glass'&&lensEnabled()
+ // Only one dock owns the bottom inset, including on the original iOS shell.
+ bar.hidden=!!bridge&&!on
+ document.body.classList.toggle('inApp',bar.hidden)
  document.body.classList.toggle('liquidUI',on)
  if(!on){
   mountedDock?.dispose();mountedDock=null
+  if(bar.hidden){bar.replaceChildren();return}
   bar.innerHTML=phoneNav.map((name,i)=>`<button aria-current="${i===screenIndex?'page':'false'}" onclick="phoneTab(${i})" class="${i===2?'newTab':''}"><span>${icon(navImages[i],i===2?25:21)}</span>${name}</button>`).join('')
   return
  }
@@ -77,6 +79,8 @@ function glassDock(bar,selected,navigate){
  }
  function draw(value){
   position=value
+  // The highlight follows the finger across the curved surface.
+  glass.style.setProperty('--lightAt',(28+44*value/(count-1)).toFixed(1)+'%')
   glass.style.setProperty('--at',((value+.5)*length/count).toFixed(2)+'px')
  }
  function glide(now){

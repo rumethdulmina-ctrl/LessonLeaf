@@ -1,5 +1,9 @@
 [
   {
+    "version": "0.21.1",
+    "summary": "Liquid Glass now works with earlier iPhone tab bars. Open Library settings → Appearance · Liquid Glass, switch it on, then save. Slide between tabs to try it."
+  },
+  {
     "version": "0.21.0",
     "summary": "Try Liquid Glass in Library settings → Appearance. Slide across the floating phone tabs to preview your selection, then release to open it."
   },

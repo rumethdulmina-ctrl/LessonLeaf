@@ -47,7 +47,7 @@ function launchAppearance(){
  }catch{}
 }
 function appearanceButton(){
- return '<button class="switch lookButton" onclick="appearance()">'+icon('sliders-horizontal',18)+' Appearance</button>'
+ return '<button class="switch lookButton" onclick="appearance()">'+icon('sliders-horizontal',18)+(phoneClient&&!offlinePhone?' Appearance · Liquid Glass':' Appearance')+'</button>'
 }
 function appearance(){
  if(!ready||writing)return
@@ -72,7 +72,7 @@ function appearance(){
  <div role="alert" id="lookError"></div>
  <div class="lookFoot"><button type="button" id="resetLook">Reset</button><button class="primary" type="submit">${icon('check',17)} Save appearance</button></div></form>`
  const form=$('looks')
- const lens=phoneClient&&!bridge?setupLensChoice(form,draft,()=>paint()):null
+ const lens=phoneClient&&!offlinePhone?setupLensChoice(form,draft,()=>paint()):null
  function paint(reset=false){
   lens?.update(reset)
   for(const key of [...Object.keys(labels),'custom'])form.elements[key].value=draft[key]

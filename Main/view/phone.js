@@ -14,13 +14,24 @@ function phoneBuild(){
  return handlers?.leafDashboard?'iPhone 0.8.1':handlers?.leafInstant?'iPhone 0.8.0':handlers?.leafEdge?'iPhone 0.7.0':handlers?.leafDevice?'iPhone 0.6.0':bridge?'iPhone 0.5.x':'Mobile web'
 }
 const notifyPhone=value=>{if(bridge)bridge.postMessage(value)}
+let nativeDockTheme=''
 function nativeState(){
  if(!mobileReady)return
  const d=box.open&&!miniActive()
  document.body.classList.toggle('docked',miniActive())
  document.body.classList.toggle('sheetOpen',d)
  document.documentElement.style.colorScheme=prefs.theme==='light'?'light':'dark'
- notifyPhone(d?'sheet':(prefs.theme!=='light'?'dark':'light')+screenIndex)
+ if(bridge){
+  // The native shell ignores 'sheet' until its first theme + tab message.
+  // Avoid showing its bar again during navigation, edits or background sync.
+  const theme=prefs.theme==='light'?'light':'dark'
+  const liquid=document.body.classList.contains('liquidUI')
+  if(!d&&!liquid||theme!==nativeDockTheme){
+   notifyPhone(theme+screenIndex)
+   nativeDockTheme=theme
+  }
+  if(d||liquid)notifyPhone('sheet')
+ }
  deviceStore.notify(prefs.theme==='light'?'light':'dark')
 }
 function phoneReconnect(){

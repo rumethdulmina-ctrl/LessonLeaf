@@ -62,7 +62,7 @@ body.phone .liquidDock.held .lensGlass{
 }
 body.phone .lensGlass:after{
  content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;
- background:radial-gradient(68% 14% at 43% 101%,#74efff8c,transparent 80%),radial-gradient(59% 12% at 60% 0%,#b8ffff99,transparent 85%),linear-gradient(106deg,#ffffff30,transparent 18%,transparent 84%,#cc9aff38);
+ background:radial-gradient(68% 14% at var(--lightAt,43%) 101%,#74efff8c,transparent 80%),radial-gradient(59% 12% at calc(100% - var(--lightAt,40%)) 0%,#b8ffff99,transparent 85%),linear-gradient(106deg,#ffffff30,transparent 18%,transparent 84%,#cc9aff38);
  box-shadow:inset 2px 0 2px #ffac6433,inset -2px 0 3px #79a7ff38
 }
 body.phone .liquidDock.held .lensGlass:after{opacity:1}
@@ -105,4 +105,41 @@ body.phone[data-motion=reduce] .upright.held .lensStrip{transform:translateY(cal
  body.phone .liquidDock .lensGlass{color:var(--button)}
  body.phone[data-theme=dark] .liquidDock .lensGlass{color:#86edce}
  body.phone[data-theme=dark] #lensToggle[aria-checked=true] i{background:#19745b}
+}
+
+/* Use a shallow, accent-tinted reflection on content. Keep live blur confined
+   to the dock and the small header buttons, away from long scrolling lists. */
+body.phone.liquidUI[data-surface=glass]{
+ --ll-glow:linear-gradient(152deg,#ffffffac,transparent 32%,transparent 74%,#ffffff63);
+ --ll-sheen:inset 0 1px 1px #fffffffa,inset 1px 0 1px #fff9,inset 0 -1px 1px #386a8261,0 6px 18px #182e4110;
+ --ll-tint:var(--soft);
+ --ll-edge:#49727329
+}
+body.phone.liquidUI[data-theme=dark][data-surface=glass]{
+ --ll-glow:linear-gradient(152deg,#ffffff14,transparent 36%,transparent 72%,#ffffff08);
+ --ll-sheen:inset 0 1px 1px #ffffff36,inset 1px 0 1px #ffffff13,inset 0 -1px 1px #bbdaff15,0 5px 15px #0002;
+ --ll-edge:#c9f3ff24
+}
+@supports(color:color-mix(in srgb,white,black)){
+ body.phone.liquidUI[data-surface=glass]{--ll-tint:color-mix(in srgb,var(--green) 6%,var(--panel))}
+}
+body.phone.liquidUI[data-surface=glass] #leafPhone05 :is(#studyStrip,.phoneDiscover,.tile,.weekStrip>button,.round,.studioTabs){
+ background:var(--ll-glow),radial-gradient(105% 115% at 5% 100%,var(--ll-tint),transparent 90%),var(--panel)!important;
+ border-color:var(--ll-edge);box-shadow:var(--ll-sheen)!important
+}
+body.phone.liquidUI #leafPhone05 #phonePage :is(.hero,.hero .focusLine i,#studyStrip svg),
+body.phone.liquidUI #leafPhone05 #studio.inlineStudy .studioTabs button[aria-pressed=true]{box-shadow:var(--ll-sheen)}
+body.phone.liquidUI #leafPhone05 #phonePage .hero .focusLine i{background:linear-gradient(150deg,#fff9,transparent 45%),#b5f6d9}
+body.phone.liquidUI #leafPhone05 #phoneTabs.liquidDock button[aria-current=page]{background:none;box-shadow:none;color:inherit}
+body.phone #leafPhone05 #phoneTabs[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){
+ body.phone.liquidUI:not([data-motion=reduce]) #leafPhone05 :is(.round,.phoneDiscover,.tile,#studyStrip button,.weekStrip>button,.hero .focusLine i){
+  transition:transform .28s cubic-bezier(.21,1.3,.35,1)
+ }
+ body.phone.liquidUI:not([data-motion=reduce]) #leafPhone05 :is(#studyStrip button:active,.hero:active .focusLine i,.round:active){
+  transform:scale(.93);transition-duration:.09s
+ }
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){
+ body.phone.liquidUI[data-surface=glass] #leafPhone05{--ll-glow:none;--ll-tint:var(--panel);--ll-sheen:none;--ll-edge:var(--hair)}
 }

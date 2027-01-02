@@ -7,7 +7,8 @@ import worker from './Main/dist/server/index.js'
 const get=f=>read(f,'utf8')
 const site='https://synthetic.example.test'
 const pause=n=>new Promise(resolve=>setTimeout(resolve,n))
-for(const variant of ['Main','Beta']){
+for(const [variant,legacy] of [['Main',false],['Main',true],['Beta',false],['Beta',true]]){
+ const messages=[]
  const version=JSON.parse(get(variant+'/releases.json'))[0].version
  const html=variant==='Main'?await (await worker.fetch(new Request(site+'/phone?demo=1',{headers:{'oai-authenticated-user-id':'synthetic'}}),{})).text():
   '<html><body>'+get('Beta/dist/assets/phone.html')+'<script>'+get('Beta/dist/assets/phone.js')+'</script></body></html>'
@@ -15,6 +16,7 @@ for(const variant of ['Main','Beta']){
  let vertical=false
  log.on('jsdomError',e=>issues.push(e.message.slice(0,180)))
  const {window:w}=new JSDOM(html,{runScripts:'dangerously',url:site+'/phone?demo=1',pretendToBeVisual:true,virtualConsole:log,beforeParse(w){
+  if(legacy)w.webkit={messageHandlers:{leafTabs:{postMessage:value=>messages.push(value)}}}
   w.matchMedia=()=>({matches:false})
   if(variant==='Beta')w.leafSession={name:'Sample',personal:false}
   w.localStorage.setItem('lessonleaf-tools',version)
@@ -35,6 +37,10 @@ for(const variant of ['Main','Beta']){
  try{
   await pause(40);assert.deepEqual(issues,[])
   assert(!q('.liquidDock'))
+  if(legacy){
+   assert(q('#phoneTabs').hidden)
+   assert.match(messages.at(-1),/^(dark|light)0$/)
+  }
   settings()
   for(const theme of ['dark','oled','light']){
    q('[data-tone='+theme+']').click()
@@ -43,7 +49,7 @@ for(const variant of ['Main','Beta']){
    assert(!q('.lensSample').hidden)
    q('#sampleDock [data-slot="3"]').click()
    assert.equal(q('#sampleDock [aria-pressed=true]').textContent.trim(),'Notes')
-   assert.equal(active(),'Home')
+   if(!legacy)assert.equal(active(),'Home')
    q('#lensToggle').click()
   }
   q('#lensToggle').click()
@@ -53,6 +59,13 @@ for(const variant of ['Main','Beta']){
   q('#looks [type=submit]').click();await pause(25)
   assert.deepEqual(issues,[])
   assert.equal(w.document.body.dataset.oled,'yes')
+  assert(!q('#phoneTabs').hidden)
+  assert(!w.document.body.classList.contains('inApp'))
+  if(legacy){
+   assert.equal(messages.at(-1),'sheet')
+   assert(messages.includes('dark0'))
+   messages.length=0
+  }
   assert.equal(w.document.querySelectorAll('#phoneTabs button').length,5)
   assert(q('#phoneTabs .lensGlass[aria-hidden=true]'))
   event(button(0),'down',35);event(button(0),'move',145)
@@ -73,12 +86,17 @@ for(const variant of ['Main','Beta']){
   event(button(1),'down',30,96);event(button(1),'up',30,281)
   assert.equal(active(),'Saved')
   button(0).click()
+  if(legacy)assert(messages.length && messages.every(v=>v==='sheet'))
   settings();q('#resetLook').click()
   assert.equal(q('#lensToggle').getAttribute('aria-checked'),'false')
   q('#looks [type=submit]').click();await pause(15)
   assert(!q('#phoneTabs.liquidDock'))
-  assert.equal(active(),'Home')
+  if(legacy){
+   assert(q('#phoneTabs').hidden)
+   assert(w.document.body.classList.contains('inApp'))
+   assert.match(messages.at(-1),/^(dark|light)0$/)
+  }else assert.equal(active(),'Home')
   assert.deepEqual(issues,[])
-  console.log('PASS',variant,version,'light, dark, OLED, opt-in, preview, cancel, drag, snap, orientation, keyboard click and reset')
+  console.log('PASS',variant,legacy?'iOS bridge':'web',version,'light, dark, OLED, opt-in, preview, cancel, drag, snap, orientation, keyboard click and reset')
  }finally{w.close()}
 }
