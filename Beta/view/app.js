@@ -65,6 +65,7 @@ function sidebar(){
   <div class=vine>${frond()}</div>
  ${ready?languageButtons()+themeButton()+appearanceButton()+offlineControl():''}
  <button class="switch" onclick="menu(false);showUpdates()">${icon('refresh-cw',17)} Dashboard updates</button>
+ ${!demo?`<a class="getapp" href="/original/desktop?action=copy" target="_blank" rel="noopener">${icon('cloud-check',17)} Bring my original library</a>`:''}
  <a class="getapp" href="/downloads" target="_blank" rel="noopener">${icon('download',17)} Download apps</a>
  <a class="getapp" href="/recordings" target="_blank" rel="noopener">${icon('library-big',17)} Class library</a>
  <button class="switch" onclick="location.assign('${demo?'/app':'/app?demo=1'}')">${icon(demo?'library':'monitor-play',17)}${demo?'Open my library':'Preview sample library'}</button>

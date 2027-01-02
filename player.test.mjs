@@ -128,7 +128,13 @@ for(const path of ['/phone/app','/desktop','/phone','/']){
    assert.equal(w.eval('editor.t'),jump)
   }
   click('#turnMovie')
-  assert(!q('#turnHint').hidden);assert.equal(pane.dataset.layout,'portrait')
+  assert.equal(d.documentElement.dataset.tablet,'left')
+  assert.equal(pane.dataset.layout,'wide');assert.equal(get('screen-w'),'759px')
+  assert.equal(get('screen-h'),'393px')
+  assert.equal(q('#movie'),frame);assert.equal(p.t,previous.t);assert.equal(p.r,1.5)
+  click('#filmUpright')
+  assert.equal(d.documentElement.dataset.tablet,undefined)
+  assert.equal(pane.dataset.layout,'portrait')
   assert.equal(get('screen-w'),'393px')
   assert.equal(get('screen-h'),'759px')
   for(const [width,height] of [[734,372],[844,390],[667,375],[932,430],[640,280],[393,759],[320,568],[734,372]]){

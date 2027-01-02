@@ -1,11 +1,11 @@
-// The system owns display rotation. Keep the same iframe and reading position
+// Prefer physical landscape when available. Keep the same iframe and reading position
 // across orientation changes, keyboard resizes, full screen and mini player.
 function bindPhoneTheater(){
  let cleanup=null,record=null,automatic=false,wide=false,frame=0
  function layout(){
   frame=0
   if(!box.open||!editor?.y||miniActive()){record=null;automatic=false;return}
-  const next=window.innerWidth>=480&&window.innerWidth>window.innerHeight
+  const next=!!tabletAngle||window.innerWidth>=480&&window.innerWidth>window.innerHeight
   if(record===editor&&next===wide)return
   if(record!==editor){record=editor;automatic=false}
   wide=next
@@ -33,9 +33,6 @@ function enterPhoneTheater(record){
  const exit=$('theater'),quality=$('qualityHelp'),more=$('qualityInfo')
  const exitGraphic=exit.innerHTML
  const tag=lessonLabel(subjects[record.s]),title=recordingLabel(record.title),lesson=lessonLabel(record.lesson||record.unit)
- const orientation=window.screen?.orientation
- const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||!!bridge
- const canLock=!ios&&typeof orientation?.lock==='function'
  const rotateIcon='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M18.5 10v4"/></svg>'
  pane.insertAdjacentHTML('afterbegin',`<div class="filmHeader">
   <button type=button id=returnToNotes aria-label="Back to recording">${icon('chevron-down',23)}</button>
@@ -50,16 +47,17 @@ function enterPhoneTheater(record){
  </div>`)
  pane.querySelector('.transport').insertAdjacentHTML('afterend',`<div class="filmActions">
   <button type=button id=filmMark>${icon('notebook-pen',19)} Take note</button>
-  <button type=button id=turnMovie aria-controls=turnHint aria-expanded=false>${rotateIcon} ${canLock?'Landscape':'Rotate help'}</button>
-  <p role=status id=turnHint hidden></p>
+  <button type=button id=turnMovie>${rotateIcon} Tablet mode</button>
  </div>`)
  const seekBar=$('filmSeek'),elapsed=$('filmElapsed'),remaining=$('filmRemaining')
  const head=pane.querySelector('.filmHeader'),caption=pane.querySelector('.filmCaption'),actions=pane.querySelector('.filmActions')
- const turn=$('turnMovie'),hint=$('turnHint')
+ const turn=$('turnMovie')
+ exit.insertAdjacentHTML('afterend',`<button type="button" id="filmUpright" aria-label="Exit Tablet mode" title="Exit Tablet mode">${rotateIcon}</button>`)
+ const upright=$('filmUpright')
  const originalQuality=quality.getAttribute('aria-label')
  quality.setAttribute('aria-label','YouTube quality settings')
  exit.innerHTML=icon('x',22)
- let dragging=false,layout='',fadeTimer,alive=true,locked=false,requested=false
+ let dragging=false,layout='',fadeTimer,alive=true
  function time(t){
   const total=record.d||0
   if(!dragging){
@@ -91,12 +89,12 @@ function enterPhoneTheater(record){
  }
  function fit(){
   if(!alive||!pane.isConnected)return
-  const w=desk.clientWidth||window.innerWidth,h=desk.clientHeight||window.innerHeight
-  const mode=w>h&&w>=460?'wide':'portrait'
+  const w=desk.clientWidth||(tabletAngle?window.innerHeight:window.innerWidth)
+  const h=desk.clientHeight||(tabletAngle?window.innerWidth:window.innerHeight)
+  const mode=tabletAngle||w>h&&w>=460?'wide':'portrait'
   if(layout!==mode){
    layout=mode;pane.dataset.layout=mode
    more.hidden=true;quality.setAttribute('aria-expanded','false')
-   hint.hidden=true;turn.setAttribute('aria-expanded','false')
    pane.scrollTop=0;box.scrollTop=0;wake()
   }
   pane.style.setProperty('--screen-h',h+'px')
@@ -104,38 +102,7 @@ function enterPhoneTheater(record){
   pane.classList.toggle('shortRail',h<300)
  }
  function leave(){theaterMode(false)}
- function advice(){
-  if(!alive||layout==='wide')return
-  hint.hidden=!hint.hidden
-  turn.setAttribute('aria-expanded',String(!hint.hidden))
-  if(hint.hidden)return
-  hint.textContent=ios?
-   'Turn your iPhone sideways. If it stays upright, swipe down from the top right and switch off Portrait Orientation Lock in Control Center.':
-   'Turn your phone sideways. If the screen stays upright, enable Auto-rotate in your phone settings.'
-  hint.scrollIntoView({block:'nearest'})
- }
- function releaseOrientation(){
-  if(locked){try{orientation.unlock()}catch{}locked=false}
-  if(requested&&document.fullscreenElement===document.documentElement)document.exitFullscreen?.().catch(()=>{})
-  requested=false
- }
- turn.onclick=async()=>{
-  if(!canLock||!hint.hidden){advice();return}
-  if(turn.disabled)return
-  turn.disabled=true
-  try{
-   if(!document.fullscreenElement&&document.fullscreenEnabled&&document.documentElement.requestFullscreen){
-    await document.documentElement.requestFullscreen()
-    requested=true
-   }
-   if(!alive){releaseOrientation();return}
-   await orientation.lock('landscape')
-   locked=true
-   if(!alive)releaseOrientation()
-   else fit()
-  }catch{releaseOrientation();advice()}
-  finally{turn.disabled=false}
- }
+ turn.onclick=()=>setTablet('left')
  $('returnToNotes').onclick=leave
  $('filmMini').onclick=()=>setMini(true)
  $('filmMark').onclick=()=>{
@@ -150,7 +117,7 @@ function enterPhoneTheater(record){
  window.addEventListener('resize',fit)
  fit()
  return ()=>{
-  alive=false;releaseOrientation()
+  alive=false;upright.remove()
   progress.disconnect();resize?.disconnect()
   window.removeEventListener('resize',fit)
   clearTimeout(fadeTimer)
@@ -185,10 +152,10 @@ function attachMini(){
  $('miniClose').onclick=()=>leaveMini()
  $('miniPlay').onclick=()=>$('togglePlay').click()
  $('moveMini').onclick=e=>{
-  const from=box.getBoundingClientRect().top
+  const from=box.offsetTop
   const top=box.classList.toggle('dockTop')
   if(box.animate&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-   const delta=from-box.getBoundingClientRect().top
+   const delta=from-box.offsetTop
    box.animate([{transform:'translateY('+delta+'px)'},{transform:'none'}],{duration:310,easing:'cubic-bezier(.22,.9,.28,1)'})
   }
   e.currentTarget.setAttribute('aria-label',top?'Move to bottom':'Move to top')

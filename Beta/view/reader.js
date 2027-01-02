@@ -214,6 +214,18 @@ function localReader(snapshot,syllabusRows,opening=false){
    </section>
   </main>
   <nav aria-label="Library views" ${snapshot?'':'hidden'}>${tabs.map((t,i)=>'<button data-tab="'+t+'">'+icon(symbols[i])+t+'</button>').join('')}</nav>`
+ if(typeof tabletBound!=='undefined'&&tabletBound){
+  panel.toggleAttribute('data-tablet',!!tabletAngle)
+  const select=document.createElement('select')
+  select.setAttribute('aria-label','Tablet mode')
+  for(const [side,label] of [['auto','Auto'],['left','Turn left'],['right','Turn right']])select.add(new Option(label,side))
+  select.value=tabletSide
+  select.onchange=()=>setTablet(select.value)
+  const label=document.createElement('label')
+  label.className='savedTablet'
+  label.append('Tablet mode ',select)
+  root.querySelector('main').append(label)
+ }
  const clean=v=>String(v||'').normalize('NFKC').toLowerCase().replace(/[\u200b-\u200d]/g,'')
  function draw(){
   const term=clean($('search').value).trim().split(/\s+/)

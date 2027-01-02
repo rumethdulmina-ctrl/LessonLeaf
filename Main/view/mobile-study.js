@@ -10,10 +10,10 @@ function mobileStudy(panel,draw,exit){
   if(!active)return
   const keyboard=!!(vv&&innerHeight-vv.height>115&&panel.contains(document.activeElement))
   root.classList.toggle('typing',keyboard)
-  root.style.setProperty('--visibleH',(vv?.height||innerHeight)+'px')
-  root.style.setProperty('--visibleY',(vv?.offsetTop||0)+'px')
+  root.style.setProperty('--visibleH',(tabletAngle?root.clientHeight||innerWidth:vv?.height||innerHeight)+'px')
+  root.style.setProperty('--visibleY',(tabletAngle?0:vv?.offsetTop||0)+'px')
   const dock=document.querySelector('#box.miniDock')
-  root.style.setProperty('--playerH',dock?Math.ceil(dock.getBoundingClientRect().height+12)+'px':'0px')
+  root.style.setProperty('--playerH',dock?Math.ceil(dock.getBoundingClientRect()[tabletAngle?'width':'height']+12)+'px':'0px')
  }
  const later=()=>requestAnimationFrame(measure)
  function monitor(enable){
@@ -26,7 +26,7 @@ function mobileStudy(panel,draw,exit){
  function savePlace(){
   const point=current()
   if(!point)return
-  point.top=scrollY
+  point.top=tabletY()
   point.log=document.getElementById('chatBody')?.scrollTop
   if(point.peer&&document.getElementById('draft'))draft.set(point.peer.id,document.getElementById('draft').value)
   if(point.view==='video')point.url=document.getElementById('videoURL')?.value
@@ -34,7 +34,7 @@ function mobileStudy(panel,draw,exit){
  function present(point,back){
   reverse=back
   draw(point.view,point.peer)
-  window.scrollTo(0,point.top||0)
+  tabletScroll(point.top||0)
   panel.querySelector('.toolBack')?.focus({preventScroll:true})
  }
  function leave(unwind){
@@ -53,7 +53,7 @@ function mobileStudy(panel,draw,exit){
   document.body.append(panel)
   exit()
   from?.focus?.({preventScroll:true})
-  window.scrollTo(0,origin)
+  tabletScroll(origin)
   if(!navigator.onLine&&typeof deviceLost==='function')deviceLost()
   if(unwind&&n&&mark()===serial)history.go(-n)
  }
@@ -90,7 +90,7 @@ function mobileStudy(panel,draw,exit){
   open(view,peer=null){
    if(!active){
     if(!root||root.hidden||panel.open||document.querySelector('dialog:modal'))return false
-    origin=scrollY;from=document.activeElement;serial=Date.now();popping=false
+    origin=tabletY();from=document.activeElement;serial=Date.now();popping=false
     root.insertBefore(panel,document.getElementById('phoneTabs'))
     root.classList.add('studying')
     panel.classList.add('inlineStudy')
@@ -117,11 +117,11 @@ function mobileStudy(panel,draw,exit){
    const input=document.getElementById('draft')
    if(talking&&input)input.value=draft.get(point.peer.id)||''
    measure()
-   if(point.top&&!talking)requestAnimationFrame(()=>{if(point===current())window.scrollTo(0,point.top)})
+   if(point.top&&!talking)requestAnimationFrame(()=>{if(point===current())tabletScroll(point.top)})
   },
   restore(){
    const point=current()
-   if(point?.top&&!point.peer){window.scrollTo(0,point.top);point.top=0}
+   if(point?.top&&!point.peer){tabletScroll(point.top);point.top=0}
    if(point?.log!=null&&document.getElementById('chatBody')){
     document.getElementById('chatBody').scrollTop=point.log
     point.log=null

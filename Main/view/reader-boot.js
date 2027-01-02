@@ -2,6 +2,7 @@
  // Only the trusted bundled native reader receives a local device payload.
  const packed='__LOCAL_PAYLOAD__'
  const native=!!window.webkit?.messageHandlers?.leafStartup
+ if(location.pathname.startsWith('/phone')||location.pathname==='/app'&&window.matchMedia?.('(max-width:760px), (pointer:coarse)').matches)bindTablet()
  let snapshot
  if(native){
   try{snapshot=JSON.parse(new TextDecoder().decode(Uint8Array.fromBase64?Uint8Array.fromBase64(packed):Uint8Array.from(atob(packed),c=>c.charCodeAt(0))))}catch{}

@@ -249,7 +249,7 @@ for(const path of ['/assets/study.ttf','/assets/landscape.webp']){
  assert.equal(res.status,200)
  assert.match(res.headers.get('cache-control'),/max-age=[1-9]/)
 }
-for(const control of ['id=filmSeek','id=miniToggle','id=turnMovie','id=turnHint','id=filmMini','id=filmMark']){
+for(const control of ['id=filmSeek','id=miniToggle','id=turnMovie','id="filmUpright"','id=filmMini','id=filmMark']){
  assert(phoneUI.includes(control)&&lightShell.includes(control))
  assert(!html.includes(control))
 }

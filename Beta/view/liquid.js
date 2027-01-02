@@ -43,7 +43,7 @@ function renderPhoneDock(){
  const bar=$('phoneTabs')
  const on=!offlinePhone&&ready&&prefs.surface==='glass'&&lensEnabled()
  // Only one dock owns the bottom inset, including on the original iOS shell.
- bar.hidden=!!bridge&&!on
+ bar.hidden=!!bridge&&!on&&!tabletAngle
  document.body.classList.toggle('inApp',bar.hidden)
  document.body.classList.toggle('liquidUI',on)
  if(!on){
@@ -66,13 +66,14 @@ function glassDock(bar,selected,navigate){
   '<div class="lensGlass" aria-hidden="true"><div class="lensStrip">'+labels.map(label=>'<div>'+label+'</div>').join('')+'</div></div>'
  const controls=Array.from(bar.querySelectorAll('button'))
  const glass=bar.querySelector('.lensGlass')
- let vertical=false,length=0,down=null,frame=0,position=selected,source=selected,target=selected,start=0,ignoreUntil=0
+ let spin=0,vertical=false,length=0,down=null,frame=0,position=selected,source=selected,target=selected,start=0,ignoreUntil=0
  const reduced=()=>document.body.dataset.motion==='reduce'||matchMedia('(prefers-reduced-motion: reduce)').matches
- const axis=e=>vertical?e.clientY:e.clientX
+ const axis=e=>spin?(vertical?-spin*e.clientX:spin*e.clientY):vertical?e.clientY:e.clientX
  function measure(){
   const rect=bar.getBoundingClientRect()
-  vertical=rect.height>rect.width
-  length=vertical?rect.height:rect.width
+  spin=tabletAngle/90
+  vertical=spin?rect.width>rect.height:rect.height>rect.width
+  length=Math.max(rect.width,rect.height)
   bar.classList.toggle('upright',vertical)
   glass.style.setProperty('--track',length+'px')
   return rect
@@ -120,7 +121,9 @@ function glassDock(bar,selected,navigate){
   if(!length)return
   if(frame)cancelAnimationFrame(frame)
   frame=0;ignoreUntil=0
-  down={id:e.pointerId,x:e.clientX,y:e.clientY,origin:vertical?rect.top:rect.left,slot:Number(button.dataset.slot)}
+  down={id:e.pointerId,x:e.clientX,y:e.clientY,origin:spin?
+   (vertical?(spin===1?-rect.right:rect.left):(spin===1?rect.top:-rect.bottom)):
+   vertical?rect.top:rect.left,slot:Number(button.dataset.slot)}
   try{button.setPointerCapture(e.pointerId)}catch{}
   bar.classList.add('held')
   settle(down.slot)

@@ -25,7 +25,7 @@ function nativeState(){
   // The native shell ignores 'sheet' until its first theme + tab message.
   // Avoid showing its bar again during navigation, edits or background sync.
   const theme=prefs.theme==='light'?'light':'dark'
-  const liquid=!!deviceView||document.body.classList.contains('liquidUI')
+  const liquid=!!tabletAngle||!!deviceView||document.body.classList.contains('liquidUI')
   if(!d&&!liquid||theme!==nativeDockTheme){
    notifyPhone(theme+screenIndex)
    nativeDockTheme=theme
@@ -37,7 +37,7 @@ function nativeState(){
 function phoneReconnect(){
  if(window.leafGoogle?.bridge){location.reload();return}
  if(offlinePhone){location.href=phoneOrigin+'/phone/app';return}
- location.assign(bridge?'/phone/app':'/phone')
+ location.assign(bridge?'/phone/app':location.pathname+(new URLSearchParams(location.search).get('legacy')==='1'?'?legacy=1':''))
 }
 function phoneSync(value){
  connection=demo?'Sample library':value
@@ -55,7 +55,7 @@ function phoneError(){
  phoneRender()
 }
 function goTop(){
- window.scrollTo(0,0)
+ tabletScroll(0)
  const page=$('phonePage')
  enterView(...Array.from(page.children).slice(0,6))
 }
@@ -89,12 +89,13 @@ function phoneSettings(){
  box.innerHTML=`${topbar('My library')}
  <div class=profileLine>${logo}<div><strong>Dashboard ${phoneVersion}</strong><p>${phoneBuild()} · <span id=copyStatus>${offlinePhone?'Local':esc(copyStatus())}</span></p><p>${offlinePhone?'Offline syllabus':esc(connection)}</p></div></div>
  ${languageButtons()}
+ ${tabletOptions()}
  <div class=settingRows>
  ${!offlinePhone?`<button onclick="closeBox();chooseCourse()">${icon('layers')} Stream and subjects ${icon('chevron-right',17)}</button><button onclick="closeBox();showUpdates()">${icon('refresh-cw')} Dashboard updates ${icon('chevron-right',17)}</button>`:''}
  ${ready?`${themeButton()}${appearanceButton()}${offlineControl()}<button onclick="box.close();coach()">${icon('sparkles')} Ask LessonLeaf ${icon('chevron-right',17)}</button>
  <button onclick="closeBox();pull()">${icon('refresh-cw')} Sync now</button>`:''}
  <button onclick="closeBox();goCourse(-1,true)">${icon('book-open-check')} ${count} A/L lesson topics</button>
- ${!offlinePhone?`<a href="/downloads#${androidPhone?'android':'iphone'}" target="_blank" rel="noopener">${icon('download')} App updates</a>`:''}
+ ${!offlinePhone?`<a href="/downloads${window.leafGoogle?.bridge?'':'?legacy=1'}#${androidPhone?'android':'iphone'}" target="_blank" rel="noopener">${icon('download')} App updates</a>`:''}
  ${bridge?`<button onclick="notifyPhone('safari')">${icon('compass')} Open in Safari</button>`:''}
  ${!demo&&!offlinePhone&&!window.leafGoogle?`<button onclick="manageGoogleAccess()">${icon('cloud-check')} Google sign-in ${icon('chevron-right',17)}</button>`:''}
  ${!demo&&!offlinePhone&&window.leafGoogle?.bridge?`<button onclick="googleCopy()">${icon('cloud-check')} Copy to Firebase ${icon('chevron-right',17)}</button>`:''}
@@ -106,7 +107,7 @@ function phoneBar(){
  const home=screenIndex===0
  const title=screenIndex===3?'My notes':screenIndex===4?'Saved':sub<0?'Lessons':lessonLabel(subjects[sub])
  $('phoneBar').innerHTML=`<div class=barName>${home?`<span class=leafLogo>${logo}</span>LessonLeaf`:`${sub>=0?`<button class=round aria-label="All subjects" onclick="phoneFilter(-1)">${icon('chevron-left',23)}</button>`:''}<h1>${title}</h1>`}</div>
- <div class=barTools>${ready?`<button aria-label="Ask LessonLeaf" class="round glow" onclick="coach()">${icon('sparkles',20)}</button>`:''}<button class=round aria-label="Library settings" onclick="phoneSettings()">${icon('sliders-horizontal',20)}</button></div>`
+ <div class=barTools><button type=button id=tabletOff class=round aria-label="Exit Tablet mode" ${tabletSide==='auto'?'hidden':''}>Auto</button>${ready?`<button aria-label="Ask LessonLeaf" class="round glow" onclick="coach()">${icon('sparkles',20)}</button>`:''}<button class=round aria-label="Library settings" onclick="phoneSettings()">${icon('sliders-horizontal',20)}</button></div>`
  renderPhoneDock()
 }
 function ringPhone(percent){
@@ -302,7 +303,7 @@ async function phoneBoot(){
  document.body.classList.add('phone')
  if(bridge)document.body.classList.add('inApp')
  usePrefs(prefs)
- bindPhoneTheater();bindMiniNavigation()
+ bindTablet();bindPhoneTheater();bindMiniNavigation()
  new MutationObserver(nativeState).observe(box,{attributes:true,attributeFilter:['open']})
  if(offlinePhone){
   mobileReady=true;screenIndex=1;courseMode=true;phoneRender();return

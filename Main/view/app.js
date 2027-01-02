@@ -65,7 +65,7 @@ function sidebar(){
   <div class=vine>${frond()}</div>
  ${ready?languageButtons()+themeButton()+appearanceButton()+offlineControl():''}
  <button class="switch" onclick="menu(false);showUpdates()">${icon('refresh-cw',17)} Dashboard updates</button>
- <a class="getapp"  href="/downloads" target="_blank" rel="noopener">${icon('download',17)} Download apps</a>
+ <a class="getapp"  href="/downloads${window.leafGoogle?.bridge?'':'?legacy=1'}" target="_blank" rel="noopener">${icon('download',17)} Download apps</a>
  <button ${window.leafGoogle?.bridge?'hidden':''} class="switch" onclick="location.assign('${demo?'/':'/?demo=1'}')">${icon(demo?'library':'monitor-play',17)}${demo?'Open my library':'Preview sample library'}</button>
  ${!demo&&!window.leafGoogle?'<button class="switch" onclick="menu(false);manageGoogleAccess()">'+icon('cloud-check',17)+' Google sign-in</button>':''}
  ${!demo&&window.leafGoogle?.bridge?'<button class="switch" onclick="menu(false);googleCopy()">'+icon('cloud-check',17)+' Copy to Firebase</button>':''}

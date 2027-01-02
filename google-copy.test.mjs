@@ -19,7 +19,7 @@ const encode=o=>Buffer.from(JSON.stringify(o)).toString('base64url')
 const claims={sub:uid,user_id:uid,uid,email_verified:true,email,firebase:{sign_in_provider:'google.com'},iat:now,exp:now+3600,auth_time:now,aud:projectId,iss:'https://securetoken.google.com/'+projectId}
 const emulatorToken=encode({alg:'none',typ:'JWT'})+'.'+encode(claims)+'.'
 const api=createApi({personalStore:personalStore(projectId),projectId:'lessonleaf-beta',auth:{verifyIdToken:async t=>t===emulatorToken?claims:null}})
-const scope=(await (await worker.fetch(new Request(main+'/phone',{headers:{'oai-authenticated-user-id':'a'}}),env)).text()).match(/name="leaf-library" content="([a-f0-9]+)"/)[1]
+const scope=(await (await worker.fetch(new Request(main+'/phone?legacy=1',{headers:{'oai-authenticated-user-id':'a'}}),env)).text()).match(/name="leaf-library" content="([a-f0-9]+)"/)[1]
 let writes=0,issue='',drop=false
 globalThis.fetch=async (url,o)=>{
  if(url.startsWith(local+'/'))return localFetch(url,o)

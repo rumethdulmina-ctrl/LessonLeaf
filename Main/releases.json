@@ -1,5 +1,9 @@
 [
   {
+    "version": "0.23.0",
+    "summary": "Use Tablet mode in Library settings or the expanded player to turn the whole dashboard sideways without a sensor. Regular website visits now open LessonLeaf on Netlify."
+  },
+  {
     "version": "0.22.0",
     "summary": "Open a saved web library without signal. Review notes one at a time or start a local Focus session. Finish practice to return to your synced library."
   },

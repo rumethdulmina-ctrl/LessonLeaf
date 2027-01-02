@@ -14,7 +14,7 @@ async function waitFor(test){
 }
 async function page(path,hosted=false,bridge=false,restored=false){
  const origin=bridge?client:main
- const headers=hosted?{'oai-authenticated-user-id':'a'}:{}
+ const headers=hosted?{'oai-authenticated-user-id':'a'}:{'X-LessonLeaf':'1'}
  let html=await (await worker.fetch(new Request(main+path,{headers}),env)).text()
  html=html.replace(/import\('https:\/\/www.gstatic.com\/firebasejs\/[^']+'\)/g,'Promise.resolve(window.sdkStub)')
  const issues=new VirtualConsole()

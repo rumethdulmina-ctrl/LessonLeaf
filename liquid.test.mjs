@@ -41,6 +41,30 @@ for(const [variant,legacy] of [['Main',false],['Main',true],['Beta',false],['Bet
    assert(q('#phoneTabs').hidden)
    assert.match(messages.at(-1),/^(dark|light)0$/)
   }
+  w.innerWidth=375;w.innerHeight=667
+  const doc=w.document.documentElement
+  const rotate=side=>q('[data-tablet-side="'+side+'"]').click()
+  const resize=(width,height)=>{w.innerWidth=width;w.innerHeight=height;w.dispatchEvent(new w.Event('resize'))}
+  q('[aria-label="Library settings"]').click()
+  rotate('left')
+  assert.equal(doc.dataset.tablet,'left')
+  assert.equal(doc.style.getPropertyValue('--leaf-w'),'667px')
+  assert.equal(doc.style.getPropertyValue('--leaf-h'),'375px')
+  assert.equal(w.localStorage.getItem('leaf.tablet.v1'),'left')
+  assert.equal(q('.tabletOptions [aria-pressed=true]').textContent,'Turn left')
+  assert(!q('#phoneTabs').hidden)
+  rotate('right')
+  assert.equal(doc.style.getPropertyValue('--leaf-spin'),'-90deg')
+  resize(667,375)
+  assert.equal(doc.dataset.tablet,undefined,'Do not turn a native landscape screen twice')
+  resize(375,667)
+  assert.equal(doc.dataset.tablet,'right')
+  q('#box .mini').click();await pause(16)
+  assert(!q('#tabletOff').hidden)
+  q('#tabletOff').click()
+  assert.equal(doc.dataset.tablet,undefined)
+  assert.equal(w.localStorage.getItem('leaf.tablet.v1'),'auto')
+  assert.equal(q('#phoneTabs').hidden,legacy)
   settings()
   for(const theme of ['dark','oled','light']){
    q('[data-tone='+theme+']').click()
@@ -87,6 +111,18 @@ for(const [variant,legacy] of [['Main',false],['Main',true],['Beta',false],['Bet
   assert.equal(active(),'Saved')
   button(0).click()
   if(legacy)assert(messages.length && messages.every(v=>v==='sheet'))
+  // The logical left rail is physically horizontal on a portrait screen.
+  vertical=false
+  for(const side of ['left','right']){
+   q('[aria-label="Library settings"]').click();rotate(side)
+   q('#box .mini').click();await pause(20)
+   assert(q('#phoneTabs.upright'))
+   const x=i=>side==='left'?350-i:i
+   event(button(0),'down',x(35));event(button(0),'up',x(309))
+   assert.equal(active(),'Saved')
+   button(0).click();q('#tabletOff').click()
+   assert.equal(active(),'Home')
+  }
   settings();q('#resetLook').click()
   assert.equal(q('#lensToggle').getAttribute('aria-checked'),'false')
   q('#looks [type=submit]').click();await pause(15)
@@ -97,6 +133,6 @@ for(const [variant,legacy] of [['Main',false],['Main',true],['Beta',false],['Bet
    assert.match(messages.at(-1),/^(dark|light)0$/)
   }else assert.equal(active(),'Home')
   assert.deepEqual(issues,[])
-  console.log('PASS',variant,legacy?'iOS bridge':'web',version,'light, dark, OLED, opt-in, preview, cancel, drag, snap, orientation, keyboard click and reset')
+  console.log('PASS',variant,legacy?'iOS bridge':'web',version,'light, dark, OLED, opt-in, preview, cancel, drag, snap, orientation, sensor-free tablet controls, rotated drag, keyboard click and reset')
  }finally{w.close()}
 }

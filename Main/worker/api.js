@@ -21,8 +21,36 @@ async function scopeFor(owner){
  const sum=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('LessonLeaf/1/'+owner))
  return [...new Uint8Array(sum).slice(0,16)].map(n=>n.toString(16).padStart(2,'0')).join('')
 }
+// Redirect document visits only. Keep the installed WebKit reader, account
+// approval, original recovery, and authenticated Google bridge on this origin.
+function websiteEntry(req,url){
+ const path=url.pathname.replace(/\/$/,'')||'/'
+ if(!['GET','HEAD'].includes(req.method)||!['/','/app','/phone','/desktop','/downloads','/recordings'].includes(path))return
+ const q=url.searchParams,h=req.headers
+ if(q.get('legacy')==='1'||q.get('google')==='1'||h.has('X-LessonLeaf-Google')||h.has('X-LessonLeaf'))return
+ if(h.has('Sec-Fetch-Mode')&&h.get('Sec-Fetch-Mode')!=='navigate')return
+ if(!url.hostname.endsWith('.chatgpt.site')&&!h.get('Accept')?.includes('text/html'))return
+ const ua=h.get('User-Agent')||''
+ if(/AppleWebKit/.test(ua)&&/Macintosh|iPhone|iPad/.test(ua)&&!/Safari\//.test(ua))return
+ const mobile=path==='/phone'||path!=='/desktop'&&/Android|iPhone|iPad|iPod/i.test(ua)
+ const action=q.get('action')
+ const pair=action==='copy'||q.get('folder')==='1'||/^[a-zA-Z0-9_-]{11}$/.test(q.get('classVideo')||'')
+ const to=new URL(pair?'/original/'+(mobile?'phone':'desktop'):path==='/'?'/app':path,googleWebClient)
+ if(['focus','resume','add','copy','appearance','find'].includes(action))to.searchParams.set('action',action)
+ if(q.get('folder')==='1')to.searchParams.set('folder','1')
+ if(q.get('demo')==='1'&&!pair)to.searchParams.set('demo','1')
+ if(q.get('panel')==='rankings'&&to.searchParams.has('demo'))to.searchParams.set('panel','rankings')
+ if(/^[0-3]-[0-9]{1,2}-[0-9]{1,2}$/.test(q.get('topic')||''))to.searchParams.set('topic',q.get('topic'))
+ for(const key of ['video','classVideo']){
+  if(/^[a-zA-Z0-9_-]{11}$/.test(q.get(key)||''))to.searchParams.set(key,q.get(key))
+ }
+ // An explicit empty fragment prevents browsers from carrying the old hash.
+ return new Response(null,{status:302,headers:{Location:to.href+'#','Cache-Control':'private, no-store','Referrer-Policy':'no-referrer'}})
+}
 async function serveLessonLeaf(req,env){
   const url=new URL(req.url),path=url.pathname
+  const visit=websiteEntry(req,url)
+  if(visit)return visit
   // The public catalogue contains curated YouTube links and class labels only.
   // It is served without cookies, private bindings, study history or account IDs.
   if(['/recordings','/recordings/','/api/class-recordings'].includes(path)){
@@ -50,6 +78,7 @@ async function serveLessonLeaf(req,env){
     if(downloads)return new Response(downloadPage,{headers:htmlHeaders})
     if(!delegated&&url.searchParams.get('google')==='1')return login(path)
     if(!owner){
+      if(url.searchParams.get('legacy')==='1')return login(path+'?legacy=1')
       const classId=url.searchParams.get('classVideo')
       if(/^[A-Za-z0-9_-]{11}$/.test(classId||''))return login(path+'?classVideo='+classId)
       if(url.searchParams.get('folder')==='1')return login(path+'?folder=1')

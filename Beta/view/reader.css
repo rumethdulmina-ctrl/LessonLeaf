@@ -189,3 +189,9 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
 }
 @media(prefers-reduced-motion:reduce){.brand svg{animation:none}}
 :host([data-motion=reduce]) .brand svg{animation:none}
+
+.savedTablet{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px;font-weight:650}
+.savedTablet select{background:var(--soft);font:inherit;color:var(--ink);min-height:44px;padding:4px 12px;border:1px solid var(--line);border-radius:14px}
+:host([data-tablet]) nav{flex-direction:column;inset:8px auto 8px 8px;width:65px;max-height:350px;margin-block:auto;padding:4px}
+:host([data-tablet]) nav button{min-height:36px}
+:host([data-tablet]) :is(main,header){padding-left:90px}

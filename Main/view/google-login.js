@@ -19,13 +19,18 @@
  }
  if(bridge){
   original.hidden=true
-  el('account').textContent='Sign in to your original LessonLeaf library. Your Google beta library stays separate.'
+  el('account').textContent='Open a linked library, or approve a copy to your Google library.'
+  const recovery=document.createElement('a')
+  recovery.href=host+layout+'?legacy=1'
+  recovery.target='_blank';recovery.rel='noopener noreferrer'
+  recovery.textContent='Open the old app to approve'
+  steps.appendChild(recovery)
  }
  const forget=()=>{try{localStorage.removeItem(marker);if(bridge)return;localStorage.removeItem('lessonleaf.active.v1');indexedDB.deleteDatabase('LessonLeaf-Device');sessionStorage.removeItem('leaf.timer.v1');sessionStorage.removeItem('leafView')}catch{}}
  const remember=()=>{try{localStorage.setItem(marker,'1')}catch{}}
  const retryWith=fn=>{retry.hidden=false;retry.onclick=fn}
  const busy=on=>{for(const b of [button,pair,create])b.disabled=on;retry.hidden=true}
- const reset=()=>location.replace(location.pathname)
+ const reset=()=>location.replace(location.pathname+(!bridge&&new URLSearchParams(location.search).get('legacy')==='1'?'?legacy=1':''))
  // Embedded native browsers cannot run Google's OAuth popup.
  if(window.webkit?.messageHandlers?.leafDevice||window.webkit?.messageHandlers?.leafTabs){
   button.hidden=false;button.disabled=false
@@ -118,7 +123,7 @@
   el('welcomeTitle').textContent='Choose your library'
   choices.hidden=false;steps.hidden=true
   notice.textContent=text
-  create.textContent='Start a new library'
+  create.textContent=bridge?'Use my Google library':'Start a new library'
   busy(false)
  }
  async function wait(code,until){
@@ -144,6 +149,7 @@
   }catch(err){failure(err)}
  }
  create.onclick=async()=>{
+  if(bridge){location.assign('/app');return}
   if(create.textContent!=='Confirm new library'){
    create.textContent='Confirm new library'
    notice.textContent='This starts an empty library. To keep your old recordings, choose Link existing library instead. You can only connect one library to a Google account.'

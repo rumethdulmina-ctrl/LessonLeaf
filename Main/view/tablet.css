@@ -1,0 +1,64 @@
+/* Portrait-only devices get a logical landscape viewport. Native modal
+   dialogs live in the top layer, so each needs the same viewport transform.
+   Non-modal sheets and the mini player inherit the body's transform once. */
+.phone .tabletOptions{margin:16px 0 18px;padding:0;border:none;min-inline-size:0;color:var(--ink)}
+.phone .tabletOptions legend{font-weight:720;font-size:17px;padding:0}
+.phone .tabletOptions p{font-size:14px;margin:4px 0 10px;color:var(--text)}
+.phone .tabletOptions div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;gap:3px;background:var(--soft);border-radius:18px}
+.phone .tabletOptions button{border:none;min-height:44px;border-radius:14px;padding:4px 2px;color:var(--ink);font-size:14px;background:none}
+.phone .tabletOptions button[aria-pressed=true]{background:var(--button);color:white;box-shadow:0 2px 7px #021f241c}
+.phone #tabletOff{width:auto;padding-inline:13px;gap:5px;font-size:13px}
+.phone #tabletOff[hidden],.phone #filmUpright{display:none!important}
+html[data-tablet]{
+ overflow:hidden;overscroll-behavior:none;
+ --cut-t:env(safe-area-inset-top,0px);--cut-b:env(safe-area-inset-bottom,0px);
+ --cut-l:env(safe-area-inset-left,0px);--cut-r:env(safe-area-inset-right,0px);
+ --usable-w:calc(var(--leaf-w) - var(--cut-t) - var(--cut-b));
+ --usable-h:calc(var(--leaf-h) - var(--cut-l) - var(--cut-r))
+}
+html[data-tablet] body,html[data-tablet] body.phone dialog[open]:not(.inlineStudy,.miniDock){
+ position:fixed!important;inset:auto!important;
+ top:calc(var(--leaf-y) + (var(--cut-t) - var(--cut-b)) / 2)!important;
+ left:calc(var(--leaf-x) + (var(--cut-l) - var(--cut-r)) / 2)!important;
+ transform-origin:50% 50%!important;
+ transform:translate(-50%,-50%) rotate(var(--leaf-spin))!important;
+ margin:0!important;box-sizing:border-box;min-width:0!important;min-height:0!important;
+ max-width:var(--usable-w)!important;max-height:var(--usable-h)!important;
+ animation:none!important;transition:none!important
+}
+html[data-tablet] body,html[data-tablet] body.phone #box.hasMovie[open]:not(.miniDock){
+ width:var(--usable-w)!important;height:var(--usable-h)!important
+}
+html[data-tablet] body{
+ --tabSpace:0px;overflow:hidden!important;padding:0!important
+}
+html[data-tablet] body.phone #leafPhone05{
+ width:100%;max-width:none;height:100%;min-height:0!important;overflow-x:hidden;overflow-y:auto;
+ overscroll-behavior:contain;padding:0 0 14px 78px!important;scroll-padding-top:58px
+}
+html[data-tablet] body.phone.sheetOpen #leafPhone05{overflow:hidden}
+html[data-tablet] body.phone #leafPhone05 #phoneTabs{
+ position:fixed;inset:6px auto 6px 8px!important;transform:none!important;flex-direction:column;
+ margin-block:auto;width:62px;height:min(350px,calc(100% - 12px));max-height:none;
+ padding:4px!important;border-radius:26px;grid-template-columns:100%;grid-template-rows:repeat(5,minmax(0,1fr))
+}
+html[data-tablet] body.phone #leafPhone05 #phoneTabs.liquidDock{padding:0!important}
+html[data-tablet] body.phone #leafPhone05 #phoneTabs button{width:100%;min-height:36px;border-radius:20px;font-size:10px}
+html[data-tablet] body.phone #leafPhone05 #phoneTabs button span{height:23px}
+html[data-tablet] body.phone #leafPhone05 :is(#phoneBar,.studyHeading){min-height:50px;padding-block:5px;top:0}
+html[data-tablet] body.phone #leafPhone05.talking #studio.inlineStudy[open]{height:var(--usable-h);padding-bottom:4px}
+html[data-tablet] body.phone.docked #leafPhone05.talking #studio.inlineStudy[open]{padding-right:242px}
+html[data-tablet] body.phone #notice{bottom:12px}
+html[data-tablet] #deviceReader{--top:0px;--btm:0px;--left:0px;--right:0px}
+html[data-tablet] body.phone dialog[open]:not(.miniDock,.inlineStudy,.theater){
+ width:min(620px,var(--usable-w))!important;overflow:auto!important;padding-block:12px
+}
+html[data-tablet] body.phone #box.hasMovie.theater[open]{
+ padding:0!important;--safeTop:0px;--safeBottom:0px;--safeLeft:0px;--safeRight:0px;overflow:hidden!important
+}
+html[data-tablet] body.phone #box.theater [data-layout=wide] #filmUpright{display:flex!important;color:var(--mint)}
+html[data-tablet] body.phone #box.theater .transport{padding-block:2px}
+html[data-tablet] body.phone #box.theater .seekGroup{gap:2px}
+html[data-tablet] body.phone #box.hasMovie.miniDock{width:224px;right:9px;bottom:9px;top:auto}
+html[data-tablet] body.phone #box.hasMovie.miniDock.dockTop{top:9px;bottom:auto}
+html[data-tablet] body.phone #box.hasMovie:not(.miniDock,.theater) .videoStage{max-height:calc(var(--usable-h) - 110px)}

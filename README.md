@@ -1,12 +1,19 @@
 # LessonLeaf
 
-[Get the current apps](https://lessonleaf-study-4r8k.workspace-739348.chatgpt.site/downloads) · [Open a demo](https://lessonleaf-google-beta.netlify.app/app?demo=1) · [Export my original library](https://lessonleaf-study-4r8k.workspace-739348.chatgpt.site/transfer)
+[Open LessonLeaf](https://lessonleaf-google-beta.netlify.app/app) · [Download apps](https://lessonleaf-google-beta.netlify.app/downloads) · [Open a demo](https://lessonleaf-google-beta.netlify.app/app?demo=1) · [Export my original library](https://lessonleaf-study-4r8k.workspace-739348.chatgpt.site/transfer)
 
-This repository contains the original application and its independent Netlify and Firebase edition, including both dashboards, server code, database definitions, native launcher sources, published installers, the public class catalogue and automated tests. Keep personal exports, database snapshots, account credentials and signing keys outside the repository.
+Netlify serves the primary website from `Beta/`. Firebase Authentication and Firestore provide the Google library shared across devices. `Main/` maintains the original D1 library, account approvals, installer compatibility and rollback. Ordinary website visits now go to Netlify. This does not transfer private data.
+
+[Open the original app to approve](https://lessonleaf-study-4r8k.workspace-739348.chatgpt.site/phone?legacy=1) · [Bring my original library](https://lessonleaf-google-beta.netlify.app/original/phone?action=copy) · [Earlier installers](https://lessonleaf-study-4r8k.workspace-739348.chatgpt.site/downloads?legacy=1)
+
+Use **Library settings → Google sign-in** in the original app. Confirm the code and Google address, review the copy summary, then open the Google library. The original stays intact. This is a one-time copy into an empty destination. Original conversations and personal integrations stay on the original service. For rollback the `legacy=1` link keeps the original route, and the previous hosted version retains the original entry points.
+
+Phone dashboards include **Library settings → Tablet mode**. Auto follows the device, and Turn left or Turn right places all controls sideways on a portrait screen. This preference stays on the device for that site.
+ Keep personal exports, database snapshots, account credentials and signing keys outside the repository.
 
 | Folder | Contents |
 | --- | --- |
-| Main | Original Sites dashboard 0.21.0, Worker, D1 migrations, native apps and published downloads |
+| Main | Original Sites dashboard 0.23.0, Worker, D1 migrations, native apps and published downloads |
 | Beta | Independent Netlify and Firebase dashboard 0.17.3 build, server and functions, Android 0.15.0, other launchers 0.14.0 and migration rehearsals |
 | Netlify-package | Optional reduced dependency manifests for staging the public build. The full project uses the manifests inside Beta. |
 
@@ -34,7 +41,7 @@ Open **Library settings → Appearance → Liquid Glass**, try dragging across t
 
 ## Opening without signal
 
-Install iPhone 0.8.1 or Mac 0.4.0 from the original download site to replace the native startup screen. On Windows and Linux, use your usual launcher and browser profile. [Android 0.6.0](https://lessonleaf-study-4r8k.workspace-739348.chatgpt.site/downloads#android) installs as **LessonLeaf Mobile** alongside the older app. The 0.5.0 signing key was unavailable. The new package has a distinct app ID and signing identity. Keep your old installation and sign in with the same account. [Android Beta 0.15.0](Beta/downloads/files/LessonLeafBeta-0.15.0-Android.apk) updates Beta 0.14.0 in place and uses Google sign-in on the separate Netlify service.
+Install iPhone 0.8.1 or Mac 0.4.0 from the original download site to replace the native startup screen. On Windows and Linux, use your usual launcher and browser profile. [Android 0.6.0](https://lessonleaf-study-4r8k.workspace-739348.chatgpt.site/downloads?legacy=1#android) installs as **LessonLeaf Mobile** alongside the older app. The 0.5.0 signing key was unavailable. The new package has a distinct app ID and signing identity. Keep your old installation and sign in with the same account. [Android Beta 0.15.0](Beta/downloads/files/LessonLeafBeta-0.15.0-Android.apk) updates Beta 0.14.0 in place and uses Google sign-in on the separate Netlify service.
 
 The Android launchers open the dashboard through the default browser. Compatible browsers verify the exact site and app certificate before hiding the toolbar. Other browsers may show a tab. Long-press the app icon for Resume, Add, Focus or the bundled offline syllabus. Keep each signing key outside source control. The Android build checks that the release certificate matches the corresponding public Digital Asset Links file.
 
@@ -44,7 +51,7 @@ See [Apple packaging](Main/native/apple/README.md) for release details. The Netl
 
 ## Using the app
 
-[Add the phone app](https://lessonleaf-study-4r8k.workspace-739348.chatgpt.site/phone) from Safari with **Share → Add to Home Screen**. In Library settings on a phone or in the desktop sidebar, choose **Appearance**. Preview OLED Black, pick an accent or use the custom colour picker, then choose **Save appearance**. The original and beta libraries each sync their own preferences.
+[Add the phone app](https://lessonleaf-google-beta.netlify.app/phone) from Safari with **Share → Add to Home Screen**. In Library settings on a phone or in the desktop sidebar, choose **Appearance**. Preview OLED Black, pick an accent or use the custom colour picker, then choose **Save appearance**. The original and beta libraries each sync their own preferences.
 
 Choose a subject and unit to save a recording. Leave the optional lesson at **Unit only** to find it under **Unit recordings**. Named lessons keep their own groups. The syllabus accepts තාපය for Thermal physics and තාපමිතිය for calorimetry.
 

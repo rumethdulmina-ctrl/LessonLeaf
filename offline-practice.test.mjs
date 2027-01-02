@@ -29,7 +29,16 @@ for(const build of ['Main','Beta']){
   const clock=()=>q('#clock').textContent
   const start=()=>tap('#overview [data-action=focus]')
   const tick=s=>{now+=s*1000;w.document.dispatchEvent(new w.Event('visibilitychange'))}
+  w.innerWidth=375;w.innerHeight=667
+  w.localStorage.setItem('leaf.tablet.v1','right')
+  w.bindTablet()
   let page=w.practice(snapshot,()=>[])
+  assert.equal(w.document.documentElement.dataset.tablet,'right')
+  const screen=q('.savedTablet select')
+  assert.equal(screen.value,'right')
+  screen.value='auto';screen.dispatchEvent(new w.Event('change'))
+  assert(!w.document.documentElement.hasAttribute('data-tablet'))
+  assert.equal(w.localStorage.getItem('leaf.tablet.v1'),'auto')
   assert.equal(w.document.getElementById('deviceReader').dataset.lens,'yes')
   assert(q('#overview').textContent.includes('This week'))
   start()
